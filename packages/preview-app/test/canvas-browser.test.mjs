@@ -195,7 +195,11 @@ test("dirty drafts block agent writes, survive reload, and can be saved before a
   await page.locator("#asset-primary-svg #first[transform]").waitFor();
   assert.equal((await service.readDraft("mark")).svg, draft.svg);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector("#asset-save-button")?.disabled);
+  await page.waitForFunction(
+    () =>
+      document.getElementById("root")?.inert === false &&
+      document.querySelector("#asset-save-button")?.disabled,
+  );
   for (let attempt = 0; attempt < 50 && (await service.readDraft("mark")); attempt++)
     await new Promise((resolve) => setTimeout(resolve, 50));
   assert.equal(await service.readDraft("mark"), null);
