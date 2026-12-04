@@ -1,6 +1,6 @@
 # Agentic Icon Builder
 
-[![Browser bundle size (gzip)](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Ficon-builder%2Fbadges%2Fbrowser-size.json)](#browser-download-size)
+[![Locally bundled browser size (gzip)](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Ficon-builder%2Fbadges%2Fbrowser-size.json)](#browser-download-size)
 
 Agentic workflow app for building SVG logos and glyphs, authoring markdown-driven Mermaid diagrams, generating deterministic PNGs, and capturing browser screenshots.
 
@@ -14,13 +14,17 @@ Agentic workflow app for building SVG logos and glyphs, authoring markdown-drive
 
 ## Browser Download Size
 
-The badge reports the latest deployed production browser bundle's estimated gzip
-download size, updated automatically by the Pages deployment workflow. It sums
+The badge reports the latest deployed production app's **locally bundled** gzip
+download size estimate, updated automatically by the Pages deployment workflow. It sums
 individually compressed HTML, JavaScript, CSS, and bundled assets from
 `dist/preview-app/`, including lazy-loaded chunks. It excludes source maps,
 build metadata, Storybook, and the separately loaded SVG catalog and spec data.
-This measures the shipped application, not the repository or Node dependencies;
-actual first-load traffic varies with lazy loading, server compression, and caching.
+It also excludes the required **CDN-hosted Mermaid script** loaded from jsDelivr
+by `preview/index.html` on every uncached page load, outside `dist/preview-app/`.
+This is not the application's total browser download size: first-load traffic
+also includes that external script and requested catalog data, and varies with
+lazy loading, server compression, and caching. Repository and Node dependency
+sizes are not measured.
 
 ## Repository Layout
 
