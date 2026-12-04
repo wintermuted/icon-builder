@@ -18,6 +18,7 @@ before(async () => {
     root: fileURLToPath(new URL("../../../", import.meta.url)),
     configFile: false,
     server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true },
   });
   ({ CanvasService } = await vite.ssrLoadModule("/packages/preview-server/src/canvas-service.ts"));
   ({ canvasHttp } = await vite.ssrLoadModule("/packages/preview-server/src/canvas-http.ts"));

@@ -98,6 +98,10 @@ jobs:
           touch _site/.nojekyll
           printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Redirecting…</title><meta http-equiv="refresh" content="0; url=./preview/"><link rel="canonical" href="./preview/"></head><body><p>Redirecting to <a href="./preview/">the preview</a>…</p></body></html>' > _site/index.html
 
+      - name: Generate browser bundle size badge
+        working-directory: wm-asset-workflows
+        run: node scripts/node/browser-bundle-size.mjs dist/preview-app ../_site/badges/browser-size.json
+
       - name: Install Chromium for catalog checks
         working-directory: wm-asset-workflows
         run: npx playwright install --with-deps chromium
