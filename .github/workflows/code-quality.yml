@@ -34,6 +34,9 @@ jobs:
       - name: Verify the source file length boundary
         run: npm run test:file-size
 
+      - name: Verify browser bundle size reporting
+        run: npm run test:bundle-size
+
       - name: Check formatting with Oxfmt
         run: npm run format:check
 

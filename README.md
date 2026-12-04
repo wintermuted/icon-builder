@@ -1,5 +1,7 @@
 # Agentic Icon Builder
 
+[![Browser bundle size (gzip)](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Ficon-builder%2Fbadges%2Fbrowser-size.json)](#browser-download-size)
+
 Agentic workflow app for building SVG logos and glyphs, authoring markdown-driven Mermaid diagrams, generating deterministic PNGs, and capturing browser screenshots.
 
 ## Goals
@@ -9,6 +11,16 @@ Agentic workflow app for building SVG logos and glyphs, authoring markdown-drive
 - Generate deterministic PNG outputs.
 - Capture live browser previews for review artifacts.
 - Operate smoothly from VS Code Copilot Chat.
+
+## Browser Download Size
+
+The badge reports the latest deployed production browser bundle's estimated gzip
+download size, updated automatically by the Pages deployment workflow. It sums
+individually compressed HTML, JavaScript, CSS, and bundled assets from
+`dist/preview-app/`, including lazy-loaded chunks. It excludes source maps,
+build metadata, Storybook, and the separately loaded SVG catalog and spec data.
+This measures the shipped application, not the repository or Node dependencies;
+actual first-load traffic varies with lazy loading, server compression, and caching.
 
 ## Repository Layout
 
