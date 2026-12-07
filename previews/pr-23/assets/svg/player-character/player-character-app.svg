@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
-  <title id="title">Player Character - PC monogram</title>
-  <desc id="description">An interlocking mint P and lavender C form a compact app identity, with a coral character dot.</desc>
-  <rect x="4" y="4" width="120" height="120" rx="30" fill="#202738"/>
-  <path d="M88 39a34 34 0 1 0 0 50" fill="none" stroke="#B6ACE0" stroke-width="12" stroke-linecap="round"/>
-  <path d="M53 91V40h17c23 0 23 32 0 32H53" fill="none" stroke="#9BD1BD" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="96" cy="64" r="8" fill="#EEA18C"/>
-</svg>
