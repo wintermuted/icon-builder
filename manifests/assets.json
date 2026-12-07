@@ -420,9 +420,117 @@
         "notes": [],
         "sources": []
       }
+    },
+    {
+      "name": "Player Character",
+      "slug": "player-character",
+      "primaryAssetId": "player-character-users",
+      "samplePrompts": [
+        "/create-svg-asset\n\nProject: Player Character\nDirectory: assets/svg/player-character/",
+        "/create-svg-asset\n\nCreate a minimal geometric mark using the uploaded steering source material.\nBase idea: combine a strong silhouette with one distinctive cutout or negative-space detail.\n\nProject: Player Character\nDirectory: assets/svg/player-character/",
+        "/create-svg-asset\n\nCreate an expressive symbol using the uploaded steering source material.\nBase idea: translate the project's core purpose into a modular emblem that remains recognizable at favicon size.\n\nProject: Player Character\nDirectory: assets/svg/player-character/"
+      ],
+      "documentation": "assets/svg/player-character/README.md",
+      "iconSlots": {
+        "favicon": {
+          "title": "Favicon",
+          "assetId": "player-character-users",
+          "note": ""
+        },
+        "appIcon": {
+          "title": "Web App Icon",
+          "assetId": "player-character-users",
+          "note": ""
+        },
+        "logoMark": {
+          "title": "Logo Mark",
+          "assetId": "player-character-users",
+          "note": ""
+        },
+        "wordmark": {
+          "title": "Wordmark",
+          "assetId": "",
+          "note": ""
+        },
+        "socialPreview": {
+          "title": "Social Preview",
+          "assetId": "",
+          "note": ""
+        }
+      },
+      "agentSteer": {
+        "notes": [],
+        "sources": []
+      }
     }
   ],
   "assets": [
+    {
+      "id": "player-character-party",
+      "label": "Player Character Adventuring Party",
+      "source": "assets/svg/player-character/player-character-party.svg",
+      "project": "Player Character",
+      "logoType": "Glyph",
+      "groups": ["Player Character", "Concepts"],
+      "variants": [
+        { "size": 16, "theme": "light" },
+        { "size": 16, "theme": "dark" },
+        { "size": 32, "theme": "light" },
+        { "size": 32, "theme": "dark" },
+        { "size": 64, "theme": "light" },
+        { "size": 64, "theme": "dark" },
+        { "size": 128, "theme": "light" },
+        { "size": 128, "theme": "dark" },
+        { "size": 192, "theme": "light" },
+        { "size": 192, "theme": "dark" },
+        { "size": 512, "theme": "light" },
+        { "size": 512, "theme": "dark" }
+      ]
+    },
+    {
+      "id": "player-character-users",
+      "label": "Player Character User Management",
+      "source": "assets/svg/player-character/player-character-users.svg",
+      "project": "Player Character",
+      "logoType": "Glyph",
+      "groups": ["Player Character", "Concepts"],
+      "variants": [
+        { "size": 16, "theme": "light" },
+        { "size": 16, "theme": "dark" },
+        { "size": 32, "theme": "light" },
+        { "size": 32, "theme": "dark" },
+        { "size": 64, "theme": "light" },
+        { "size": 64, "theme": "dark" },
+        { "size": 128, "theme": "light" },
+        { "size": 128, "theme": "dark" },
+        { "size": 192, "theme": "light" },
+        { "size": 192, "theme": "dark" },
+        { "size": 512, "theme": "light" },
+        { "size": 512, "theme": "dark" }
+      ]
+    },
+    {
+      "id": "player-character-app",
+      "label": "Player Character PC Monogram",
+      "source": "assets/svg/player-character/player-character-app.svg",
+      "project": "Player Character",
+      "logoType": "Logomark",
+      "groups": ["Player Character", "Concepts"],
+      "variants": [
+        { "size": 16, "theme": "light" },
+        { "size": 16, "theme": "dark" },
+        { "size": 32, "theme": "light" },
+        { "size": 32, "theme": "dark" },
+        { "size": 64, "theme": "light" },
+        { "size": 64, "theme": "dark" },
+        { "size": 128, "theme": "light" },
+        { "size": 128, "theme": "dark" },
+        { "size": 192, "theme": "light" },
+        { "size": 192, "theme": "dark" },
+        { "size": 512, "theme": "light" },
+        { "size": 512, "theme": "dark" }
+      ]
+    },
     {
       "id": "wm-spark",
       "label": "WM Spark",
