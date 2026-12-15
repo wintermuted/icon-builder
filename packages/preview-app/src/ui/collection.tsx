@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { buildProjectAssets, projectRouteHref, primaryProjectAsset } from "../project/model.js";
 import { appState } from "../app-state.js";
 import {
@@ -74,7 +75,17 @@ export function Collection({ onNewProject }: { onNewProject(): void }) {
   );
 }
 
-export function AssetCard({ asset }: { asset: Asset }) {
+export function AssetCard({
+  asset,
+  favorite = false,
+  onFavoriteChange,
+  children,
+}: {
+  asset: Asset;
+  favorite?: boolean;
+  onFavoriteChange?(): void;
+  children?: ReactNode;
+}) {
   const href = `#asset/${encodeURIComponent(asset.id)}`;
   const copyLink = async () => {
     const url = new URL(window.location.href);
@@ -100,13 +111,25 @@ export function AssetCard({ asset }: { asset: Asset }) {
       footer={
         <div className="asset-tile-footer">
           <p>{asset.id}</p>
-          <IconActionButton
-            className="asset-copy-link btn btn-sm"
-            icon="Copy"
-            label={`Copy ${asset.label} deep link`}
-            title="Copy asset deep link"
-            onClick={copyLink}
-          />
+          <div className="asset-tile-actions">
+            {onFavoriteChange && (
+              <IconActionButton
+                className="asset-favorite-toggle btn btn-sm"
+                icon="Star"
+                data-favorite-asset={asset.id}
+                aria-pressed={favorite}
+                label={`${favorite ? "Remove" : "Add"} ${asset.label} ${favorite ? "from" : "to"} favorites`}
+                onClick={onFavoriteChange}
+              />
+            )}
+            <IconActionButton
+              className="asset-copy-link btn btn-sm"
+              icon="Copy"
+              label={`Copy ${asset.label} deep link`}
+              title="Copy asset deep link"
+              onClick={copyLink}
+            />
+          </div>
         </div>
       }
     >
@@ -114,6 +137,7 @@ export function AssetCard({ asset }: { asset: Asset }) {
         <span className="asset-colors-label">Colors</span>
         <AssetPalette asset={asset} />
       </div>
+      {children}
     </PreviewCard>
   );
 }

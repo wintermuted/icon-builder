@@ -6,11 +6,34 @@ import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { stripTypeScriptTypes } from "node:module";
+import { stripTypeScriptTypes, syncBuiltinESMExports } from "node:module";
+import fs from "node:fs/promises";
 import { createServer } from "vite";
+import { createReloadGuard } from "../../preview-server/src/reload.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const execute = promisify(execFile);
+
+test("reload suppression covers overlapping slow mutations without shortening the drain window", (t) => {
+  let now = 0;
+  t.mock.method(Date, "now", () => now);
+  const guard = createReloadGuard();
+  const finishFirst = guard.beginMutation();
+  const finishSecond = guard.beginMutation();
+  now = 10_000;
+  assert.equal(guard.isSuppressed(), true);
+  guard.suppressFor(2000);
+  finishFirst();
+  now = 13_000;
+  assert.equal(guard.isSuppressed(), true, "Another save is still running");
+  guard.suppressFor(2000);
+  guard.suppressFor(1000);
+  finishSecond();
+  now = 14_500;
+  assert.equal(guard.isSuppressed(), true, "A shorter request must not shorten suppression");
+  now = 15_000;
+  assert.equal(guard.isSuppressed(), false);
+});
 
 test("the compatibility spec-index entrypoint rebuilds and reports errors", async () => {
   const source = await readFile(join(root, "packages/workflows/src/build-spec-index.ts"), "utf8");
@@ -40,6 +63,104 @@ test("the compatibility spec-index entrypoint rebuilds and reports errors", asyn
   }
 });
 
+test("API writes suppress watcher reloads before the write promise resolves but external edits still reload", async (t) => {
+  const fixture = await mkdtemp(join(tmpdir(), "icon-builder-reload-race-"));
+  const loader = await createServer({
+    root,
+    configFile: false,
+    server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+  let server;
+  try {
+    for (const directory of ["manifests", "specs", "preview"])
+      await mkdir(join(fixture, directory));
+    const manifest = join(fixture, "manifests", "assets.json");
+    await writeFile(
+      manifest,
+      JSON.stringify({
+        projects: [{ name: "Fixture", slug: "fixture" }],
+        assets: [{ id: "mark", project: "Fixture", source: "assets/svg/mark.svg" }],
+      }),
+    );
+    const { createPreviewBackend } = await loader.ssrLoadModule(
+      "/packages/preview-app/vite-backend.ts",
+    );
+    server = await createServer({
+      root: fixture,
+      configFile: false,
+      plugins: [createPreviewBackend(fixture)],
+      server: { host: "127.0.0.1", port: 0, hmr: false },
+      optimizeDeps: { noDiscovery: true },
+    });
+    const messages = [];
+    server.ws.send = (message) => messages.push(message);
+    await server.listen();
+    const url = `http://127.0.0.1:${server.httpServer.address().port}`;
+    const rename = fs.rename;
+    t.mock.method(fs, "rename", async (source, destination) => {
+      await rename(source, destination);
+      if (destination === manifest) {
+        server.watcher.emit("change", manifest);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+    });
+    syncBuiltinESMExports();
+    const response = await fetch(`${url}/~project-organization`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project: "Fixture",
+        mutation: { action: "create-collection", name: "Signals" },
+      }),
+    });
+    assert.equal(response.status, 200);
+    assert.equal(
+      JSON.parse(await readFile(manifest, "utf8")).projects[0].organization.collections[0].name,
+      "Signals",
+    );
+    assert.equal(
+      messages.filter((message) => message.type === "full-reload").length,
+      0,
+      "A filesystem event can arrive before await writeManifest returns",
+    );
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    server.watcher.emit("change", manifest);
+    assert.equal(
+      messages.filter((message) => message.type === "full-reload").length,
+      1,
+      "External changes still refresh other browser views",
+    );
+    const invalid = await fetch(`${url}/~project-organization`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project: "Fixture",
+        mutation: { action: "create-collection", name: "" },
+      }),
+    });
+    assert.equal(invalid.status, 400);
+    server.watcher.emit("change", manifest);
+    assert.equal(
+      messages.filter((message) => message.type === "full-reload").length,
+      2,
+      "Failed requests must release mutation suppression",
+    );
+    server.watcher.emit("change", join(fixture, "assets", "svg", "mark.svg"));
+    assert.equal(
+      messages.filter((message) => message.type === "full-reload").length,
+      3,
+      "External SVG edits still refresh the preview",
+    );
+  } finally {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+    await server?.close();
+    await loader.close();
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
 test("Vite serves the preview URL, repository data, and existing backend API", async () => {
   const cache = await mkdtemp(join(tmpdir(), "icon-builder-vite-cache-"));
   const server = await createServer({
@@ -48,6 +169,7 @@ test("Vite serves the preview URL, repository data, and existing backend API", a
     server: { host: "127.0.0.1", port: 0, strictPort: true },
     optimizeDeps: { noDiscovery: true },
   });
+
   try {
     await server.listen();
     const address = server.httpServer.address();
@@ -104,6 +226,7 @@ test("Vite serves the preview URL, repository data, and existing backend API", a
           built: true,
           reloadSnippet: "",
         });
+
         assert.equal(response.body, expectedBody);
       }
     } finally {
