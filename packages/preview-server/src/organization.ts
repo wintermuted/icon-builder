@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { resolve } from "node:path";
-import { readManifest, writeManifest } from "./manifest.js";
+import { readManifest, writeManifest, withManifestLock } from "./manifest.js";
 
 export interface AssetCollection {
   id: string;
@@ -63,22 +62,12 @@ function toggle(values: string[], value: string, enabled: boolean) {
   else if (!enabled && index >= 0) values.splice(index, 1);
 }
 
-const pending = new Map<string, Promise<{ organization: ProjectOrganization }>>();
-
 export async function updateProjectOrganization(
   root: string,
   projectName: unknown,
   input: unknown,
 ) {
-  const key = resolve(root);
-  const apply = () => update(key, projectName, input);
-  const operation = (pending.get(key) ?? Promise.resolve()).then(apply, apply);
-  pending.set(key, operation);
-  try {
-    return await operation;
-  } finally {
-    if (pending.get(key) === operation) pending.delete(key);
-  }
+  return withManifestLock(root, () => update(root, projectName, input));
 }
 
 async function update(root: string, projectName: unknown, input: unknown) {

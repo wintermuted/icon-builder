@@ -37,6 +37,7 @@ export interface Project {
   name: string;
   organization?: ProjectOrganization;
   slug?: string;
+  favoritesId?: string;
   primaryAssetId?: string;
   documentation?: string;
   samplePrompts?: string[];

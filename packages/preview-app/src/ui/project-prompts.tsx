@@ -55,7 +55,7 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
   const [open, setOpen] = useState(false);
   const details = useRef<HTMLDetailsElement>(null);
   const copyButton = useRef<HTMLButtonElement>(null);
-  const favoritesKey = `wm-assets-project-${encodeURIComponent(project.slug || project.name)}-favorite-assets`;
+  const favoritesKey = `wm-assets-project-${encodeURIComponent(project.favoritesId || project.slug || project.name)}-favorite-assets`;
   const [favorites, setFavorites] = useState<{ ids: string[]; error: string }>(() => {
     try {
       const saved = localStorage.getItem(favoritesKey);

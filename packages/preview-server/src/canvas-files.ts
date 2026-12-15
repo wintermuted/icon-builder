@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { lstat, realpath, readFile, writeFile, unlink, rmdir } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
-import { readManifest, writeManifest, replaceFile } from "./manifest.js";
+import { readManifest, writeManifest, replaceFile, withManifestLock } from "./manifest.js";
 export { replaceFile } from "./manifest.js";
 import { scaffoldProject } from "./scaffolding.js";
 import { DOMParser } from "@xmldom/xmldom";
@@ -193,68 +193,70 @@ export class CanvasFiles {
     svg: string;
     variants: { size: number; theme: string }[];
   }) {
-    slug(input.id);
-    validateSvg(input.svg);
-    if (
-      !input.label?.trim() ||
-      !Array.isArray(input.variants) ||
-      !input.variants.length ||
-      input.variants.length > 32 ||
-      input.variants.some(
-        (v) =>
-          !Number.isInteger(v.size) ||
-          v.size < 1 ||
-          v.size > 4096 ||
-          !["light", "dark"].includes(v.theme),
+    return withManifestLock(this.root, async () => {
+      slug(input.id);
+      validateSvg(input.svg);
+      if (
+        !input.label?.trim() ||
+        !Array.isArray(input.variants) ||
+        !input.variants.length ||
+        input.variants.length > 32 ||
+        input.variants.some(
+          (v) =>
+            !Number.isInteger(v.size) ||
+            v.size < 1 ||
+            v.size > 4096 ||
+            !["light", "dark"].includes(v.theme),
+        )
       )
-    )
-      throw new CanvasFault(
-        "invalid_asset",
-        "A label and explicit size/theme variants are required.",
-      );
-    const manifest = await readManifest(this.root);
-    const project = manifest.projects.find((item) => item.name === input.project);
-    if (!project)
-      throw new CanvasFault(
-        "project_not_found",
-        "Create the project before registering an asset.",
-        404,
-      );
-    const projectSlug = slug(
-      project.slug ||
-        project.name
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, ""),
-    );
-    if (manifest.assets.some((item) => item.id === input.id))
-      throw new CanvasFault("duplicate_asset", "Asset ID already exists.", 409);
-    const source = `assets/svg/${projectSlug}/${input.id}.svg`;
-    const target = await canonicalPath(this.root, source);
-    const svg = input.svg.endsWith("\n") ? input.svg : `${input.svg}\n`;
-    const asset = {
-      id: input.id,
-      label: input.label.trim(),
-      project: project.name,
-      source,
-      variants: input.variants,
-    };
-    await writeFile(target, svg, { flag: "wx" });
-    try {
-      manifest.assets.push(asset);
-      await writeManifest(this.root, manifest);
-    } catch (error) {
-      try {
-        await unlink(target);
-      } catch (rollback) {
         throw new CanvasFault(
-          "partial_write",
-          `Manifest update failed: ${error.message}. SVG rollback failed: ${rollback.message}`,
-          500,
+          "invalid_asset",
+          "A label and explicit size/theme variants are required.",
         );
+      const manifest = await readManifest(this.root);
+      const project = manifest.projects.find((item) => item.name === input.project);
+      if (!project)
+        throw new CanvasFault(
+          "project_not_found",
+          "Create the project before registering an asset.",
+          404,
+        );
+      const projectSlug = slug(
+        project.slug ||
+          project.name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, ""),
+      );
+      if (manifest.assets.some((item) => item.id === input.id))
+        throw new CanvasFault("duplicate_asset", "Asset ID already exists.", 409);
+      const source = `assets/svg/${projectSlug}/${input.id}.svg`;
+      const target = await canonicalPath(this.root, source);
+      const svg = input.svg.endsWith("\n") ? input.svg : `${input.svg}\n`;
+      const asset = {
+        id: input.id,
+        label: input.label.trim(),
+        project: project.name,
+        source,
+        variants: input.variants,
+      };
+      await writeFile(target, svg, { flag: "wx" });
+      try {
+        manifest.assets.push(asset);
+        await writeManifest(this.root, manifest);
+      } catch (error) {
+        try {
+          await unlink(target);
+        } catch (rollback) {
+          throw new CanvasFault(
+            "partial_write",
+            `Manifest update failed: ${error.message}. SVG rollback failed: ${rollback.message}`,
+            500,
+          );
+        }
+        throw error;
       }
-      throw error;
-    }
-    return { asset, revision: revision(svg) };
+      return { asset, revision: revision(svg) };
+    });
   }
 }

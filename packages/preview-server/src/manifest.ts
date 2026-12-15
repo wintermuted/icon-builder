@@ -1,7 +1,20 @@
 import { readFile, writeFile, rename, unlink } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
+
+const pendingMutations = new Map<string, Promise<unknown>>();
+
+export async function withManifestLock<T>(root: string, mutate: () => Promise<T>): Promise<T> {
+  const key = resolve(root);
+  const operation = (pendingMutations.get(key) ?? Promise.resolve()).then(mutate, mutate);
+  pendingMutations.set(key, operation);
+  try {
+    return await operation;
+  } finally {
+    if (pendingMutations.get(key) === operation) pendingMutations.delete(key);
+  }
+}
 
 export function manifestPath(root) {
   return join(root, "manifests", "assets.json");

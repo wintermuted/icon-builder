@@ -214,6 +214,8 @@ is remembered in the browser independently of the asset editor sidebars.
 Each generated asset has a star toggle. Starred assets also appear in the
 Favorites section above All Assets; removing a favorite never removes the asset.
 Asset favorites are saved per project in this browser and survive reloads.
+Project renames preserve the existing favorites storage identity, including projects
+created before slugs were recorded.
 Within Generated Assets, **Manage collections and tags** creates arbitrary,
 overlapping collections and reusable text tags. Select a collection to rename
 it, manage its membership (including searching the project's assets), or tag
@@ -238,6 +240,9 @@ Collections and tags are stored in the project's `organization` metadata in
 become asset tags. Tag renames update all assignments in that project; deleting
 a tag removes its assignments, and deleting a collection keeps its assets and
 their tags. Neither operation deletes or changes SVG source files.
+All preview manifest mutations share a per-worktree queue, so organization, colors,
+grounding sources, project changes, and asset registration cannot overwrite one
+another's concurrent updates.
 `FormField` associates its input/select/textarea with labels, hints, and errors
 without taking over its value or ref. `ToggleButton` is controlled and can forward
 native button refs; omit `onPressedChange` when an existing DOM controller owns it.

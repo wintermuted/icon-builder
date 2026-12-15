@@ -57,6 +57,7 @@ export function useProjectAssetView(projectName: string, organization: ProjectOr
     tagFilter: organization.tags.includes(requested.tagFilter) ? requested.tagFilter : "",
     grouping: requested.grouping,
   };
+  const { collectionId, tagFilter, grouping } = view;
   useEffect(() => {
     const route = getRouteFromHash();
     if (
@@ -64,8 +65,8 @@ export function useProjectAssetView(projectName: string, organization: ProjectOr
       route.page === "project" &&
       route.projectName === projectName
     )
-      writeView(new URL(href), view, "replaceState");
-  }, [href, projectName, view.collectionId, view.tagFilter, view.grouping]);
+      writeView(new URL(href), { collectionId, tagFilter, grouping }, "replaceState");
+  }, [href, projectName, collectionId, tagFilter, grouping]);
   const change = (patch: Partial<AssetView>) => {
     const url = new URL(window.location.href);
     writeView(url, { ...readView(url), ...patch }, "pushState");
