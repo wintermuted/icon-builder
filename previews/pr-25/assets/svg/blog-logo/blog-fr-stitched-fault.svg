@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Stitched Fault</title>
-  <desc>Three deliberate stitches reconnect solid forms across a jagged fault.</desc>
-  <path fill="#FFFFFF" d="M20 20h40l-8 32 16 24-12 32H20Zm52 0h36v88H68l12-34-16-24Z"/>
-  <path fill="none" stroke="#FFFFFF" stroke-width="7" d="M44 40h40M44 64h40M44 88h40"/>
-</svg>

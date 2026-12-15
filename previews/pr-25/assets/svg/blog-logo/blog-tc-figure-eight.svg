@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Figure Eight</title>
-  <desc>A single continuous lemniscate passes over itself across a transparent crossing.</desc>
-  <defs><mask id="crossing"><path fill="#FFFFFF" d="M0 0h128v128H0Z"/><circle fill="#000000" cx="64" cy="64" r="10"/></mask></defs>
-  <path fill="none" stroke="#FFFFFF" stroke-width="10" mask="url(#crossing)" d="M56 56C8 8-8 104 32 88l64-48c40-16 24 80-24 32"/>
-  <path fill="none" stroke="#FFFFFF" stroke-width="10" d="m56 56 16 16"/>
-</svg>
