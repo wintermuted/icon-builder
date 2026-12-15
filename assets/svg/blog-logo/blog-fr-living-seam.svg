@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Living Seam</title>
+  <desc>A surviving central bridge reconnects two halves divided by an organic scar.</desc>
+  <defs><mask id="scar"><path fill="#FFFFFF" d="M0 0h128v128H0Z"/><path fill="none" stroke="#000000" stroke-width="10" d="M64 4C20 44 108 84 64 124"/><path fill="#FFFFFF" d="M44 58h40v12H44Z"/></mask></defs>
+  <circle fill="#FFFFFF" cx="64" cy="64" r="50" mask="url(#scar)"/>
+</svg>

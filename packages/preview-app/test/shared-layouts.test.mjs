@@ -52,11 +52,9 @@ test("shared headers and split layouts preserve direct hooks and exact collapse 
   const workspace = page.locator(".project-workspace");
   await page.setViewportSize({ width: 900, height: 1024 });
   assert.equal(await columns(workspace), 2);
-  const widths = await workspace.evaluate((element) =>
-    Array.from(element.children, (child) => child.getBoundingClientRect().width),
-  );
-  assert.ok(Math.abs(widths[0] / widths[1] - 0.9 / 1.1) < 0.01);
-  await page.setViewportSize({ width: 899, height: 1024 });
+  await page.setViewportSize({ width: 841, height: 1024 });
+  assert.equal(await columns(workspace), 2);
+  await page.setViewportSize({ width: 840, height: 1024 });
   assert.equal(await columns(workspace), 1);
   await page.locator("#project-generate-new").click();
   const guidance = page.locator(".project-guidance-grid");
@@ -71,6 +69,186 @@ test("shared headers and split layouts preserve direct hooks and exact collapse 
   assert.equal(await columns(reference), 2);
   await page.setViewportSize({ width: 720, height: 1024 });
   assert.equal(await columns(reference), 1);
+});
+
+test("generated assets fill the main column alongside a narrow collapsible guidance sidebar", async () => {
+  await page.route("**/manifests/assets.json", async (route) => {
+    const response = await route.fetch();
+    const manifest = await response.json();
+    manifest.assets = Array.from({ length: 16 }, (_, index) => ({
+      ...manifest.assets[0],
+      id: index === 0 ? "fixture" : `fixture-${index}`,
+      label: `Fixture ${index}`,
+    }));
+    await route.fulfill({ json: manifest });
+  });
+  await page.goto(`${server.url}/preview/index.html#project/Fixture%20Project`);
+  const grid = page.locator("#project-asset-grid");
+  await grid.locator("article").nth(15).waitFor();
+  for (const width of [390, 900, 1440, 2400]) {
+    await page.setViewportSize({ width, height: 1024 });
+    const layout = await grid.evaluate((element) => {
+      const workspace = document.querySelector(".project-workspace");
+      const shell = element.closest(".project-assets-section-shell");
+      const shellRect = shell.getBoundingClientRect();
+      const gridRect = element.getBoundingClientRect();
+      const slotsRect = workspace
+        .querySelector(".project-workspace-assets")
+        .getBoundingClientRect();
+      const sidebarRect = workspace.querySelector("aside").getBoundingClientRect();
+      const tiles = [...element.children].map((tile) => tile.getBoundingClientRect());
+      const gap = parseFloat(getComputedStyle(element).columnGap);
+      return {
+        directRow: shell.parentElement === workspace,
+        belowSlots: slotsRect.bottom <= shellRect.top,
+        sidebarRight: sidebarRect.left >= shellRect.right,
+        sidebarBeforeAssets: sidebarRect.bottom <= shellRect.top,
+        sidebarWidth: sidebarRect.width,
+        mainWidth: slotsRect.width,
+        gridWidth: gridRect.width,
+        columns: tiles.filter((tile) => Math.abs(tile.top - tiles[0].top) < 1).length,
+        expectedColumns: Math.max(1, Math.floor((gridRect.width + gap) / (220 + gap))),
+        fits: tiles.every(
+          (tile) => tile.left >= gridRect.left - 1 && tile.right <= gridRect.right + 1,
+        ),
+      };
+    });
+    assert.ok(layout.directRow && layout.belowSlots, `Own row below icon slots at ${width}px`);
+    assert.ok(Math.abs(layout.mainWidth - layout.gridWidth) < 1, `Full main width at ${width}px`);
+    assert.ok(
+      width > 840 ? layout.sidebarRight && layout.sidebarWidth <= 360 : layout.sidebarBeforeAssets,
+      `Guidance is narrow on the right or stacks before assets at ${width}px`,
+    );
+    assert.equal(layout.columns, layout.expectedColumns, `Fill available columns at ${width}px`);
+    assert.ok(layout.fits, `Tiles stay within their row at ${width}px`);
+  }
+  await page.setViewportSize({ width: 1440, height: 1024 });
+  const sidebar = page.getByRole("complementary", { name: "Project guidance" });
+  const expandedWidth = (await grid.boundingBox()).width;
+  assert.ok((await sidebar.boundingBox()).width < expandedWidth / 2);
+  assert.equal(await sidebar.locator("#project-grounding-heading").isVisible(), true);
+  assert.equal(await sidebar.locator("#project-colors-heading").isVisible(), true);
+  const toggle = sidebar.locator(".asset-detail-sidebar-toggle");
+  assert.equal(await toggle.getAttribute("aria-label"), "Collapse project guidance");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  assert.equal(await sidebar.locator("#project-grounding-heading").isVisible(), false);
+  assert.equal(await sidebar.locator("#project-colors-heading").isVisible(), false);
+  assert.ok((await grid.boundingBox()).width > expandedWidth + 250, "Collapse reclaims main width");
+  assert.ok((await sidebar.boundingBox()).width <= 44, "Only the expand rail remains");
+  await page.reload();
+  await page.getByRole("button", { name: "Expand project guidance", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Expand project guidance", exact: true }).click();
+  assert.equal((await grid.boundingBox()).width, expandedWidth);
+  await page.locator(".project-assets-section > summary").click();
+  assert.equal(await grid.isVisible(), false);
+  await page.locator("#project-generate-new").click();
+  assert.equal(await grid.isVisible(), true);
+  assert.equal(await page.locator("#project-generate-panel").isVisible(), true);
+});
+
+test("generated asset favorites stay synchronized, survive reloads, and are project scoped", async () => {
+  await page.route("**/manifests/assets.json", async (route) => {
+    const response = await route.fetch();
+    const manifest = await response.json();
+    manifest.projects.push({ name: "Second Project", slug: "second-project" });
+    manifest.assets.push({ ...manifest.assets[0], project: "Second Project", id: "second" });
+    await route.fulfill({ json: manifest });
+  });
+  await page.goto(`${server.url}/preview/index.html#project/Fixture%20Project`);
+  const allAssets = page.locator("#project-asset-grid");
+  const favorites = page.locator("#project-favorites-grid");
+  await allAssets.locator("article").nth(1).waitFor();
+  assert.equal(await favorites.count(), 0);
+  assert.equal(await page.locator(".project-asset-favorites-empty").isVisible(), true);
+  await allAssets
+    .getByRole("button", { name: "Add Editor fixture to favorites", exact: true })
+    .click();
+  await favorites.locator("article").waitFor();
+  assert.equal(await favorites.locator(".asset-title-link").textContent(), "Editor fixture");
+  assert.ok(
+    (await favorites.locator("article").first().boundingBox()).width <
+      (await favorites.boundingBox()).width / 2,
+    "A single favorite stays a compact tile rather than stretching across the full row",
+  );
+  assert.equal(
+    await allAssets.locator("article").count(),
+    2,
+    "All Assets keeps the full collection",
+  );
+  for (const grid of [allAssets, favorites]) {
+    assert.equal(
+      await grid
+        .getByRole("button", { name: "Remove Editor fixture from favorites", exact: true })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    assert.equal(
+      await grid.locator(".asset-title-link").first().getAttribute("href"),
+      "#asset/fixture",
+    );
+  }
+  await page.locator("#theme-toggle").click();
+  assert.equal(await favorites.locator("article").count(), 1);
+  await allAssets
+    .getByRole("button", { name: "Add Other asset to favorites", exact: true })
+    .click();
+  assert.equal(await favorites.locator("article").count(), 2);
+  await favorites
+    .getByRole("button", { name: "Remove Other asset from favorites", exact: true })
+    .click();
+  assert.equal(await favorites.locator("article").count(), 1);
+  await page.reload();
+  await favorites.locator("article").waitFor();
+  await page.evaluate(() => {
+    location.hash = "#project/Second%20Project";
+  });
+  await page.locator("#project-detail-title").filter({ hasText: "Second Project" }).waitFor();
+  assert.equal(await favorites.count(), 0, "Other projects do not inherit favorites");
+  await page.evaluate(() => {
+    location.hash = "#project/Fixture%20Project";
+  });
+  await favorites.locator("article").waitFor();
+  const remove = favorites.getByRole("button", {
+    name: "Remove Editor fixture from favorites",
+    exact: true,
+  });
+  await remove.focus();
+  await remove.press("Enter");
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("aria-label") === "Add Editor fixture to favorites",
+  );
+  assert.equal(await favorites.count(), 0);
+  assert.equal(
+    await allAssets.locator("article").count(),
+    2,
+    "Unfavoriting never deletes an asset",
+  );
+  await page.reload();
+  await allAssets.locator("article").nth(1).waitFor();
+  assert.equal(await favorites.count(), 0, "Removing a favorite persists too");
+});
+
+test("asset favorites report corrupt or unwritable storage without pretending a save succeeded", async () => {
+  await page.addInitScript(() => {
+    localStorage.setItem("wm-assets-project-fixture-project-favorite-assets", '{"invalid":true}');
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.endsWith("-favorite-assets"))
+        throw new DOMException("Storage is full", "QuotaExceededError");
+      return setItem.call(this, key, value);
+    };
+  });
+  await page.goto(`${server.url}/preview/index.html#project/Fixture%20Project`);
+  const status = page.locator("#project-asset-favorites-status");
+  await status.filter({ hasText: "Unable to load asset favorites" }).waitFor();
+  const add = page.getByRole("button", { name: "Add Editor fixture to favorites", exact: true });
+  await add.click();
+  await status.filter({ hasText: "Unable to save asset favorites" }).waitFor();
+  assert.equal(await status.getAttribute("role"), "alert");
+  assert.equal(await add.getAttribute("aria-pressed"), "false");
+  assert.equal(await page.locator("#project-favorites-grid").count(), 0);
 });
 
 test("native editor toggles and field controllers survive parent theme rerenders", async () => {

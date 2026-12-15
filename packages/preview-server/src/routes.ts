@@ -2,6 +2,7 @@ import { scaffoldProject, renameProject } from "./scaffolding.js";
 import { uploadGroundingImage, updateProjectColor, updateGroundingSource } from "./grounding.js";
 import { saveAssetSvg } from "./assets.js";
 import { serveStaticFile } from "./config.js";
+import { updateProjectOrganization } from "./organization.js";
 
 async function readRequestJson(req) {
   let body = "";
@@ -15,7 +16,7 @@ function json(res, status, body) {
 }
 
 export function createRequestHandler({ root, reload, built = false }) {
-  return async (req, res) => {
+  const handleRequest = async (req, res) => {
     if (req.url === "/~reload") {
       reload.connect(req, res);
       return;
@@ -102,6 +103,23 @@ export function createRequestHandler({ root, reload, built = false }) {
       }
       return;
     }
+    if (req.method === "POST" && req.url === "/~project-organization") {
+      let payload;
+      try {
+        payload = await readRequestJson(req);
+      } catch {
+        json(res, 400, { error: "Invalid JSON" });
+        return;
+      }
+      try {
+        const result = await updateProjectOrganization(root, payload?.project, payload?.mutation);
+        reload.suppressFor(1000);
+        json(res, 200, { ok: true, ...result });
+      } catch (error) {
+        json(res, 400, { error: error.message });
+      }
+      return;
+    }
     if (req.method === "POST" && req.url === "/~project-color") {
       let payload;
       try {
@@ -178,6 +196,15 @@ export function createRequestHandler({ root, reload, built = false }) {
     } catch {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("Not found");
+    }
+  };
+  return async (req, res) => {
+    if (req.method !== "POST") return handleRequest(req, res);
+    const finishMutation = reload.beginMutation();
+    try {
+      await handleRequest(req, res);
+    } finally {
+      finishMutation();
     }
   };
 }

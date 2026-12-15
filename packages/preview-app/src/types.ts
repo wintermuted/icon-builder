@@ -1,3 +1,11 @@
+import type { ProjectOrganization } from "../../preview-server/src/organization.js";
+export type {
+  AssetCollection,
+  OrganizationMutation,
+  OrganizationTarget,
+  ProjectOrganization,
+} from "../../preview-server/src/organization.js";
+
 export interface Asset {
   id: string;
   label: string;
@@ -27,7 +35,9 @@ export interface ProjectSteer {
 
 export interface Project {
   name: string;
+  organization?: ProjectOrganization;
   slug?: string;
+  favoritesId?: string;
   primaryAssetId?: string;
   documentation?: string;
   samplePrompts?: string[];

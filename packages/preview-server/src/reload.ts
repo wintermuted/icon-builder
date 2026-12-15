@@ -1,12 +1,31 @@
 import { watch } from "node:fs/promises";
 import { join } from "node:path";
 
+export function createReloadGuard() {
+  let suppressUntil = 0;
+  let activeMutations = 0;
+  return {
+    isSuppressed() {
+      return activeMutations > 0 || Date.now() < suppressUntil;
+    },
+    suppressFor(milliseconds: number) {
+      suppressUntil = Math.max(suppressUntil, Date.now() + milliseconds);
+    },
+    beginMutation() {
+      activeMutations += 1;
+      return () => {
+        activeMutations -= 1;
+      };
+    },
+  };
+}
+
 export function createReloadSupport({ root, quiet }) {
   const clients = new Set<import("node:http").ServerResponse>();
-  let suppressUntil = 0;
+  const guard = createReloadGuard();
 
   function broadcast() {
-    if (Date.now() < suppressUntil) return;
+    if (guard.isSuppressed()) return;
     for (const res of clients) {
       try {
         res.write("data: reload\n\n");
@@ -14,10 +33,6 @@ export function createReloadSupport({ root, quiet }) {
         /* client already gone */
       }
     }
-  }
-
-  function suppressFor(milliseconds) {
-    suppressUntil = Date.now() + milliseconds;
   }
 
   function startWatchers() {
@@ -39,7 +54,7 @@ export function createReloadSupport({ root, quiet }) {
   return {
     clients,
     broadcast,
-    suppressFor,
+    ...guard,
     startWatchers,
     connect(req, res) {
       res.writeHead(200, {

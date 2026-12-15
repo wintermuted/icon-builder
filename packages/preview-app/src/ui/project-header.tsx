@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { projectRouteHref } from "../project/model.js";
+import { usePreviewUrl } from "./project-asset-view.js";
 import {
   Icon,
   IconActionButton,
@@ -8,6 +9,7 @@ import {
 } from "@wm-asset-workflows/ui-components";
 
 export function ProjectHeader({ name, found }: { name: string; found: boolean }) {
+  const url = usePreviewUrl();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(name);
   const [status, setStatus] = useState("");
@@ -60,7 +62,7 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
           <a
             id="project-deep-link"
             className="project-deep-link"
-            href={window.location.href}
+            href={url}
             title="Project deep link"
             aria-label={`${name} project deep link`}
           >

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Mobius Fold</title>
+  <desc>A twisted angular ribbon exchanges its upper and lower surfaces.</desc>
+  <path fill="#FFFFFF" d="m12 44 32-24 40 64 32-24v24l-32 24-40-64-32 24Zm0 32 19 14 12-10 9 14-21 16-19-14Zm64-42 21-16 19 14v20L97 38 85 48Z"/>
+</svg>

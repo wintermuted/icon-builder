@@ -3,6 +3,7 @@ import { createRequestHandler } from "../preview-server/src/routes.js";
 import { buildSpecIndex } from "../workflows/src/build-spec-index.js";
 import { CanvasService } from "../preview-server/src/canvas-service.js";
 import { canvasHttp } from "../preview-server/src/canvas-http.js";
+import { createReloadGuard } from "../preview-server/src/reload.js";
 
 export function createPreviewBackend(root: string, canvasMode = false): Plugin {
   const canvas = canvasMode ? new CanvasService(root) : undefined;
@@ -11,13 +12,11 @@ export function createPreviewBackend(root: string, canvasMode = false): Plugin {
     api: { canvas },
     async configureServer(server) {
       await buildSpecIndex(root);
-      let suppressUntil = 0;
+      const reload = createReloadGuard();
       const handler = createRequestHandler({
         root,
         reload: {
-          suppressFor(milliseconds: number) {
-            suppressUntil = Date.now() + milliseconds;
-          },
+          ...reload,
           connect() {
             throw new Error("Vite handles preview reloads");
           },
@@ -53,7 +52,7 @@ export function createPreviewBackend(root: string, canvasMode = false): Plugin {
             server.config.logger.error(`Spec refresh failed: ${error}`);
           }
         } else if (
-          Date.now() >= suppressUntil &&
+          !reload.isSuppressed() &&
           (path.endsWith("assets.json") || /[\\/]assets[\\/]svg[\\/]/.test(path))
         ) {
           server.ws.send({ type: "full-reload" });

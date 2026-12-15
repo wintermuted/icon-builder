@@ -36,6 +36,11 @@ function missingDependencies() {
 const missing = missingDependencies();
 if (missing.length === 0) process.exit(0);
 
+if (process.argv.includes("--check-only")) {
+  console.error(`[ensure-deps] still missing after install: ${missing.join(", ")}`);
+  process.exit(1);
+}
+
 console.log(`[ensure-deps] missing ${missing.join(", ")} — running npm install`);
 
 const result = spawnSync(
@@ -48,13 +53,16 @@ const result = spawnSync(
   },
 );
 
+if (result.error) throw result.error;
 if (result.status !== 0) {
-  console.error("[ensure-deps] npm install failed; preview styling will be broken.");
+  console.error("[ensure-deps] npm install failed; preview startup stopped.");
   process.exit(result.status ?? 1);
 }
 
-const stillMissing = missingDependencies();
-if (stillMissing.length > 0) {
-  console.error(`[ensure-deps] still missing after install: ${stillMissing.join(", ")}`);
-  process.exit(1);
-}
+// Node caches failed package lookups, so recheck in a fresh process after installation.
+const check = spawnSync(process.execPath, [process.argv[1], "--check-only"], {
+  cwd: root,
+  stdio: "inherit",
+});
+if (check.error) throw check.error;
+process.exit(check.status ?? 1);

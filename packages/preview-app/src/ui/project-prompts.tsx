@@ -7,14 +7,109 @@ import {
   ResourceLinkList,
   ResponsiveGrid,
   SplitLayout,
+  StatusMessage,
+  EmptyState,
+  AnchoredPopover,
 } from "@wm-asset-workflows/ui-components";
 import type { Project, Asset } from "../types.js";
 import { AssetCard } from "./collection.js";
+import { AssetOrganizationDialog } from "./asset-organization-dialog.js";
+import { useProjectAssetView } from "./project-asset-view.js";
+import {
+  AssetOrganization,
+  ProjectOrganizationControls,
+  assetTags,
+  useProjectOrganization,
+} from "./project-organization.js";
 
 export function ProjectAssets({ project, assets }: { project: Project; assets: Asset[] }) {
+  const organizationState = useProjectOrganization(project);
+  const { organization } = organizationState;
+  const {
+    collectionId,
+    tagFilter,
+    grouping,
+    setCollectionId,
+    setTagFilter,
+    setGrouping,
+    clearFilters,
+  } = useProjectAssetView(project.name, organization);
+  const groupingButton = useRef<HTMLButtonElement>(null);
+  const groupingMenu = useRef<HTMLDivElement>(null);
+  const [organizingAsset, setOrganizingAsset] = useState<Asset | null>(null);
+  const organizeTrigger = useRef<HTMLElement | null>(null);
+  const closeOrganizer = () => {
+    setOrganizingAsset(null);
+    window.requestAnimationFrame(() => {
+      if (organizeTrigger.current?.isConnected) organizeTrigger.current.focus();
+      else document.getElementById("project-collection-filter")?.focus();
+    });
+  };
+  const collection = organization.collections.find((item) => item.id === collectionId);
+  const activeTag = organization.tags.includes(tagFilter) ? tagFilter : "";
+  const visibleAssets = assets.filter(
+    (asset) =>
+      (!collection || collection.assetIds.includes(asset.id)) &&
+      (!activeTag || assetTags(organization, asset.id).includes(activeTag)),
+  );
   const [open, setOpen] = useState(false);
   const details = useRef<HTMLDetailsElement>(null);
   const copyButton = useRef<HTMLButtonElement>(null);
+  const favoritesKey = `wm-assets-project-${encodeURIComponent(project.favoritesId || project.slug || project.name)}-favorite-assets`;
+  const [favorites, setFavorites] = useState<{ ids: string[]; error: string }>(() => {
+    try {
+      const saved = localStorage.getItem(favoritesKey);
+      const ids: unknown = saved === null ? [] : JSON.parse(saved);
+      if (!Array.isArray(ids) || !ids.every((id): id is string => typeof id === "string")) {
+        throw new Error("Saved favorites are not a list of asset IDs.");
+      }
+      return { ids, error: "" };
+    } catch (error) {
+      return {
+        ids: [],
+        error: `Unable to load asset favorites: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    }
+  });
+  const favoriteAssets = visibleAssets.filter((asset) => favorites.ids.includes(asset.id));
+  const groupedAssetIds = new Set(organization.collections.flatMap((item) => item.assetIds));
+  const assetGroups = [
+    ...organization.collections.map((item) => ({
+      id: `collection-${item.id}`,
+      name: item.name,
+      assets: visibleAssets.filter((asset) => item.assetIds.includes(asset.id)),
+    })),
+    {
+      id: "uncollected",
+      name: "Uncollected",
+      assets: visibleAssets.filter((asset) => !groupedAssetIds.has(asset.id)),
+    },
+  ].filter((group) => group.assets.length);
+  const toggleFavorite = (assetId: string) => {
+    const removing = favorites.ids.includes(assetId);
+    const restoreFocus = removing && document.activeElement?.closest("#project-favorites-grid");
+    const ids = removing
+      ? favorites.ids.filter((id) => id !== assetId)
+      : [...favorites.ids, assetId];
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify(ids));
+      setFavorites({ ids, error: "" });
+      if (restoreFocus) {
+        window.requestAnimationFrame(() =>
+          details.current
+            ?.querySelector<HTMLButtonElement>(
+              `#project-asset-grid [data-favorite-asset="${CSS.escape(assetId)}"]`,
+            )
+            ?.focus(),
+        );
+      }
+    } catch (error) {
+      setFavorites({
+        ...favorites,
+        error: `Unable to save asset favorites: ${error instanceof Error ? error.message : String(error)}`,
+      });
+    }
+  };
   const slug = project.slug || slugify(project.name);
   const defaults = [
     "/create-svg-asset",
@@ -30,6 +125,24 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
     [".github/skills/wm-asset-manifest-spec/SKILL.md", "Manifest specification"],
     [".github/skills/wm-asset-authoring-workflow/SKILL.md", "Authoring workflow"],
   ];
+  const renderAsset = (asset: Asset) => (
+    <AssetCard
+      key={asset.id}
+      asset={asset}
+      favorite={favorites.ids.includes(asset.id)}
+      onFavoriteChange={() => toggleFavorite(asset.id)}
+    >
+      <AssetOrganization
+        asset={asset}
+        {...organizationState}
+        onOrganize={() => {
+          organizeTrigger.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          setOrganizingAsset(asset);
+        }}
+      />
+    </AssetCard>
+  );
   return (
     <div className="project-assets-section-shell">
       <details ref={details} className="project-assets-section project-collapsible-card" open>
@@ -63,13 +176,146 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
               </div>
             </SplitLayout>
           </div>
-          <ResponsiveGrid id="project-asset-grid" className="asset-grid">
-            {assets.map((asset) => (
-              <AssetCard key={asset.id} asset={asset} />
-            ))}
-          </ResponsiveGrid>
+          <ProjectOrganizationControls
+            {...organizationState}
+            assets={assets}
+            collection={collection}
+            tagFilter={activeTag}
+            onCollectionChange={setCollectionId}
+            onTagChange={setTagFilter}
+            onClearFilters={clearFilters}
+          />
+          {favorites.error && (
+            <StatusMessage id="project-asset-favorites-status" tone="error">
+              {favorites.error}
+            </StatusMessage>
+          )}
+          <section className="project-asset-favorites" aria-labelledby="project-favorites-heading">
+            <h5 id="project-favorites-heading">Favorites</h5>
+            {favoriteAssets.length ? (
+              <ResponsiveGrid id="project-favorites-grid" className="asset-grid" mode="auto-fill">
+                {favoriteAssets.map(renderAsset)}
+              </ResponsiveGrid>
+            ) : (
+              <p className="project-asset-favorites-empty">
+                {collection || activeTag
+                  ? "No favorites match these filters."
+                  : "Use the star on any asset to add it here."}
+              </p>
+            )}
+          </section>
+          <div className="project-all-assets-header">
+            <h5 id="project-all-assets-heading">
+              {collection ? collection.name : activeTag ? "Tagged Assets" : "All Assets"}
+              {(collection || activeTag) && ` (${visibleAssets.length})`}
+            </h5>
+            <button
+              ref={groupingButton}
+              type="button"
+              className="btn btn-sm"
+              popoverTarget="project-asset-grouping-menu"
+              aria-haspopup="menu"
+              aria-expanded="false"
+            >
+              Group by: {grouping === "collection" ? "Collections" : "None"}
+              <Icon name="ChevronDown" />
+            </button>
+            <AnchoredPopover
+              id="project-asset-grouping-menu"
+              ref={groupingMenu}
+              anchorRef={groupingButton}
+              className="project-asset-grouping-menu"
+              role="menu"
+              aria-label="Group assets by"
+              onOpenChange={(expanded) => {
+                if (expanded)
+                  groupingMenu.current
+                    ?.querySelector<HTMLButtonElement>('[aria-checked="true"]')
+                    ?.focus();
+              }}
+              onKeyDown={(event) => {
+                const buttons = Array.from(
+                  event.currentTarget.querySelectorAll<HTMLButtonElement>("button"),
+                );
+                const index = buttons.findIndex((button) => button === document.activeElement);
+                const next =
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? buttons.length - 1
+                      : event.key === "ArrowDown"
+                        ? (index + 1) % buttons.length
+                        : event.key === "ArrowUp"
+                          ? (index - 1 + buttons.length) % buttons.length
+                          : -1;
+                if (next >= 0) {
+                  event.preventDefault();
+                  buttons[next]?.focus();
+                }
+              }}
+            >
+              {(["none", "collection"] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="btn btn-sm"
+                  role="menuitemradio"
+                  aria-checked={grouping === value}
+                  onClick={() => {
+                    setGrouping(value);
+                    groupingMenu.current?.hidePopover();
+                    groupingButton.current?.focus();
+                  }}
+                >
+                  {value === "collection" ? "Collections" : "None"}
+                </button>
+              ))}
+            </AnchoredPopover>
+          </div>
+          {!visibleAssets.length && (
+            <EmptyState compact>
+              {collection
+                ? "No matching assets. Use Collection details and membership to add assets, or clear the asset tag filter."
+                : activeTag
+                  ? "No assets have this tag. Open Organize on an asset to assign tags."
+                  : "No generated assets yet."}
+            </EmptyState>
+          )}
+          {grouping === "collection" ? (
+            <div id="project-asset-grid" aria-labelledby="project-all-assets-heading">
+              {assetGroups.map((group) => (
+                <section
+                  key={group.id}
+                  className="project-asset-collection-group"
+                  aria-labelledby={`project-asset-group-${group.id}`}
+                >
+                  <h6 id={`project-asset-group-${group.id}`}>
+                    {group.name} ({group.assets.length})
+                  </h6>
+                  <ResponsiveGrid className="asset-grid" mode="auto-fill">
+                    {group.assets.map(renderAsset)}
+                  </ResponsiveGrid>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <ResponsiveGrid
+              id="project-asset-grid"
+              className="asset-grid"
+              aria-labelledby="project-all-assets-heading"
+            >
+              {visibleAssets.map(renderAsset)}
+            </ResponsiveGrid>
+          )}
         </div>
       </details>
+      {organizingAsset && (
+        <AssetOrganizationDialog
+          asset={organizingAsset}
+          {...organizationState}
+          onClose={closeOrganizer}
+        />
+      )}
       <button
         id="project-generate-new"
         type="button"

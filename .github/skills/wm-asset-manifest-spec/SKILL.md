@@ -84,6 +84,44 @@ an existing SVG. Save or discard unsaved canvas edits before agent writes.
 }
 ```
 
+### Project Collections and Tags
+
+Each entry in `projects` may have optional organization metadata:
+
+```json
+{
+  "name": "Blog Logo",
+  "organization": {
+    "collections": [
+      {
+        "id": "stable-collection-id",
+        "name": "Dead Channel",
+        "assetIds": ["blog-dead-channel"],
+        "tags": ["cyberpunk"]
+      }
+    ],
+    "tags": ["cyberpunk", "monochrome"],
+    "assetTags": { "blog-dead-channel": ["monochrome"] }
+  }
+}
+```
+
+- Collections are non-hierarchical, can be empty, and may share assets.
+- Collection IDs are stable; `assetIds` must reference assets in the same project.
+- `tags` is the project-wide registry of reusable text tags. Asset and collection
+  assignments must reference it; collection tags are not inherited by assets.
+- Names are trimmed and unique ignoring case within their project; collection
+  names allow 100 characters and tag names allow 60 characters.
+- The preview updates this metadata through `POST /~project-organization` using
+  individual validated commands, preserving unrelated project and asset fields.
+  The asset Organize modal submits `set-asset-organization` with `assetId`,
+  `collectionIds`, optional `newCollections` (names), and `tags` in one atomic
+  update. Names are trimmed and matched ignoring case against existing collections
+  or the tag registry; new entries are created and assigned together on Submit.
+  Invalid memberships or tags reject the entire submission without writing.
+- Deleting a collection never deletes assets. Renaming or deleting a tag updates
+  all of that project's assignments. Missing organization metadata is allowed.
+
 ### Steering Image Palettes
 
 Uploaded steering images store their analyzed dominant colors on the source record. Favorite colors are shared at the project level:

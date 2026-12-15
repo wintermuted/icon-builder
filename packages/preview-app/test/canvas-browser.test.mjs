@@ -76,7 +76,10 @@ before(async () => {
     "/packages/preview-server/src/routes.ts",
   );
   service = new CanvasService(fixture);
-  const legacy = createRequestHandler({ root: fixture, reload: { suppressFor() {} } });
+  const legacy = createRequestHandler({
+    root: fixture,
+    reload: { suppressFor() {}, beginMutation: () => () => {} },
+  });
   const handler = canvasHttp(service, legacy);
   routeHandler = (req, res, next) => {
     if (req.url.startsWith("/~")) void handler(req, res);
