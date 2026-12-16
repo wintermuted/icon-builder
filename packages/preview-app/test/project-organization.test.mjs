@@ -93,6 +93,7 @@ test("organization API validates project ownership and leaves rejected changes u
   for (const [mutation, project] of [
     [{ action: "create-collection", name: "roundels" }],
     [{ action: "create-collection", name: " " }],
+    [{ action: "create-collection", name: "Stray", assetId: "foreign" }],
     [{ action: "create-tag", name: "MINIMAL" }],
     [{ action: "create-tag", name: "x".repeat(61) }],
     [{ action: "set-membership", collectionId: group.id, assetId: "foreign", selected: true }],

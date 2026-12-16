@@ -42,6 +42,42 @@ afterEach(async () => {
 const columns = (locator) =>
   locator.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
 
+test("the preview footer stays at the viewport bottom while the project scrolls", async () => {
+  await page.goto(`${server.url}/preview/index.html#project/Fixture%20Project`);
+  await page.locator("#project-asset-grid article").first().waitFor();
+  const footer = page.locator(".app-footer");
+
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 500 });
+    for (const fraction of [0, 0.5, 1]) {
+      const layout = await footer.evaluate((element, fraction) => {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        window.scrollTo(0, maxScroll * fraction);
+        const { top, bottom } = element.getBoundingClientRect();
+        return {
+          maxScroll,
+          scrollY: window.scrollY,
+          bottomGap: window.innerHeight - bottom,
+          contentGap: top - document.querySelector(".preview-shell").getBoundingClientRect().bottom,
+        };
+      }, fraction);
+      assert.ok(layout.maxScroll > 0, `Project scrolls at ${width}px`);
+      assert.ok(Math.abs(layout.scrollY - layout.maxScroll * fraction) <= 1);
+      assert.ok(Math.abs(layout.bottomGap) <= 1, `Footer stays pinned at ${width}px`);
+      if (fraction === 1)
+        assert.ok(layout.contentGap >= -1, "The footer clears the end of the page");
+    }
+  }
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const toggle = footer.getByRole("button", { name: "Switch to dark theme" });
+  const toggleBox = await toggle.boundingBox();
+  assert.ok(toggleBox);
+  await page.mouse.click(toggleBox.x + toggleBox.width / 2, toggleBox.y + toggleBox.height / 2);
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  assert.equal(await page.evaluate(() => window.scrollY), 0);
+});
+
 test("shared headers and split layouts preserve direct hooks and exact collapse thresholds", async () => {
   await page.goto(`${server.url}/preview/index.html#project/Fixture%20Project`);
   await page.locator("#project-detail > header #project-detail-title").waitFor();

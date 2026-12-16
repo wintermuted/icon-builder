@@ -224,14 +224,23 @@ preview beside its collection and tag entries (stacked on mobile). Select
 memberships, assign existing tags, or create collections and text tags inline,
 then **Submit** to create and assign everything together. Cancel, Close, and
 Escape discard pending changes, including new collections and tags; failed
-saves leave the modal open for correction or retry. The Collection and Asset tag
-filters apply to both Favorites and the asset grid.
+saves leave the modal open for correction or retry. **Search assets** matches
+partial asset names and IDs regardless of case, and combines with the Collection
+and Asset tag filters in both Favorites and the asset grid.
 The **Group by** button beside All Assets switches between a flat grid and
 collection groups without changing Favorites. Overlapping assets appear in each
 collection, assets with no memberships appear under Uncollected, and empty
-groups are hidden. Both filters still apply while grouping.
+groups are hidden. Select a group heading to collapse or expand its assets.
+All filters still apply while grouping.
+Drag an asset preview onto a collection group or a target in the panel that
+appears while dragging. Collapsed collection headings still accept drops. The
+panel includes empty collections, and dropping adds membership without removing
+the asset from any other collection. Drop on **New collection** to open a naming
+dialog. Confirm to create the collection with the dropped asset; cancel to
+leave everything unchanged. Use **Organize** to edit membership with the keyboard
+or on touch devices.
 Grouping and filters are reflected in the URL query parameters: `groupBy=collections`,
-`collection=<collection-id>`, and `tag=<tag-text>`. Reloads, project deep links,
+`collection=<collection-id>`, `tag=<tag-text>`, and `q=<search>`. Reloads, project deep links,
 and browser Back/Forward restore the view. Default or invalid values are removed
 without changing unrelated parameters (such as `theme`) or the project hash route.
 

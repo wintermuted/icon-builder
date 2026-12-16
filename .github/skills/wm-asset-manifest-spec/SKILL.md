@@ -114,6 +114,8 @@ Each entry in `projects` may have optional organization metadata:
   names allow 100 characters and tag names allow 60 characters.
 - The preview updates this metadata through `POST /~project-organization` using
   individual validated commands, preserving unrelated project and asset fields.
+  `create-collection` accepts an optional `assetId` to create the collection
+  and add a same-project asset in one update without changing other memberships.
   The asset Organize modal submits `set-asset-organization` with `assetId`,
   `collectionIds`, optional `newCollections` (names), and `tags` in one atomic
   update. Names are trimmed and matched ignoring case against existing collections

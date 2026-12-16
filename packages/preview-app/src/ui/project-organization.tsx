@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { appState } from "../app-state.js";
 import { showToast } from "../app-shell.js";
+import { matchesAssetSearch } from "../project/model.js";
 import { Icon, StatusMessage } from "@wm-asset-workflows/ui-components";
 import type {
   Asset,
@@ -194,9 +195,7 @@ function CollectionEditor({
   save,
 }: OrganizationProps & { collection: AssetCollection; assets: Asset[] }) {
   const [search, setSearch] = useState("");
-  const matching = assets.filter((asset) =>
-    `${asset.label} ${asset.id}`.toLowerCase().includes(search.toLowerCase()),
-  );
+  const matching = assets.filter((asset) => matchesAssetSearch(asset, search));
   return (
     <div className="project-selected-collection">
       <TagLabels tags={collection.tags} />
@@ -299,22 +298,36 @@ export function ProjectOrganizationControls({
   assets,
   collection,
   tagFilter,
+  search,
   onCollectionChange,
   onTagChange,
+  onSearchChange,
   onClearFilters,
 }: OrganizationProps & {
   error: string;
   assets: Asset[];
   collection?: AssetCollection;
   tagFilter: string;
+  search: string;
   onCollectionChange(id: string): void;
   onTagChange(tag: string): void;
+  onSearchChange(search: string): void;
   onClearFilters(): void;
 }) {
   const [name, setName] = useState("");
   return (
     <div className="project-organization-controls" aria-busy={busy}>
       <div className="project-organization-filters">
+        <div className="organization-filter">
+          <label htmlFor="project-asset-search">Search assets</label>
+          <input
+            id="project-asset-search"
+            type="search"
+            placeholder="Name or ID"
+            value={search}
+            onChange={(event) => onSearchChange(event.target.value)}
+          />
+        </div>
         <div className="organization-filter">
           <label htmlFor="project-collection-filter">Collection</label>
           <select
@@ -345,7 +358,7 @@ export function ProjectOrganizationControls({
             ))}
           </select>
         </div>
-        {(collection || tagFilter) && (
+        {(collection || tagFilter || search) && (
           <button type="button" className="btn btn-sm" onClick={onClearFilters}>
             Clear filters
           </button>
