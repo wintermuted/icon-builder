@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Logic Totem</title>
+  <desc>A triangular decision gate, square state and split return share one axis.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="8" d="m64 12 28 36H36Zm0 36v20M44 68h40v28H44Zm20 28v18m-24 0 24-18 24 18"/>
+</svg>
