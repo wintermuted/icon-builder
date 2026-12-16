@@ -236,14 +236,14 @@ test("asset search matches partial names and IDs across grouped results and favo
   assert.equal(await grid.locator("article").count(), 1);
   assert.equal(await favorites.locator("article").count(), 1);
 
-  await search.fill("COND-M");
+  await search.fill("-MARK");
   await grid.getByRole("heading", { name: "Other asset", exact: true }).waitFor();
   assert.equal(await grid.locator("article").count(), 1);
   assert.equal(await favorites.count(), 0);
-  await assertQuery({ q: "COND-M", groupBy: "collections", theme: "dark" });
+  await assertQuery({ q: "-MARK", groupBy: "collections", theme: "dark" });
   await page.reload();
   await search.waitFor();
-  assert.equal(await search.inputValue(), "COND-M");
+  assert.equal(await search.inputValue(), "-MARK");
 
   await collection().selectOption("roundels");
   await page.getByText("No assets match your search.", { exact: false }).waitFor();
