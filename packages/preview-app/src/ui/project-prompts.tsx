@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
-import { normalizeProjectPrompt, slugify } from "../app-shell.js";
-import { resolveAssetPath } from "../project/model.js";
+import { useRef, useState, type DragEvent } from "react";
+import { normalizeProjectPrompt, showToast, slugify } from "../app-shell.js";
+import { matchesAssetSearch, resolveAssetPath } from "../project/model.js";
 import {
   Icon,
   PromptCarousel,
@@ -11,9 +11,10 @@ import {
   EmptyState,
   AnchoredPopover,
 } from "@wm-asset-workflows/ui-components";
-import type { Project, Asset } from "../types.js";
+import type { Project, Asset, AssetCollection } from "../types.js";
 import { AssetCard } from "./collection.js";
 import { AssetOrganizationDialog } from "./asset-organization-dialog.js";
+import { NewCollectionDialog } from "./new-collection-dialog.js";
 import { useProjectAssetView } from "./project-asset-view.js";
 import {
   AssetOrganization,
@@ -22,35 +23,45 @@ import {
   useProjectOrganization,
 } from "./project-organization.js";
 
+const assetDragType = "application/x-wm-project-asset";
+
 export function ProjectAssets({ project, assets }: { project: Project; assets: Asset[] }) {
   const organizationState = useProjectOrganization(project);
-  const { organization } = organizationState;
+  const { organization, busy, save } = organizationState;
   const {
     collectionId,
     tagFilter,
+    search,
     grouping,
     setCollectionId,
     setTagFilter,
+    setSearch,
     setGrouping,
     clearFilters,
   } = useProjectAssetView(project.name, organization);
   const groupingButton = useRef<HTMLButtonElement>(null);
   const groupingMenu = useRef<HTMLDivElement>(null);
-  const [organizingAsset, setOrganizingAsset] = useState<Asset | null>(null);
-  const organizeTrigger = useRef<HTMLElement | null>(null);
-  const closeOrganizer = () => {
-    setOrganizingAsset(null);
+  const [assetDialog, setAssetDialog] = useState<{
+    asset: Asset;
+    mode: "organize" | "new-collection";
+  } | null>(null);
+  const dialogTrigger = useRef<HTMLElement | null>(null);
+  const closeAssetDialog = () => {
+    setAssetDialog(null);
     window.requestAnimationFrame(() => {
-      if (organizeTrigger.current?.isConnected) organizeTrigger.current.focus();
+      if (dialogTrigger.current?.isConnected) dialogTrigger.current.focus();
       else document.getElementById("project-collection-filter")?.focus();
     });
   };
   const collection = organization.collections.find((item) => item.id === collectionId);
   const activeTag = organization.tags.includes(tagFilter) ? tagFilter : "";
+  const hasSearch = !!search.trim();
+  const hasFilters = collection || activeTag || hasSearch;
   const visibleAssets = assets.filter(
     (asset) =>
       (!collection || collection.assetIds.includes(asset.id)) &&
-      (!activeTag || assetTags(organization, asset.id).includes(activeTag)),
+      (!activeTag || assetTags(organization, asset.id).includes(activeTag)) &&
+      (!hasSearch || matchesAssetSearch(asset, search)),
   );
   const [open, setOpen] = useState(false);
   const details = useRef<HTMLDetailsElement>(null);
@@ -77,14 +88,64 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
     ...organization.collections.map((item) => ({
       id: `collection-${item.id}`,
       name: item.name,
+      collection: item,
       assets: visibleAssets.filter((asset) => item.assetIds.includes(asset.id)),
     })),
     {
       id: "uncollected",
       name: "Uncollected",
+      collection: undefined,
       assets: visibleAssets.filter((asset) => !groupedAssetIds.has(asset.id)),
     },
   ].filter((group) => group.assets.length);
+  const [draggedAsset, setDraggedAsset] = useState<Asset | null>(null);
+  const [hoveredDropTarget, setHoveredDropTarget] = useState("");
+  const dropCollections = draggedAsset
+    ? organization.collections.filter((item) => !item.assetIds.includes(draggedAsset.id))
+    : [];
+  const endAssetDrag = () => {
+    setDraggedAsset(null);
+    setHoveredDropTarget("");
+  };
+  const dropProps = (target: string, onAssetDrop: (asset: Asset) => void | Promise<void>) => {
+    if (busy || !draggedAsset) return {};
+    return {
+      "data-collection-drop-target": true,
+      "data-drag-over": hoveredDropTarget === target,
+      onDragOver: (event: DragEvent<HTMLElement>) => {
+        if (!event.dataTransfer.types.includes(assetDragType)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+        setHoveredDropTarget(target);
+      },
+      onDragLeave: (event: DragEvent<HTMLElement>) => {
+        if (
+          event.relatedTarget instanceof Node &&
+          event.currentTarget.contains(event.relatedTarget)
+        )
+          return;
+        setHoveredDropTarget((current) => (current === target ? "" : current));
+      },
+      onDrop: async (event: DragEvent<HTMLElement>) => {
+        if (event.dataTransfer.getData(assetDragType) !== draggedAsset.id) return;
+        event.preventDefault();
+        endAssetDrag();
+        await onAssetDrop(draggedAsset);
+      },
+    };
+  };
+  const collectionDropProps = (collection: AssetCollection, surface: "group" | "tray") =>
+    draggedAsset && !collection.assetIds.includes(draggedAsset.id)
+      ? dropProps(`${surface}-${collection.id}`, async (asset) => {
+          const result = await save({
+            action: "set-membership",
+            collectionId: collection.id,
+            assetId: asset.id,
+            selected: true,
+          });
+          if (result) showToast(`${asset.label} added to ${collection.name}.`);
+        })
+      : {};
   const toggleFavorite = (assetId: string) => {
     const removing = favorites.ids.includes(assetId);
     const restoreFocus = removing && document.activeElement?.closest("#project-favorites-grid");
@@ -131,14 +192,28 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
       asset={asset}
       favorite={favorites.ids.includes(asset.id)}
       onFavoriteChange={() => toggleFavorite(asset.id)}
+      previewDrag={
+        !busy
+          ? {
+              onDragStart(event) {
+                event.dataTransfer.clearData();
+                event.dataTransfer.setData(assetDragType, asset.id);
+                event.dataTransfer.effectAllowed = "copy";
+                dialogTrigger.current = event.currentTarget;
+                setDraggedAsset(asset);
+              },
+              onDragEnd: endAssetDrag,
+            }
+          : undefined
+      }
     >
       <AssetOrganization
         asset={asset}
         {...organizationState}
         onOrganize={() => {
-          organizeTrigger.current =
+          dialogTrigger.current =
             document.activeElement instanceof HTMLElement ? document.activeElement : null;
-          setOrganizingAsset(asset);
+          setAssetDialog({ asset, mode: "organize" });
         }}
       />
     </AssetCard>
@@ -181,8 +256,10 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
             assets={assets}
             collection={collection}
             tagFilter={activeTag}
+            search={search}
             onCollectionChange={setCollectionId}
             onTagChange={setTagFilter}
+            onSearchChange={setSearch}
             onClearFilters={clearFilters}
           />
           {favorites.error && (
@@ -198,16 +275,16 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
               </ResponsiveGrid>
             ) : (
               <p className="project-asset-favorites-empty">
-                {collection || activeTag
+                {hasFilters
                   ? "No favorites match these filters."
                   : "Use the star on any asset to add it here."}
               </p>
             )}
           </section>
           <div className="project-all-assets-header">
-            <h5 id="project-all-assets-heading">
+            <h5 id="project-all-assets-heading" aria-live="polite">
               {collection ? collection.name : activeTag ? "Tagged Assets" : "All Assets"}
-              {(collection || activeTag) && ` (${visibleAssets.length})`}
+              {hasFilters && ` (${visibleAssets.length})`}
             </h5>
             <button
               ref={groupingButton}
@@ -272,13 +349,20 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
               ))}
             </AnchoredPopover>
           </div>
+          {!!visibleAssets.length && (
+            <p className="project-collection-drag-hint">
+              Drag a preview to add it to a collection or create a new one.
+            </p>
+          )}
           {!visibleAssets.length && (
             <EmptyState compact>
-              {collection
-                ? "No matching assets. Use Collection details and membership to add assets, or clear the asset tag filter."
-                : activeTag
-                  ? "No assets have this tag. Open Organize on an asset to assign tags."
-                  : "No generated assets yet."}
+              {hasSearch
+                ? "No assets match your search. Try another name or ID, or clear filters."
+                : collection
+                  ? "No matching assets. Use Collection details and membership to add assets, or clear the asset tag filter."
+                  : activeTag
+                    ? "No assets have this tag. Open Organize on an asset to assign tags."
+                    : "No generated assets yet."}
             </EmptyState>
           )}
           {grouping === "collection" ? (
@@ -288,13 +372,22 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
                   key={group.id}
                   className="project-asset-collection-group"
                   aria-labelledby={`project-asset-group-${group.id}`}
+                  {...(group.collection && collectionDropProps(group.collection, "group"))}
                 >
-                  <h6 id={`project-asset-group-${group.id}`}>
-                    {group.name} ({group.assets.length})
-                  </h6>
-                  <ResponsiveGrid className="asset-grid" mode="auto-fill">
-                    {group.assets.map(renderAsset)}
-                  </ResponsiveGrid>
+                  <details className="project-collapsible-card" open>
+                    <summary>
+                      <h6 id={`project-asset-group-${group.id}`}>
+                        {group.name} ({group.assets.length})
+                      </h6>
+                      <Icon name="ChevronDown" />
+                    </summary>
+                    <ResponsiveGrid
+                      className="asset-grid project-collapsible-body"
+                      mode="auto-fill"
+                    >
+                      {group.assets.map(renderAsset)}
+                    </ResponsiveGrid>
+                  </details>
                 </section>
               ))}
             </div>
@@ -309,11 +402,39 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
           )}
         </div>
       </details>
-      {organizingAsset && (
+      {draggedAsset && !busy && (
+        <aside className="project-collection-drop-tray" aria-label="Collection drop targets">
+          <strong>Drop into a collection</strong>
+          <ul>
+            <li
+              className="project-new-collection-drop"
+              {...dropProps("new-collection", (asset) =>
+                setAssetDialog({ asset, mode: "new-collection" }),
+              )}
+            >
+              <Icon name="Plus" />
+              New collection
+            </li>
+            {dropCollections.map((item) => (
+              <li key={item.id} {...collectionDropProps(item, "tray")}>
+                {item.name}
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+      {assetDialog?.mode === "organize" && (
         <AssetOrganizationDialog
-          asset={organizingAsset}
+          asset={assetDialog.asset}
           {...organizationState}
-          onClose={closeOrganizer}
+          onClose={closeAssetDialog}
+        />
+      )}
+      {assetDialog?.mode === "new-collection" && (
+        <NewCollectionDialog
+          asset={assetDialog.asset}
+          {...organizationState}
+          onClose={closeAssetDialog}
         />
       )}
       <button

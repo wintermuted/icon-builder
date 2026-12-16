@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { DragEventHandler, ReactNode } from "react";
 import { buildProjectAssets, projectRouteHref, primaryProjectAsset } from "../project/model.js";
 import { appState } from "../app-state.js";
 import {
@@ -79,11 +79,16 @@ export function AssetCard({
   asset,
   favorite = false,
   onFavoriteChange,
+  previewDrag,
   children,
 }: {
   asset: Asset;
   favorite?: boolean;
   onFavoriteChange?(): void;
+  previewDrag?: {
+    onDragStart: DragEventHandler<HTMLAnchorElement>;
+    onDragEnd(): void;
+  };
   children?: ReactNode;
 }) {
   const href = `#asset/${encodeURIComponent(asset.id)}`;
@@ -100,9 +105,18 @@ export function AssetCard({
   return (
     <PreviewCard
       preview={
-        <a className="asset-preview-link" href={href}>
+        <a
+          className="asset-preview-link"
+          href={href}
+          draggable={previewDrag ? true : undefined}
+          {...previewDrag}
+        >
           <PreviewSurface className="logo-frame">
-            <img src={`../${asset.source}`} alt={asset.label} />
+            <img
+              src={`../${asset.source}`}
+              alt={asset.label}
+              draggable={previewDrag ? false : undefined}
+            />
           </PreviewSurface>
         </a>
       }

@@ -47,6 +47,7 @@ export function PreviewApp() {
   }, []);
   useEffect(() => {
     const topbar = document.querySelector(".docs-topbar");
+    const footer = document.querySelector(".app-footer");
     const headers = document.querySelectorAll<HTMLElement>(
       "#project-detail > .project-detail-header, #asset-detail > .project-detail-header",
     );
@@ -54,7 +55,9 @@ export function PreviewApp() {
     if (!topbar) return;
     const update = () => {
       const height = topbar.getBoundingClientRect().height;
+      const footerHeight = footer?.getBoundingClientRect().height ?? 0;
       document.documentElement.style.setProperty("--preview-topbar-height", `${height}px`);
+      document.documentElement.style.setProperty("--preview-footer-height", `${footerHeight}px`);
       if (assetHeader)
         document.documentElement.style.setProperty(
           "--asset-detail-header-height",
@@ -70,6 +73,7 @@ export function PreviewApp() {
     };
     const observer = new ResizeObserver(update);
     observer.observe(topbar);
+    if (footer) observer.observe(footer);
     if (assetHeader) observer.observe(assetHeader);
     window.addEventListener("scroll", update, { passive: true });
     update();

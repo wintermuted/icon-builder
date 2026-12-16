@@ -20,7 +20,7 @@ export interface OrganizationTarget {
 }
 
 export type OrganizationMutation =
-  | { action: "create-collection"; name: string }
+  | { action: "create-collection"; name: string; assetId?: string }
   | { action: "rename-collection"; collectionId: string; name: string }
   | { action: "delete-collection"; collectionId: string }
   | { action: "set-membership"; collectionId: string; assetId: string; selected: boolean }
@@ -136,7 +136,8 @@ async function update(root: string, projectName: unknown, input: unknown) {
         organization.collections.map((item) => item.name),
         "Collection",
       );
-      organization.collections.push({ id: randomUUID(), name: next, assetIds: [], tags: [] });
+      const assetIds = mutation.assetId === undefined ? [] : [assetId(mutation.assetId)];
+      organization.collections.push({ id: randomUUID(), name: next, assetIds, tags: [] });
       break;
     }
     case "rename-collection": {

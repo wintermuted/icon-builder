@@ -22,6 +22,7 @@ export function usePreviewUrl() {
 interface AssetView {
   collectionId: string;
   tagFilter: string;
+  search: string;
   grouping: "none" | "collection";
 }
 
@@ -29,6 +30,7 @@ function readView(url: URL): AssetView {
   return {
     collectionId: url.searchParams.get("collection") || "",
     tagFilter: url.searchParams.get("tag") || "",
+    search: url.searchParams.get("q") || "",
     grouping: url.searchParams.get("groupBy") === "collections" ? "collection" : "none",
   };
 }
@@ -37,6 +39,7 @@ function writeView(url: URL, view: AssetView, method: "pushState" | "replaceStat
   for (const [key, value] of [
     ["collection", view.collectionId],
     ["tag", view.tagFilter],
+    ["q", view.search],
     ["groupBy", view.grouping === "collection" ? "collections" : ""],
   ]) {
     if (value) url.searchParams.set(key, value);
@@ -55,9 +58,10 @@ export function useProjectAssetView(projectName: string, organization: ProjectOr
       ? requested.collectionId
       : "",
     tagFilter: organization.tags.includes(requested.tagFilter) ? requested.tagFilter : "",
+    search: requested.search,
     grouping: requested.grouping,
   };
-  const { collectionId, tagFilter, grouping } = view;
+  const { collectionId, tagFilter, search, grouping } = view;
   useEffect(() => {
     const route = getRouteFromHash();
     if (
@@ -65,17 +69,21 @@ export function useProjectAssetView(projectName: string, organization: ProjectOr
       route.page === "project" &&
       route.projectName === projectName
     )
-      writeView(new URL(href), { collectionId, tagFilter, grouping }, "replaceState");
-  }, [href, projectName, collectionId, tagFilter, grouping]);
-  const change = (patch: Partial<AssetView>) => {
+      writeView(new URL(href), { collectionId, tagFilter, search, grouping }, "replaceState");
+  }, [href, projectName, collectionId, tagFilter, search, grouping]);
+  const change = (
+    patch: Partial<AssetView>,
+    method: "pushState" | "replaceState" = "pushState",
+  ) => {
     const url = new URL(window.location.href);
-    writeView(url, { ...readView(url), ...patch }, "pushState");
+    writeView(url, { ...readView(url), ...patch }, method);
   };
   return {
     ...view,
     setCollectionId: (collectionId: string) => change({ collectionId }),
     setTagFilter: (tagFilter: string) => change({ tagFilter }),
+    setSearch: (search: string) => change({ search }, "replaceState"),
     setGrouping: (grouping: AssetView["grouping"]) => change({ grouping }),
-    clearFilters: () => change({ collectionId: "", tagFilter: "" }),
+    clearFilters: () => change({ collectionId: "", tagFilter: "", search: "" }),
   };
 }

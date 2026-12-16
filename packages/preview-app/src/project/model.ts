@@ -1,4 +1,10 @@
 import { appState } from "../app-state.js";
+import type { Asset } from "../types.js";
+
+export function matchesAssetSearch(asset: Asset, query: string) {
+  const term = query.trim().toLowerCase();
+  return asset.label.toLowerCase().includes(term) || asset.id.toLowerCase().includes(term);
+}
 
 export const PROJECT_ICON_SLOTS = [
   { id: "favicon", label: "Favicon", usage: "Browser tabs and bookmarks" },
