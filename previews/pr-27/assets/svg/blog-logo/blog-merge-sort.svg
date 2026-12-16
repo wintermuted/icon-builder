@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Merge Sort - four inputs combine pairwise into one output</title>
-  <path fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="miter" d="M16 24v14l16 16 16-16V24m32 0v14l16 16 16-16V24M32 54v14l32 24 32-24V54m-32 38v16"/>
-  <g fill="#FFFFFF">
-    <path d="M9 14h14v14H9Zm32 0h14v14H41Zm32 0h14v14H73Zm32 0h14v14h-14Z"/>
-    <path d="M55 100h18v18H55Z"/>
-  </g>
-</svg>

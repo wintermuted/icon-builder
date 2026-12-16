@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Sampled Ridge</title>
-  <desc>A continuous mountain profile meets three discrete elevation samples.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="8" d="m12 84 24-36 24 24 26-48 30 60M36 62v42m24-18v18m26-64v64"/>
-  <path fill="#FFFFFF" d="M28 104h16v10H28Zm24 0h16v10H52Zm26 0h16v10H78Z"/>
-</svg>
