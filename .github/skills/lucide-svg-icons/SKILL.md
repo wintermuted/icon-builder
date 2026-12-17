@@ -10,7 +10,7 @@ description: >
 
 ## Package location
 
-`lucide` is a declared dependency in `package.json`. After `npm install`:
+`lucide` is a dependency of the `preview-app` workspace and is hoisted by npm workspaces. After `npm run install:deps`:
 
 ```
 node_modules/lucide/dist/esm/icons/<icon-name>.js
@@ -18,17 +18,7 @@ node_modules/lucide/dist/esm/icons/<icon-name>.js
 
 Each file exports `__iconNode` — an array of `["path", { d: "..." }]` tuples designed for a **24×24 viewBox**.
 
-## Fallback (when proxy blocks npm install)
-
-Both sibling projects have `lucide-react` installed:
-
-```bash
-cat ../sub-killer/node_modules/lucide-react/dist/esm/icons/<icon-name>.js
-# or
-cat ../game-of-life/node_modules/lucide-react/dist/esm/icons/<icon-name>.js
-```
-
-The `__iconNode` path data is identical between `lucide` and `lucide-react`.
+`ui-components` also depends on `lucide-react`; `node_modules/lucide-react/dist/esm/icons/<icon-name>.js` has identical `__iconNode` path data. If neither is installed, install dependencies rather than reading another checkout or approximating paths.
 
 ## Icon name mapping
 
