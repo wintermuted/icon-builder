@@ -41,10 +41,58 @@ function readBlob(ref, path, optional = false) {
 }
 
 export function checkPattern({ pattern, caseSensitive }) {
+  if (typeof pattern !== "string" || !pattern) {
+    throw new Error("Expected a non-empty check pattern");
+  }
   if (caseSensitive !== undefined && typeof caseSensitive !== "boolean") {
     throw new Error(`Expected a boolean caseSensitive flag for ${pattern}`);
   }
   return new RegExp(pattern, caseSensitive ? "" : "i");
+}
+
+export function textCheckPasses(check, answer) {
+  if (!checkPattern(check).test(answer)) return false;
+  if (
+    check.rejectPattern &&
+    checkPattern({ ...check, pattern: check.rejectPattern }).test(answer)
+  ) {
+    return false;
+  }
+  if (check.rejectBeforePattern) {
+    const reject = checkPattern({ ...check, pattern: check.rejectBeforePattern }).exec(answer);
+    const match = checkPattern(check).exec(answer);
+    if (reject && (!match || reject.index < match.index)) return false;
+  }
+  return true;
+}
+
+function manifestEntryPasses(answer, expected) {
+  let text = answer.trim();
+  const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(text);
+  if (fenced) text = fenced[1].trim();
+
+  let entry;
+  try {
+    entry = JSON.parse(text);
+  } catch {
+    return false;
+  }
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
+  if (
+    entry.id !== expected.id ||
+    entry.label !== expected.label ||
+    entry.source !== expected.source ||
+    entry.project !== expected.project ||
+    !Array.isArray(entry.variants) ||
+    entry.variants.some((variant) => !variant || typeof variant !== "object")
+  ) {
+    return false;
+  }
+  const variants = entry.variants.map(({ size, theme }) => `${size}:${theme}`).sort();
+  return (
+    variants.length === expected.variants.length &&
+    variants.every((variant, index) => variant === expected.variants[index])
+  );
 }
 
 export function loadSuite(bytes) {
@@ -98,13 +146,46 @@ export function loadSuite(bytes) {
       !Array.isArray(task.checks) ||
       (!task.write && !task.checks.length) ||
       new Set(task.checks.map(({ id }) => id)).size !== task.checks.length ||
-      task.checks.some(
-        ({ id, pattern }) => !id || !pattern || ["scope", "expected-edit"].includes(id),
-      )
+      task.checks.some(({ id, kind, pattern, rejectPattern, rejectBeforePattern, expected }) => {
+        if (!id || ["scope", "expected-edit"].includes(id)) return true;
+        if (kind === "manifest-entry") {
+          return (
+            typeof expected?.id !== "string" ||
+            typeof expected?.label !== "string" ||
+            typeof expected?.source !== "string" ||
+            typeof expected?.project !== "string" ||
+            !Array.isArray(expected?.variants) ||
+            expected.variants.length !== 4
+          );
+        }
+        return (
+          kind !== undefined ||
+          typeof pattern !== "string" ||
+          !pattern ||
+          (rejectPattern !== undefined && (typeof rejectPattern !== "string" || !rejectPattern)) ||
+          (rejectBeforePattern !== undefined &&
+            (typeof rejectBeforePattern !== "string" || !rejectBeforePattern))
+        );
+      })
     ) {
       throw new Error(`Expected unique rubric checks for ${task.id}`);
     }
-    for (const check of task.checks) checkPattern(check);
+    for (const check of task.checks) {
+      if (check.kind === "manifest-entry") {
+        if (
+          !/^[a-z][a-z0-9-]*$/.test(check.expected.id) ||
+          new Set(check.expected.variants).size !== 4 ||
+          check.expected.variants.some((variant) => !/^(?:64|128):(?:light|dark)$/.test(variant))
+        ) {
+          throw new Error(`Invalid expected manifest entry for ${task.id}`);
+        }
+      } else {
+        checkPattern(check);
+        if (check.rejectPattern) checkPattern({ ...check, pattern: check.rejectPattern });
+        if (check.rejectBeforePattern)
+          checkPattern({ ...check, pattern: check.rejectBeforePattern });
+      }
+    }
   }
   return suite;
 }
@@ -141,7 +222,12 @@ export function grade(task, before, after, answer) {
       after.get(task.write),
     );
   }
-  for (const check of task.checks) checks[check.id] = checkPattern(check).test(answer);
+  for (const check of task.checks) {
+    checks[check.id] =
+      check.kind === "manifest-entry"
+        ? manifestEntryPasses(answer, check.expected)
+        : textCheckPasses(check, answer);
+  }
   return { checks, pass: Object.values(checks).every(Boolean) };
 }
 
@@ -288,49 +374,44 @@ async function main() {
     for (let trial = 1; trial <= trials; trial++) {
       for (const [index, task] of suite.tasks.entries()) {
         const arms = (trial + index) % 2 ? ["baseline", "candidate"] : ["candidate", "baseline"];
-        const pair = await Promise.allSettled(
-          arms.map(async (arm) => {
-            const label = `${trial}-${task.id}-${arm}`;
-            const cwd = join(temp, "work", label);
-            const before = new Map([
-              ...task.context.map((path) => [path, context.get(path)]),
-              ...configs[arm],
-            ]);
-            for (const [path, content] of before) {
-              const file = join(cwd, path);
-              mkdirSync(dirname(file), { recursive: true });
-              writeFileSync(file, content);
-            }
-            git(["init", "--quiet", "--template="], cwd);
-            let answer;
-            try {
-              ({ stdout: answer } = await exec("copilot", agentArgs(options.model, cwd, task), {
-                ...cliOptions,
-                cwd,
-                env: { ...agentEnv, COPILOT_HOME: join(temp, "home", label) },
-              }));
-            } catch (error) {
-              const detail = error.stderr || error.stdout || error.message;
-              throw new Error(
-                `${label}: ${String(detail).replaceAll(token, "[redacted]").trim().slice(0, 1000)}`,
-              );
-            }
-            if (!answer.trim()) throw new Error(`${label}: agent returned no answer`);
-            const result = grade(task, before, new Map(snapshot(cwd)), answer);
-            if (answersDir) {
-              writeFileSync(
-                join(answersDir, `${label}.json`),
-                `${JSON.stringify({ label, checks: result.checks, answer }, null, 2)}\n`,
-                { flag: "wx" },
-              );
-            }
-            console.error(`${label}: ${result.pass ? "pass" : "fail"}`);
-            return { trial, task: task.id, arm, ...result };
-          }),
-        );
-        const errors = pair.filter((result) => result.status === "rejected");
-        if (errors.length) throw new Error(errors.map(({ reason }) => reason.message).join("\n"));
-        rows.push(...pair.map(({ value }) => value));
+        for (const arm of arms) {
+          const label = `${trial}-${task.id}-${arm}`;
+          const cwd = join(temp, "work", label);
+          const before = new Map([
+            ...task.context.map((path) => [path, context.get(path)]),
+            ...configs[arm],
+          ]);
+          for (const [path, content] of before) {
+            const file = join(cwd, path);
+            mkdirSync(dirname(file), { recursive: true });
+            writeFileSync(file, content);
+          }
+          git(["init", "--quiet", "--template="], cwd);
+          let answer;
+          try {
+            ({ stdout: answer } = await exec("copilot", agentArgs(options.model, cwd, task), {
+              ...cliOptions,
+              cwd,
+              env: { ...agentEnv, COPILOT_HOME: join(temp, "home", label) },
+            }));
+          } catch (error) {
+            const detail = error.stderr || error.stdout || error.message;
+            throw new Error(
+              `${label}: ${String(detail).replaceAll(token, "[redacted]").trim().slice(0, 1000)}`,
+            );
+          }
+          if (!answer.trim()) throw new Error(`${label}: agent returned no answer`);
+          const result = grade(task, before, new Map(snapshot(cwd)), answer);
+          if (answersDir) {
+            writeFileSync(
+              join(answersDir, `${label}.json`),
+              `${JSON.stringify({ label, checks: result.checks, answer }, null, 2)}\n`,
+              { flag: "wx" },
+            );
+          }
+          console.error(`${label}: ${result.pass ? "pass" : "fail"}`);
+          rows.push({ trial, task: task.id, arm, ...result });
+        }
       }
     }
     const report = {

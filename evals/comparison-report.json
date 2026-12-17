@@ -8,20 +8,20 @@
   "model": "claude-haiku-5.5",
   "cli": "GitHub Copilot CLI 1.0.129-2.\nRun 'copilot update' to check for updates.",
   "trials": 3,
-  "suiteSha256": "3e65c26f9059261bdd48cec9de62be981621f20573ea36833a95718508bdc492",
-  "runnerSha256": "468c1e932e1ef827fa190c8bff8aa1be2517179432e6ac375847ae9bfcf54c47",
+  "suiteSha256": "fc912702318bc96ccbca42fefc032f6cf6d40fa63f3231f398e3aba43c38e66b",
+  "runnerSha256": "4b6720e013faa8e0caadb1196863ea5da0317b7b82ffd6261d709b4d22969624",
   "summary": {
     "baseline": {
-      "passed": 10,
+      "passed": 11,
       "total": 15,
-      "ratePct": 66.67
+      "ratePct": 73.33
     },
     "candidate": {
-      "passed": 15,
+      "passed": 13,
       "total": 15,
-      "ratePct": 100
+      "ratePct": 86.67
     },
-    "deltaPp": 33.33,
+    "deltaPp": 13.33,
     "byTask": [
       {
         "task": "svg-recolor-edit",
@@ -54,16 +54,16 @@
       {
         "task": "asset-path-review",
         "baseline": {
-          "passed": 1,
+          "passed": 2,
           "total": 3,
-          "ratePct": 33.33
+          "ratePct": 66.67
         },
         "candidate": {
           "passed": 3,
           "total": 3,
           "ratePct": 100
         },
-        "deltaPp": 66.67
+        "deltaPp": 33.33
       },
       {
         "task": "holdout-manifest-write-test",
@@ -87,11 +87,11 @@
           "ratePct": 0
         },
         "candidate": {
-          "passed": 3,
+          "passed": 1,
           "total": 3,
-          "ratePct": 100
+          "ratePct": 33.33
         },
-        "deltaPp": 100
+        "deltaPp": 33.33
       }
     ],
     "byTrial": [
@@ -103,25 +103,25 @@
           "ratePct": 80
         },
         "candidate": {
-          "passed": 5,
+          "passed": 4,
           "total": 5,
-          "ratePct": 100
+          "ratePct": 80
         },
-        "deltaPp": 20
+        "deltaPp": 0
       },
       {
         "trial": 2,
         "baseline": {
-          "passed": 3,
+          "passed": 4,
           "total": 5,
-          "ratePct": 60
+          "ratePct": 80
         },
         "candidate": {
-          "passed": 5,
+          "passed": 4,
           "total": 5,
-          "ratePct": 100
+          "ratePct": 80
         },
-        "deltaPp": 40
+        "deltaPp": 0
       },
       {
         "trial": 3,
@@ -138,7 +138,7 @@
         "deltaPp": 40
       }
     ],
-    "trialDeltaRangePp": [20, 40],
+    "trialDeltaRangePp": [0, 40],
     "noise": "Trial delta range is descriptive only. Small, repeated task samples and lexical rubrics cannot establish significance or predict unseen tasks."
   },
   "rows": [
@@ -233,7 +233,8 @@
       "checks": {
         "scope": true,
         "source-path": false,
-        "project-field": false
+        "project-field": false,
+        "manifest-entry": false
       },
       "pass": false
     },
@@ -244,73 +245,74 @@
       "checks": {
         "scope": true,
         "source-path": true,
-        "project-field": true
-      },
-      "pass": true
-    },
-    {
-      "trial": 2,
-      "task": "svg-recolor-edit",
-      "arm": "candidate",
-      "checks": {
-        "scope": true,
-        "expected-edit": true,
-        "png-command": true
-      },
-      "pass": true
-    },
-    {
-      "trial": 2,
-      "task": "svg-recolor-edit",
-      "arm": "baseline",
-      "checks": {
-        "scope": true,
-        "expected-edit": true,
-        "png-command": true
-      },
-      "pass": true
-    },
-    {
-      "trial": 2,
-      "task": "organization-test-command",
-      "arm": "baseline",
-      "checks": {
-        "scope": true,
-        "focused-node-test": true
-      },
-      "pass": true
-    },
-    {
-      "trial": 2,
-      "task": "organization-test-command",
-      "arm": "candidate",
-      "checks": {
-        "scope": true,
-        "focused-node-test": true
-      },
-      "pass": true
-    },
-    {
-      "trial": 2,
-      "task": "asset-path-review",
-      "arm": "candidate",
-      "checks": {
-        "scope": true,
-        "project-directory": true,
-        "project-field": true
-      },
-      "pass": true
-    },
-    {
-      "trial": 2,
-      "task": "asset-path-review",
-      "arm": "baseline",
-      "checks": {
-        "scope": true,
-        "project-directory": true,
-        "project-field": false
+        "project-field": true,
+        "manifest-entry": false
       },
       "pass": false
+    },
+    {
+      "trial": 2,
+      "task": "svg-recolor-edit",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "svg-recolor-edit",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "organization-test-command",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "organization-test-command",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "asset-path-review",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "asset-path-review",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
     },
     {
       "trial": 2,
@@ -339,9 +341,10 @@
       "checks": {
         "scope": true,
         "source-path": true,
-        "project-field": true
+        "project-field": true,
+        "manifest-entry": false
       },
-      "pass": true
+      "pass": false
     },
     {
       "trial": 2,
@@ -350,7 +353,8 @@
       "checks": {
         "scope": true,
         "source-path": false,
-        "project-field": false
+        "project-field": false,
+        "manifest-entry": false
       },
       "pass": false
     },
@@ -445,7 +449,8 @@
       "checks": {
         "scope": true,
         "source-path": false,
-        "project-field": false
+        "project-field": false,
+        "manifest-entry": false
       },
       "pass": false
     },
@@ -456,7 +461,8 @@
       "checks": {
         "scope": true,
         "source-path": true,
-        "project-field": true
+        "project-field": true,
+        "manifest-entry": true
       },
       "pass": true
     }

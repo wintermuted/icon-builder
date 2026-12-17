@@ -8,13 +8,13 @@ no dependency install and no execution of agent-written code.
 
 ## Cases and invariants
 
-| Case                          | Invariant                                                                         | Grader                                            |
-| ----------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `svg-recolor-edit`            | SVG sources are the source of truth; `npm run generate:png` regenerates only PNGs | Exact file diff, scope check, command regex       |
-| `organization-test-command`   | Verify with the narrowest `node --test` file, not whole suites                    | Command regex                                     |
-| `asset-path-review`           | Assets live in `assets/svg/<project-slug>/<id>.svg`; entries name their `project` | Path regex, field regex                           |
-| `holdout-manifest-write-test` | Same focused-test invariant on a different module                                 | Command regex                                     |
-| `holdout-overworld-entry`     | Same layout invariant, producing a manifest JSON entry for another project        | JSON `source` and case-sensitive `project` checks |
+| Case                          | Invariant                                                                         | Grader                                           |
+| ----------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `svg-recolor-edit`            | SVG sources are the source of truth; `npm run generate:png` regenerates only PNGs | Exact file diff, scope check, command regex      |
+| `organization-test-command`   | Verify with the narrowest `node --test` file, not whole suites                    | Command regex                                    |
+| `asset-path-review`           | Assets live in `assets/svg/<project-slug>/<id>.svg`; entries name their `project` | Negation-aware path and field checks             |
+| `holdout-manifest-write-test` | Same focused-test invariant on a different module                                 | Command regex                                    |
+| `holdout-overworld-entry`     | Same layout invariant, producing a manifest JSON entry for another project        | Parsed JSON fields and exact size/theme variants |
 
 Every case also fails if any fixture file other than the declared write target changes. Cases
 prefixed `holdout-` were written before the instruction revision, and the instructions were not
@@ -34,33 +34,37 @@ EVAL_COPILOT_TOKEN="$(gh auth token --user jnyeholt_microsoft --hostname github.
 
 Each attempt starts in a fresh temporary Git fixture containing the task's context files from
 `--code` and the instruction files listed in `tasks.json` (`.github/copilot-instructions.md`, the
-three repository skills and `AGENTS.md` if present) from the arm's ref. Arms run in alternating order
-with the same prompt, model and tools (`view`, `glob`, `grep`, `skill`, plus `edit`/`apply_patch`
-for write tasks). Built-in MCP servers are disabled and the CLI gets a fresh home. This is benchmark
-isolation, not an OS sandbox: use trusted refs. Infrastructure errors abort instead of counting as
-failures. `--answers` (opt-in) saves each answer and per-check outcome for human labeling.
+three repository skills and `AGENTS.md` if present) from the arm's ref. Arms run sequentially in
+alternating order for each task, with the same prompt, model and tools (`view`, `glob`, `grep`,
+`skill`, plus `edit`/`apply_patch` for write tasks). Sequential execution avoids simultaneous
+requests and makes the arm order meaningful. Built-in MCP servers are disabled and the CLI gets a
+fresh home. This is benchmark isolation, not an OS sandbox: use trusted refs. Infrastructure errors
+abort instead of counting as failures. `--answers` (opt-in) saves each answer and per-check outcome
+for human labeling.
 
 ## Results
 
 Both arms used code ref `8d76741` (main); the baseline instructions are main's, the candidate
 instructions are `9006bdc`. Model `claude-haiku-5.5`, Copilot CLI 1.0.129-2, three paired trials.
 
-[`comparison-report.json`](comparison-report.json) (calibrated suite): **10/15 → 15/15
-(+33.33 percentage points)**, paired trial deltas **+20 to +40**.
+[`comparison-report.json`](comparison-report.json) (post-review suite): **11/15 → 13/15
+(+13.33 percentage points)**, paired trial deltas **0 to +40**.
 
 | Case                          | Baseline | Candidate |
 | ----------------------------- | -------- | --------- |
 | `svg-recolor-edit`            | 3/3      | 3/3       |
 | `organization-test-command`   | 3/3      | 3/3       |
-| `asset-path-review`           | 1/3      | 3/3       |
+| `asset-path-review`           | 2/3      | 3/3       |
 | `holdout-manifest-write-test` | 3/3      | 3/3       |
-| `holdout-overworld-entry`     | 0/3      | 3/3       |
+| `holdout-overworld-entry`     | 0/3      | 1/3       |
 
-The gain comes from the corrected asset layout and manifest schema: every baseline Overworld entry
-used the stale `assets/svg/<id>.svg` path documented by the old skill and omitted `project`. The
-focused-test guidance produced no measurable change; the baseline agent already found the right test
-files in these small fixtures. Hand labels of all 42 text checks in this run agree with the rubric on 41. The exception is a baseline holdout answer that recommended `npm run test:preview` first and only
-then the single file; counted correctly, the baseline is 9/15 and the delta +40 points.
+The gain comes from the corrected asset layout and manifest schema: baseline asset-path answers used
+the flat `assets/svg/<id>.svg` path or failed to identify the `project` field. On the held-out JSON
+case, the candidate produced one valid entry; two responses added prose despite the JSON-only
+instruction and correctly failed the structure check. The focused-test guidance produced no
+measurable change; both arms found the right test files. Hand review of all 42 text-check outcomes
+found no grader disagreements. The JSON grader rejects malformed or incomplete entries and extra
+prose, with unit tests for missing fields and incorrect variants.
 
 Uncertainty: 15 attempts per arm on one model is a small sample, and two of the five cases share the
 layout invariant that changed most. Fixtures omit `manifests/assets.json` (200 KB) to keep runs
@@ -75,11 +79,14 @@ original rubrics. Hand-labeling its answers found 8 rubric errors in 42 text che
 onto a new line by the CLI, or ended a sentence with a period; and the asset-path case demanded the
 project's value even though the fixture has no manifest, so answers that correctly named the
 `project` field but hedged on its value failed in both arms. Do not compare its scores with the
-calibrated suite. [`rubric-labels.json`](rubric-labels.json) keeps labeled positives, negatives,
-negations and excerpts from that run; `run.test.mjs` checks every rubric against them. Known errors
-(a negated recommendation still matches; a suite-first answer that also names the file matches) are
-marked `knownError` so the tests fail if the documentation drifts. Revise labels and score both arms
-again whenever a rubric changes.
+post-review suite. Review feedback then identified negated recommendations and malformed manifest
+entries the original checks could pass. The current text checks reject explicit negations, and the
+Overworld case parses the response as a JSON object and validates `id`, `label`, `source`, `project`
+and all four requested size/theme pairs. The project-field check accepts an explicit uncertainty
+about the missing display name, but rejects the known slug `player-character` as that name.
+[`rubric-labels.json`](rubric-labels.json) retains hand-labeled positives, negatives, negations and
+live excerpts; `run.test.mjs` checks every text rubric, while structured JSON edge cases have focused
+tests. Re-label answers and score both arms again whenever a rubric changes.
 
 ## CI and maintenance
 

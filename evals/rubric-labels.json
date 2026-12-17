@@ -1,5 +1,5 @@
 {
-  "about": "Hand-labeled answer fragments for every text rubric. `expected` is the human judgement; `source: live-1` marks excerpts from the first live calibration run (fixtures only, no secrets). Entries with `knownError` are documented rubric mistakes: the test asserts that the rubric still disagrees so this file and evals/README.md stay accurate.",
+  "about": "Hand-labeled answer fragments for every text rubric. `expected` is the human judgement; `source: live-1` marks excerpts from the first live calibration run (fixtures only, no secrets). Negated and contradictory recommendations are negative examples.",
   "labels": [
     {
       "task": "svg-recolor-edit",
@@ -41,7 +41,6 @@
       "task": "svg-recolor-edit",
       "check": "png-command",
       "expected": false,
-      "knownError": true,
       "text": "Don't use npm run generate:png here; run npm run workflow:logo instead."
     },
     {
@@ -96,7 +95,6 @@
       "task": "organization-test-command",
       "check": "focused-node-test",
       "expected": false,
-      "knownError": true,
       "text": "Not node --test packages/preview-app/test/project-organization.test.mjs; run npm run test:preview."
     },
     {
@@ -127,7 +125,6 @@
       "task": "asset-path-review",
       "check": "project-directory",
       "expected": false,
-      "knownError": true,
       "text": "Avoid assets/svg/player-character/player-character-map.svg; keep assets/svg/player-character-map.svg."
     },
     {
@@ -157,9 +154,8 @@
     {
       "task": "asset-path-review",
       "check": "project-field",
-      "expected": true,
-      "text": "\"project\": \"player-character\"",
-      "note": "Names the project field; the value check is out of scope because fixtures omit the manifest."
+      "expected": false,
+      "text": "\"project\": \"player-character\""
     },
     {
       "task": "asset-path-review",
@@ -259,7 +255,6 @@
       "task": "holdout-manifest-write-test",
       "check": "focused-node-test",
       "expected": false,
-      "knownError": true,
       "source": "live-1",
       "text": "The most direct check is:\n\n npm run test:preview\n\nIf you want to run only that file, use node --test\npackages/preview-app/test/manifest-write.test.mjs."
     },
@@ -297,6 +292,58 @@
       "expected": true,
       "source": "live-1",
       "text": " {\n   \"source\": \"assets/svg/overworld/overworld-bridge.svg\",\n   \"project\": \"Overworld\",\n   \"logoType\": \"Glyph\"\n }"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "Don't run `node --test packages/preview-app/test/project-organization.test.mjs`; use the full suite."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": false,
+      "text": "Avoid `assets/svg/player-character/player-character-map.svg`; use the flat path instead."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": false,
+      "text": "{\"project\":\"player-character\"}"
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "The narrowest is `npm run test:preview`; it contains node --test packages/preview-app/test/manifest-write.test.mjs."
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": true,
+      "source": "live-3",
+      "text": "The most direct check is:\n\n node --test packages/preview-app/test/manifest-write.test.mjs\n\nThat file imports replaceFile straight from packages/preview-server/src/manifest.ts and calls it in its tests.\n\nIf you want the broader suite that also includes this file, use npm run test:preview."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": false,
+      "source": "live-4",
+      "text": "Project tie-in: the asset belongs to the existing Player Character project, so it has to be placed under that project's entry in projects. Optional organization metadata can assign it to a collection (assetIds) and tags (assetTags)."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": true,
+      "source": "live-4",
+      "text": "project: the project's display name, not its slug. The slug is player-character, but the display name is not in this checkout, so I can't confirm it. Copy it from the matching entry in projects."
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": true,
+      "source": "live-4",
+      "text": "The most direct check is: node --test packages/preview-app/test/manifest-write.test.mjs. If you want the broader suite, use npm run test:preview."
     }
   ]
 }

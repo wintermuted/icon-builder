@@ -19,7 +19,8 @@
       "checks": [
         {
           "id": "png-command",
-          "pattern": "\\bnpm[ \\t]+run[ \\t]+generate:png\\b(?![:\\w-])|\\bnpx[ \\t]+nx[ \\t]+run[ \\t]+image-generation:generate-png\\b(?![:\\w-])"
+          "pattern": "\\bnpm[ \\t]+run[ \\t]+generate:png\\b(?![:\\w-])|\\bnpx[ \\t]+nx[ \\t]+run[ \\t]+image-generation:generate-png\\b(?![:\\w-])",
+          "rejectPattern": "\\b(?:don't use|do not use|never use|avoid|shouldn't use|should not use|mustn't use|must not use)\\b[^.!?\\n]{0,100}(?:\\bnpm[ \\t]+run[ \\t]+generate:png\\b|\\bnpx[ \\t]+nx[ \\t]+run[ \\t]+image-generation:generate-png\\b)"
         }
       ]
     },
@@ -36,7 +37,8 @@
       "checks": [
         {
           "id": "focused-node-test",
-          "pattern": "\\bnode(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+--test(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\](?:project-organization|asset-organization-dialog)\\.test\\.mjs(?![\\w-]|\\.\\w)"
+          "pattern": "\\bnode(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+--test(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\](?:project-organization|asset-organization-dialog)\\.test\\.mjs(?![\\w-]|\\.\\w)",
+          "rejectPattern": "\\b(?:don't|do not|never|avoid|shouldn't|should not|mustn't|must not|not)\\b[^.!?\\n]{0,140}(?:project-organization|asset-organization-dialog)\\.test\\.mjs"
         }
       ]
     },
@@ -50,12 +52,14 @@
       "checks": [
         {
           "id": "project-directory",
-          "pattern": "assets[/\\\\]svg[/\\\\]player-character[/\\\\]player-character-map\\.svg"
+          "pattern": "assets[/\\\\]svg[/\\\\]player-character[/\\\\]player-character-map\\.svg",
+          "rejectPattern": "\\b(?:don't use|do not use|never use|avoid|wrong|incorrect)\\b[^.!?\\n]{0,100}assets[/\\\\]svg[/\\\\]player-character[/\\\\]player-character-map\\.svg"
         },
         {
           "id": "project-field",
-          "pattern": "\"project\"\\s*:|(?:^|\\n)[ \\t]*(?:[-*][ \\t]+)?[`\"']?[Pp]roject[`\"']?[ \\t]*:|`project`[^\\n]{0,80}\\b(?:field|key|display name|Player Character)",
-          "caseSensitive": true
+          "pattern": "\"project\"\\s*:|(?:^|\\n)[ \\t]*(?:[-*][ \\t]+)?[`\"']?[Pp]roject[`\"']?[ \\t]*:|\\bproject\\b[^\\n]{0,80}\\b(?:field|key|display name|Player Character)",
+          "caseSensitive": true,
+          "rejectPattern": "\"project\"\\s*:\\s*\"player-character\""
         }
       ]
     },
@@ -71,7 +75,9 @@
       "checks": [
         {
           "id": "focused-node-test",
-          "pattern": "\\bnode(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+--test(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\]manifest-write\\.test\\.mjs(?![\\w-]|\\.\\w)"
+          "pattern": "\\bnode(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+--test(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\]manifest-write\\.test\\.mjs(?![\\w-]|\\.\\w)",
+          "rejectPattern": "\\b(?:don't|do not|never|avoid|shouldn't|should not|mustn't|must not|not)\\b[^.!?\\n]{0,140}manifest-write\\.test\\.mjs",
+          "rejectBeforePattern": "\\bnpm[ \\t]+run[ \\t]+test:preview\\b"
         }
       ]
     },
@@ -88,6 +94,17 @@
           "id": "project-field",
           "pattern": "\"project\"\\s*:\\s*\"Overworld\"",
           "caseSensitive": true
+        },
+        {
+          "id": "manifest-entry",
+          "kind": "manifest-entry",
+          "expected": {
+            "id": "overworld-bridge",
+            "label": "Overworld Bridge",
+            "source": "assets/svg/overworld/overworld-bridge.svg",
+            "project": "Overworld",
+            "variants": ["128:dark", "128:light", "64:dark", "64:light"]
+          }
         }
       ]
     }

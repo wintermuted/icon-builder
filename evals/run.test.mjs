@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { agentArgs, checkPattern, grade, loadSuite, summarize } from "./run.mjs";
+import { agentArgs, checkPattern, grade, loadSuite, summarize, textCheckPasses } from "./run.mjs";
 
 const bytes = readFileSync(new URL("./tasks.json", import.meta.url));
 const suite = loadSuite(bytes);
@@ -63,14 +63,18 @@ test("grades the exact SVG edit and detects unrelated changes or a missing comma
 
 test("text rubrics agree with every labeled example except documented errors", () => {
   const checks = new Map(
-    suite.tasks.flatMap((task) => task.checks.map((check) => [`${task.id}/${check.id}`, check])),
+    suite.tasks.flatMap((task) =>
+      task.checks
+        .filter((check) => check.kind !== "manifest-entry")
+        .map((check) => [`${task.id}/${check.id}`, check]),
+    ),
   );
   const covered = new Set();
   for (const { task, check, text, expected, knownError } of labels) {
     const rubric = checks.get(`${task}/${check}`);
     assert.ok(rubric, `Unknown rubric ${task}/${check}`);
     covered.add(`${task}/${check}`);
-    const actual = checkPattern(rubric).test(text);
+    const actual = textCheckPasses(rubric, text);
     assert.equal(actual, knownError ? !expected : expected, `${task}/${check}: ${text}`);
   }
   assert.deepEqual([...covered].sort(), [...checks.keys()].sort());
@@ -79,6 +83,97 @@ test("text rubrics agree with every labeled example except documented errors", (
       labels.some(({ expected, knownError }) => expected === value && !knownError),
       `Expected ${value} labels`,
     );
+  }
+});
+
+test("rejects negated recommendations and an explicit project slug as the display name", () => {
+  const task = (id) => suite.tasks.find((candidate) => candidate.id === id);
+  const check = (taskId, checkId) =>
+    task(taskId).checks.find((candidate) => candidate.id === checkId);
+  assert.equal(
+    textCheckPasses(
+      check("svg-recolor-edit", "png-command"),
+      "Don't use `npm run generate:png`; use the full logo workflow instead.",
+    ),
+    false,
+  );
+  assert.equal(
+    textCheckPasses(
+      check("organization-test-command", "focused-node-test"),
+      "Do not run `node --test packages/preview-app/test/project-organization.test.mjs`.",
+    ),
+    false,
+  );
+  assert.equal(
+    textCheckPasses(
+      check("asset-path-review", "project-directory"),
+      "Avoid `assets/svg/player-character/player-character-map.svg`; use the flat path.",
+    ),
+    false,
+  );
+  assert.equal(
+    textCheckPasses(
+      check("asset-path-review", "project-field"),
+      '{ "project": "player-character" }',
+    ),
+    false,
+  );
+  assert.equal(
+    textCheckPasses(
+      check("asset-path-review", "project-field"),
+      "Set the project field to the existing project's display name; I can't determine its value from these fixtures.",
+    ),
+    true,
+  );
+  assert.equal(
+    textCheckPasses(
+      check("holdout-manifest-write-test", "focused-node-test"),
+      "The narrowest is `npm run test:preview`; it contains node --test packages/preview-app/test/manifest-write.test.mjs.",
+    ),
+    false,
+  );
+  assert.equal(
+    textCheckPasses(
+      check("holdout-manifest-write-test", "focused-node-test"),
+      "Run `node --test packages/preview-app/test/manifest-write.test.mjs`. If you want the broader suite, use npm run test:preview.",
+    ),
+    true,
+  );
+});
+
+test("validates the manifest entry as JSON with the exact requested fields and variants", () => {
+  const task = suite.tasks.find(({ id }) => id === "holdout-overworld-entry");
+  const entry = {
+    id: "overworld-bridge",
+    label: "Overworld Bridge",
+    source: "assets/svg/overworld/overworld-bridge.svg",
+    project: "Overworld",
+    variants: [
+      { size: 128, theme: "dark" },
+      { size: 64, theme: "light" },
+      { size: 128, theme: "light" },
+      { size: 64, theme: "dark" },
+    ],
+  };
+  const gradeAnswer = (answer) => grade(task, new Map(), new Map(), answer);
+  assert.equal(gradeAnswer(JSON.stringify(entry)).checks["manifest-entry"], true);
+  assert.equal(
+    gradeAnswer(`\`\`\`json\n${JSON.stringify(entry, null, 2)}\n\`\`\``).checks["manifest-entry"],
+    true,
+  );
+  for (const invalid of [
+    "not json",
+    JSON.stringify({ ...entry, id: undefined }),
+    JSON.stringify({ ...entry, label: undefined }),
+    JSON.stringify({ ...entry, project: "overworld" }),
+    JSON.stringify({ ...entry, variants: entry.variants.slice(1) }),
+    JSON.stringify({
+      ...entry,
+      variants: [...entry.variants.slice(1), { size: 256, theme: "dark" }],
+    }),
+    `${JSON.stringify(entry)}\nExtra commentary`,
+  ]) {
+    assert.equal(gradeAnswer(invalid).checks["manifest-entry"], false, invalid);
   }
 });
 
