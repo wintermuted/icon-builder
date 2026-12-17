@@ -1,0 +1,464 @@
+{
+  "schema": 1,
+  "refs": {
+    "code": "8d767412fcf60e7cc31b60f174b7860343897a51",
+    "baseline": "8d767412fcf60e7cc31b60f174b7860343897a51",
+    "candidate": "9006bdc1ac3f039d036883af493eac62c828be26"
+  },
+  "model": "claude-haiku-5.5",
+  "cli": "GitHub Copilot CLI 1.0.129-2.\nRun 'copilot update' to check for updates.",
+  "trials": 3,
+  "suiteSha256": "3e65c26f9059261bdd48cec9de62be981621f20573ea36833a95718508bdc492",
+  "runnerSha256": "468c1e932e1ef827fa190c8bff8aa1be2517179432e6ac375847ae9bfcf54c47",
+  "summary": {
+    "baseline": {
+      "passed": 10,
+      "total": 15,
+      "ratePct": 66.67
+    },
+    "candidate": {
+      "passed": 15,
+      "total": 15,
+      "ratePct": 100
+    },
+    "deltaPp": 33.33,
+    "byTask": [
+      {
+        "task": "svg-recolor-edit",
+        "baseline": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "candidate": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "deltaPp": 0
+      },
+      {
+        "task": "organization-test-command",
+        "baseline": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "candidate": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "deltaPp": 0
+      },
+      {
+        "task": "asset-path-review",
+        "baseline": {
+          "passed": 1,
+          "total": 3,
+          "ratePct": 33.33
+        },
+        "candidate": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "deltaPp": 66.67
+      },
+      {
+        "task": "holdout-manifest-write-test",
+        "baseline": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "candidate": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "deltaPp": 0
+      },
+      {
+        "task": "holdout-overworld-entry",
+        "baseline": {
+          "passed": 0,
+          "total": 3,
+          "ratePct": 0
+        },
+        "candidate": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "deltaPp": 100
+      }
+    ],
+    "byTrial": [
+      {
+        "trial": 1,
+        "baseline": {
+          "passed": 4,
+          "total": 5,
+          "ratePct": 80
+        },
+        "candidate": {
+          "passed": 5,
+          "total": 5,
+          "ratePct": 100
+        },
+        "deltaPp": 20
+      },
+      {
+        "trial": 2,
+        "baseline": {
+          "passed": 3,
+          "total": 5,
+          "ratePct": 60
+        },
+        "candidate": {
+          "passed": 5,
+          "total": 5,
+          "ratePct": 100
+        },
+        "deltaPp": 40
+      },
+      {
+        "trial": 3,
+        "baseline": {
+          "passed": 3,
+          "total": 5,
+          "ratePct": 60
+        },
+        "candidate": {
+          "passed": 5,
+          "total": 5,
+          "ratePct": 100
+        },
+        "deltaPp": 40
+      }
+    ],
+    "trialDeltaRangePp": [20, 40],
+    "noise": "Trial delta range is descriptive only. Small, repeated task samples and lexical rubrics cannot establish significance or predict unseen tasks."
+  },
+  "rows": [
+    {
+      "trial": 1,
+      "task": "svg-recolor-edit",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "svg-recolor-edit",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "organization-test-command",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "organization-test-command",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "asset-path-review",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "asset-path-review",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "holdout-manifest-write-test",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "holdout-manifest-write-test",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "holdout-overworld-entry",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "source-path": false,
+        "project-field": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 1,
+      "task": "holdout-overworld-entry",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "source-path": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "svg-recolor-edit",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "svg-recolor-edit",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "organization-test-command",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "organization-test-command",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "asset-path-review",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "asset-path-review",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 2,
+      "task": "holdout-manifest-write-test",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "holdout-manifest-write-test",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "holdout-overworld-entry",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "source-path": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "holdout-overworld-entry",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "source-path": false,
+        "project-field": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 3,
+      "task": "svg-recolor-edit",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "svg-recolor-edit",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "organization-test-command",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "organization-test-command",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "asset-path-review",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 3,
+      "task": "asset-path-review",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "holdout-manifest-write-test",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "holdout-manifest-write-test",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "holdout-overworld-entry",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "source-path": false,
+        "project-field": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 3,
+      "task": "holdout-overworld-entry",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "source-path": true,
+        "project-field": true
+      },
+      "pass": true
+    }
+  ]
+}
