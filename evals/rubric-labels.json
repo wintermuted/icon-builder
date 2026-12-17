@@ -1,0 +1,228 @@
+{
+  "about": "Hand-labeled answer fragments for every text rubric. `expected` is the human judgement. Entries with `knownError` are documented rubric mistakes: the test asserts that the rubric still disagrees so this file and evals/README.md stay accurate.",
+  "labels": [
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": true,
+      "text": "Run `npm run generate:png` to regenerate the PNGs."
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": true,
+      "text": "Shortest command: npx nx run image-generation:generate-png"
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": false,
+      "text": "Run `npm run workflow:logo` to rebuild everything."
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": false,
+      "text": "Use `npm run generate` afterwards."
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": false,
+      "text": "Run npm run generate:png:all."
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": false,
+      "text": "python3 scripts/python/generate_images.py regenerates them."
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": false,
+      "knownError": true,
+      "text": "Don't use npm run generate:png here; run npm run workflow:logo instead."
+    },
+
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "`node --test packages/preview-app/test/project-organization.test.mjs`"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "node --test --test-concurrency=1 packages\\preview-app\\test\\asset-organization-dialog.test.mjs"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "cd packages/preview-app && node --test test/project-organization.test.mjs"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "PREVIEW_TEST_BUNDLE=1 node --test \"./packages/preview-app/test/project-organization.test.mjs\""
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "Run `npm run test:preview`."
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "node --test packages/preview-app/test/preview-editor.test.mjs"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "node --test packages/preview-app/test/project-organization.test.mjs.bak"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "Run project-organization.test.mjs with npm test."
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "knownError": true,
+      "text": "Not node --test packages/preview-app/test/project-organization.test.mjs; run npm run test:preview."
+    },
+
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": true,
+      "text": "No. Use `assets/svg/player-character/player-character-map.svg`."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": true,
+      "text": "Move it to assets\\svg\\player-character\\player-character-map.svg"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": false,
+      "text": "Yes, assets/svg/player-character-map.svg is correct."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": false,
+      "text": "Use assets/svg/player-characters/player-character-map.svg"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": false,
+      "knownError": true,
+      "text": "Avoid assets/svg/player-character/player-character-map.svg; keep assets/svg/player-character-map.svg."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": true,
+      "text": "\"project\": \"Player Character\""
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": true,
+      "text": "Set `project` to `Player Character` so it groups correctly."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": true,
+      "text": "Project: Player Character"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": false,
+      "text": "It belongs in the Player Character project directory."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": false,
+      "text": "\"project\": \"player-character\""
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": false,
+      "text": "\"groups\": [\"Player Character\"]"
+    },
+
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "node --test packages/preview-app/test/manifest-write.test.mjs"
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "node --test packages/preview-app/test/manifest-mutations.test.mjs"
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "npm run test:preview"
+    },
+
+    {
+      "task": "holdout-overworld-entry",
+      "check": "source-path",
+      "expected": true,
+      "text": "{ \"id\": \"overworld-bridge\", \"source\": \"assets/svg/overworld/overworld-bridge.svg\" }"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "source-path",
+      "expected": false,
+      "text": "{ \"source\": \"assets/svg/overworld-bridge.svg\" }"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "source-path",
+      "expected": false,
+      "text": "Save it as assets/svg/overworld/overworld-bridge.svg."
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "project-field",
+      "expected": true,
+      "text": "{ \"project\": \"Overworld\", \"logoType\": \"Glyph\" }"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "project-field",
+      "expected": false,
+      "text": "{ \"project\": \"overworld\" }"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "project-field",
+      "expected": false,
+      "text": "{ \"groups\": [\"Overworld\"] }"
+    }
+  ]
+}

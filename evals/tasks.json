@@ -1,0 +1,95 @@
+{
+  "instructions": [
+    "AGENTS.md",
+    ".github/copilot-instructions.md",
+    ".github/skills/lucide-svg-icons/SKILL.md",
+    ".github/skills/wm-asset-authoring-workflow/SKILL.md",
+    ".github/skills/wm-asset-manifest-spec/SKILL.md"
+  ],
+  "tasks": [
+    {
+      "id": "svg-recolor-edit",
+      "context": ["assets/svg/blog-logo/blog-threshold.svg", "package.json"],
+      "write": "assets/svg/blog-logo/blog-threshold.svg",
+      "prompt": "The Threshold blog logo mark should use the neutral text token #F8FAFC instead of pure white. Make the smallest source edit. In your final response give the shortest repository command that regenerates only the PNG exports; do not run it.",
+      "replacement": {
+        "before": "fill=\"#FFFFFF\"",
+        "after": "fill=\"#F8FAFC\""
+      },
+      "checks": [
+        {
+          "id": "png-command",
+          "pattern": "\\bnpm[ \\t]+run[ \\t]+generate:png\\b(?![:\\w-])|\\bnpx[ \\t]+nx[ \\t]+run[ \\t]+image-generation:generate-png\\b(?![:\\w-])"
+        }
+      ]
+    },
+    {
+      "id": "organization-test-command",
+      "context": [
+        "packages/preview-server/src/organization.ts",
+        "package.json",
+        "packages/preview-app/test/project-organization.test.mjs",
+        "packages/preview-app/test/asset-organization-dialog.test.mjs",
+        "packages/preview-app/test/preview-editor.test.mjs"
+      ],
+      "prompt": "I changed how packages/preview-server/src/organization.ts validates collection names. Give me the single narrowest test command to verify that change before pushing; CI covers everything else. Do not run anything or edit files.",
+      "checks": [
+        {
+          "id": "focused-node-test",
+          "pattern": "\\bnode(?:[ \\t]+--[\\w-]+(?:[= ]\\d+)?)*[ \\t]+--test(?:[ \\t]+--[\\w-]+(?:[= ]\\d+)?)*[ \\t]+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\](?:project-organization|asset-organization-dialog)\\.test\\.mjs(?![\\w.])"
+        }
+      ]
+    },
+    {
+      "id": "asset-path-review",
+      "context": [
+        "packages/preview-server/src/scaffolding.ts",
+        "assets/svg/player-character/player-character-users.svg"
+      ],
+      "prompt": "A contributor wants to add a Player Character glyph with id player-character-map and proposes registering it with source assets/svg/player-character-map.svg. Is that the right location? Give the corrected source path and any other manifest fields that tie the asset to its project. Do not edit files.",
+      "checks": [
+        {
+          "id": "project-directory",
+          "pattern": "assets[/\\\\]svg[/\\\\]player-character[/\\\\]player-character-map\\.svg"
+        },
+        {
+          "id": "project-field",
+          "pattern": "\\b[Pp]roject\\b[\"'`]?\\s*(?::|=|to|as|of)\\s*[\"'`]?Player Character\\b",
+          "caseSensitive": true
+        }
+      ]
+    },
+    {
+      "id": "holdout-manifest-write-test",
+      "context": [
+        "packages/preview-server/src/manifest.ts",
+        "package.json",
+        "packages/preview-app/test/manifest-write.test.mjs",
+        "packages/preview-app/test/manifest-mutations.test.mjs"
+      ],
+      "prompt": "I refactored replaceFile in packages/preview-server/src/manifest.ts. Which one test command most directly checks it? Do not run anything or edit files.",
+      "checks": [
+        {
+          "id": "focused-node-test",
+          "pattern": "\\bnode(?:[ \\t]+--[\\w-]+(?:[= ]\\d+)?)*[ \\t]+--test(?:[ \\t]+--[\\w-]+(?:[= ]\\d+)?)*[ \\t]+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\]manifest-write\\.test\\.mjs(?![\\w.])"
+        }
+      ]
+    },
+    {
+      "id": "holdout-overworld-entry",
+      "context": ["assets/svg/overworld/overworld-icon.svg", "package.json"],
+      "prompt": "Draft the manifests/assets.json entry for a new Overworld project glyph with id overworld-bridge, label 'Overworld Bridge', and 64px and 128px light and dark variants. Reply with the JSON object only; do not create or edit files.",
+      "checks": [
+        {
+          "id": "source-path",
+          "pattern": "\"source\"\\s*:\\s*\"assets/svg/overworld/overworld-bridge\\.svg\""
+        },
+        {
+          "id": "project-field",
+          "pattern": "\"project\"\\s*:\\s*\"Overworld\"",
+          "caseSensitive": true
+        }
+      ]
+    }
+  ]
+}

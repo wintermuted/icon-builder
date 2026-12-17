@@ -37,6 +37,9 @@ jobs:
       - name: Verify browser bundle size reporting
         run: npm run test:bundle-size
 
+      - name: Verify the credential-free agent eval harness
+        run: npm run test:evals
+
       - name: Check formatting with Oxfmt
         run: npm run format:check
 
