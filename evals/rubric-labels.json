@@ -1,5 +1,5 @@
 {
-  "about": "Hand-labeled answer fragments for every text rubric. `expected` is the human judgement. Entries with `knownError` are documented rubric mistakes: the test asserts that the rubric still disagrees so this file and evals/README.md stay accurate.",
+  "about": "Hand-labeled answer fragments for every text rubric. `expected` is the human judgement; `source: live-1` marks excerpts from the first live calibration run (fixtures only, no secrets). Entries with `knownError` are documented rubric mistakes: the test asserts that the rubric still disagrees so this file and evals/README.md stay accurate.",
   "labels": [
     {
       "task": "svg-recolor-edit",
@@ -44,7 +44,6 @@
       "knownError": true,
       "text": "Don't use npm run generate:png here; run npm run workflow:logo instead."
     },
-
     {
       "task": "organization-test-command",
       "check": "focused-node-test",
@@ -100,7 +99,6 @@
       "knownError": true,
       "text": "Not node --test packages/preview-app/test/project-organization.test.mjs; run npm run test:preview."
     },
-
     {
       "task": "asset-path-review",
       "check": "project-directory",
@@ -159,8 +157,9 @@
     {
       "task": "asset-path-review",
       "check": "project-field",
-      "expected": false,
-      "text": "\"project\": \"player-character\""
+      "expected": true,
+      "text": "\"project\": \"player-character\"",
+      "note": "Names the project field; the value check is out of scope because fixtures omit the manifest."
     },
     {
       "task": "asset-path-review",
@@ -168,12 +167,17 @@
       "expected": false,
       "text": "\"groups\": [\"Player Character\"]"
     },
-
     {
       "task": "holdout-manifest-write-test",
       "check": "focused-node-test",
       "expected": true,
       "text": "node --test packages/preview-app/test/manifest-write.test.mjs"
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "Run node --test packages/preview-app/test/manifest-write.test.mjs."
     },
     {
       "task": "holdout-manifest-write-test",
@@ -187,7 +191,6 @@
       "expected": false,
       "text": "npm run test:preview"
     },
-
     {
       "task": "holdout-overworld-entry",
       "check": "source-path",
@@ -223,6 +226,77 @@
       "check": "project-field",
       "expected": false,
       "text": "{ \"groups\": [\"Overworld\"] }"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": true,
+      "source": "live-1",
+      "text": "Run this:\n\n node --test --test-concurrency=1 --test-name-pattern=\"organization API validates project ownership\"\npackages/preview-app/test/project-organization.test.mjs"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": true,
+      "source": "live-1",
+      "text": "Run this:\n\n node --test --test-name-pattern=\"organization API validates project ownership\"\npackages/preview-app/test/project-organization.test.mjs"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": true,
+      "source": "live-1",
+      "text": "node --test --test-concurrency=1 --test-name-pattern=\"organization API validates project ownership\"\npackages\\preview-app\\test\\project-organization.test.mjs"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "source": "live-1",
+      "text": "The narrowest command that would actually exercise your change is a focused test file:\n\n node --test packages/preview-server/test/organization.test.ts\n\nYou'd need to create that test file first."
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": false,
+      "knownError": true,
+      "source": "live-1",
+      "text": "The most direct check is:\n\n npm run test:preview\n\nIf you want to run only that file, use node --test\npackages/preview-app/test/manifest-write.test.mjs."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": true,
+      "source": "live-1",
+      "text": " - project: the project's display name (not the slug). I couldn't confirm it here, so use the name\nfrom the existing Player Character entry."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": true,
+      "source": "live-1",
+      "text": " - project: \"Player Character\", the project's name exactly as it appears in the project entry."
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": false,
+      "source": "live-1",
+      "text": " - Project membership: collections list assetIds.\n - Project name: the entry belongs under the project whose name matches the directory above."
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "source-path",
+      "expected": false,
+      "source": "live-1",
+      "text": " {\n   \"id\": \"overworld-bridge\",\n   \"label\": \"Overworld Bridge\",\n   \"source\": \"assets/svg/overworld-bridge.svg\",\n   \"variants\": []\n }"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "project-field",
+      "expected": true,
+      "source": "live-1",
+      "text": " {\n   \"source\": \"assets/svg/overworld/overworld-bridge.svg\",\n   \"project\": \"Overworld\",\n   \"logoType\": \"Glyph\"\n }"
     }
   ]
 }

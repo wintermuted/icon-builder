@@ -36,7 +36,7 @@
       "checks": [
         {
           "id": "focused-node-test",
-          "pattern": "\\bnode(?:[ \\t]+--[\\w-]+(?:[= ]\\d+)?)*[ \\t]+--test(?:[ \\t]+--[\\w-]+(?:[= ]\\d+)?)*[ \\t]+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\](?:project-organization|asset-organization-dialog)\\.test\\.mjs(?![\\w.])"
+          "pattern": "\\bnode(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+--test(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\](?:project-organization|asset-organization-dialog)\\.test\\.mjs(?![\\w-]|\\.\\w)"
         }
       ]
     },
@@ -54,7 +54,7 @@
         },
         {
           "id": "project-field",
-          "pattern": "\\b[Pp]roject\\b[\"'`]?\\s*(?::|=|to|as|of)\\s*[\"'`]?Player Character\\b",
+          "pattern": "\"project\"\\s*:|(?:^|\\n)[ \\t]*(?:[-*][ \\t]+)?[`\"']?[Pp]roject[`\"']?[ \\t]*:|`project`[^\\n]{0,80}\\b(?:field|key|display name|Player Character)",
           "caseSensitive": true
         }
       ]
@@ -71,7 +71,7 @@
       "checks": [
         {
           "id": "focused-node-test",
-          "pattern": "\\bnode(?:[ \\t]+--[\\w-]+(?:[= ]\\d+)?)*[ \\t]+--test(?:[ \\t]+--[\\w-]+(?:[= ]\\d+)?)*[ \\t]+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\]manifest-write\\.test\\.mjs(?![\\w.])"
+          "pattern": "\\bnode(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+--test(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\]manifest-write\\.test\\.mjs(?![\\w-]|\\.\\w)"
         }
       ]
     },
