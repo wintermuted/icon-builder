@@ -9,6 +9,7 @@ import {
   assetGroupEdits,
 } from "./svg/editor-state.js";
 
+/** Whether the preview runs as the Copilot canvas panel, set by the `canvas=1` query parameter. */
 export const isCopilotCanvas = new URLSearchParams(location.search).get("canvas") === "1";
 const token = new URLSearchParams(location.search).get("panel") || "";
 const sources = new Map<string, string>();
@@ -20,7 +21,15 @@ let draftFailure = "";
 let saving = false;
 let preparing = false;
 let writingDraft: Promise<void> | undefined;
-type Draft = { id: string; svg: string; revision: string | undefined };
+/** An unsaved SVG for an asset, written to the canvas server so it survives a reload. */
+type Draft = {
+  /** The asset ID. */
+  id: string;
+  /** The serialized SVG markup. */
+  svg: string;
+  /** The source revision the draft was made from, or `undefined` if it is not known. */
+  revision: string | undefined;
+};
 let queuedDraft: Draft | undefined;
 let lastSnapshot: Draft | undefined;
 let assetVersion = 0;
@@ -29,6 +38,12 @@ let notice: HTMLElement;
 let statusText: HTMLElement;
 let recovery: HTMLButtonElement;
 
+/**
+ * Shows a message in the canvas status notice and shows the recovery button while disconnected.
+ *
+ * @param message - The text to show.
+ * @param error - Whether to announce the message as an alert. Defaults to `false`.
+ */
 function status(message: string, error = false) {
   if (!notice) return;
   statusText.textContent = message;
@@ -36,6 +51,7 @@ function status(message: string, error = false) {
   recovery.hidden = connected || !document.querySelector("#asset-primary-svg svg");
 }
 
+/** Makes the preview and its dialogs inert, or interactive again, and records the state. */
 function freeze(value: boolean) {
   frozen = value;
   const root = document.getElementById("root");
@@ -44,10 +60,19 @@ function freeze(value: boolean) {
     dialog.inert = value;
 }
 
+/** Freezes the preview while disconnected, preparing for an agent write, or saving. */
 function syncFreeze() {
   freeze(!connected || preparing || saving);
 }
 
+/**
+ * Sends a request to the preview server and parses the JSON response.
+ *
+ * @param path - The server path.
+ * @param input - The JSON body. When left out, sends a `GET` instead of a `POST`.
+ * @returns The parsed response body.
+ * @throws `Error` with the server's `error` message if the response status is not OK.
+ */
 async function request(path: string, input?: object) {
   const response = await fetch(
     path,
@@ -64,10 +89,18 @@ async function request(path: string, input?: object) {
   return result;
 }
 
+/**
+ * Returns the SVG markup the canvas loaded or saved for a source path, or `undefined` outside the
+ * canvas or when the source has not been loaded.
+ */
 export function canvasSource(source: string) {
   return isCopilotCanvas ? sources.get(source) : undefined;
 }
 
+/**
+ * Queues the active asset's modified SVG as a draft, unless it is unchanged since the last
+ * snapshot or a save is in progress.
+ */
 function snapshot() {
   if (saving) return;
   const svg = document.querySelector("#asset-primary-svg svg");
@@ -89,6 +122,7 @@ function snapshot() {
   if (!writingDraft) startDraftWrite();
 }
 
+/** Starts writing queued drafts, and starts again if another draft is queued meanwhile. */
 function startDraftWrite() {
   writingDraft = writeDrafts().finally(() => {
     writingDraft = undefined;
@@ -96,6 +130,7 @@ function startDraftWrite() {
   });
 }
 
+/** Writes queued drafts to the server one at a time and reports failures in the status notice. */
 async function writeDrafts() {
   while (queuedDraft) {
     const input = queuedDraft;
@@ -113,16 +148,31 @@ async function writeDrafts() {
   }
 }
 
+/** Waits until every queued draft has been written. */
 async function flushDrafts() {
   while (writingDraft) await writingDraft;
 }
 
+/**
+ * Runs asset work after earlier asset work finishes, so loads, releases and saves don't overlap.
+ *
+ * @returns A promise for the work's result. A failure doesn't stop later work from running.
+ */
 function queueAsset<T>(work: () => Promise<T>) {
   const next = assetQueue.then(work);
   assetQueue = next.catch(() => {});
   return next;
 }
 
+/**
+ * Loads an asset and any recovered draft from the canvas server before the asset page shows it.
+ *
+ * Clears the asset's cached SVG data and local edits. Outside the canvas, resolves to `true`
+ * without doing anything.
+ *
+ * @returns `true` if the asset is ready, or `false` if another asset was requested meanwhile.
+ * @throws `Error` if an earlier draft could not be written.
+ */
 export async function prepareCanvasAsset(id: string) {
   if (!isCopilotCanvas) return true;
   const version = ++assetVersion;
@@ -162,6 +212,7 @@ export async function prepareCanvasAsset(id: string) {
   });
 }
 
+/** Saves a final draft of the active asset and tells the canvas server it is no longer open. */
 export function releaseCanvasAsset() {
   if (!isCopilotCanvas) return;
   snapshot();
@@ -177,6 +228,16 @@ export function releaseCanvasAsset() {
   });
 }
 
+/**
+ * Saves an asset's SVG to disk through the preview server, freezing the preview meanwhile.
+ *
+ * @param id - The asset ID.
+ * @param serialize - Returns the SVG markup to save.
+ * @param onSaved - Called when the save succeeds, with the saved source path and new revision.
+ * @returns The server's save result.
+ * @throws `Error` if the canvas is disconnected, preparing or already saving, or if a draft could
+ *   not be written.
+ */
 export async function saveCanvasAsset(
   id: string,
   serialize: () => string,
@@ -203,6 +264,7 @@ export async function saveCanvasAsset(
   }
 }
 
+/** Deletes the active asset's draft on the server and reloads the page. */
 export async function discardCanvasDraft() {
   if (!activeId) return;
   await flushDrafts();
@@ -211,6 +273,13 @@ export async function discardCanvasDraft() {
   location.reload();
 }
 
+/**
+ * Sets up the preview to run as the Copilot canvas panel. Does nothing outside the canvas.
+ *
+ * Adds the status notice, adds the panel token to preview server requests, follows the host's
+ * color mode, writes drafts when the SVG changes, and listens to the server's event stream to
+ * freeze the preview while an agent writes.
+ */
 export function initializeCopilotCanvas() {
   if (!isCopilotCanvas) return;
   document.documentElement.dataset.copilotCanvas = "true";

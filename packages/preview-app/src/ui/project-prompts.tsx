@@ -25,6 +25,12 @@ import {
 
 const assetDragType = "application/x-wm-project-asset";
 
+/**
+ * Shows a project's assets with prompts, favorites, filters, grouping and organization tools.
+ *
+ * Favorites are stored in local storage per project. Dragging an asset preview shows drop
+ * targets for adding it to a collection or creating a new one.
+ */
 export function ProjectAssets({ project, assets }: { project: Project; assets: Asset[] }) {
   const organizationState = useProjectOrganization(project);
   const { organization, busy, save } = organizationState;

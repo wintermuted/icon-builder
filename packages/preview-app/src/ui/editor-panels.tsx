@@ -8,6 +8,7 @@ import {
   StatusMessage,
 } from "@wm-asset-workflows/ui-components";
 
+/** Shows the asset detail page's left sidebar: the color palettes and SVG diagnostics. */
 export function AnalysisPanel() {
   return (
     <EditorSidebar side="left" label="Asset analysis">
@@ -114,6 +115,7 @@ export function AnalysisPanel() {
   );
 }
 
+/** Shows the asset detail page's right sidebar: the element list, actions and editor. */
 export function LayerPanel() {
   return (
     <EditorSidebar side="right" label="Element editor">

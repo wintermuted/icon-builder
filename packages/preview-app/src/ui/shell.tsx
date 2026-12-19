@@ -9,6 +9,7 @@ import { SourcePage } from "./source-page.js";
 import { NewProject } from "./new-project.js";
 import { isCopilotCanvas } from "../copilot-canvas.js";
 
+/** Shows toast messages dispatched as `preview-toast` window events. */
 function AppToast() {
   const [notice, setNotice] = useState({ message: "", revision: 0 });
   const dismiss = useCallback(() => setNotice((notice) => ({ ...notice, message: "" })), []);
@@ -25,6 +26,13 @@ function AppToast() {
   );
 }
 
+/**
+ * Shows the preview app shell and the page for the current hash route: the asset collection,
+ * an asset, a project or a steering source.
+ *
+ * Defaults the hash to `#logos`, stores the chosen theme in local storage, and outside the
+ * Copilot canvas shows a footer with the theme toggle.
+ */
 export function PreviewApp() {
   const [route, setRoute] = useState(getRouteFromHash);
   const [theme, setTheme] = useState(() => {

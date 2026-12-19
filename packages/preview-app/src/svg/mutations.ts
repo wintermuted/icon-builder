@@ -14,6 +14,12 @@ import {
   createDefaultShapeElement,
 } from "./geometry.js";
 
+/**
+ * Moves an asset's pending element edits to new layer numbers and marks the asset as modified.
+ *
+ * @param assetId - The asset's ID.
+ * @param remap - The new layer number for each old one. Edits for unmapped layers are dropped.
+ */
 export function remapAssetLayerEdits(assetId, remap) {
   const edits = assetLayerEdits.get(assetId);
   if (!edits) return;
@@ -26,6 +32,7 @@ export function remapAssetLayerEdits(assetId, remap) {
   assetModified.add(assetId);
 }
 
+/** Moves an asset's selected layer numbers to new ones, dropping any that aren't in `remap`. */
 export function remapAssetLayerSelection(assetId, remap) {
   const selection = assetLayerSelections.get(assetId);
   if (!selection) return;
@@ -37,6 +44,7 @@ export function remapAssetLayerSelection(assetId, remap) {
   assetLayerSelections.set(assetId, next);
 }
 
+/** Recomputes the paint layers and layer and group counts in `data` after its SVG changed. */
 export function refreshAssetSvgMetrics(data, svg) {
   const graphics = Array.from(svg.querySelectorAll(GRAPHIC_ELEMENT_SELECTOR));
   data.paintLayers = computePaintLayers(svg);
@@ -46,6 +54,16 @@ export function refreshAssetSvgMetrics(data, svg) {
   data.groupCount = svg.querySelectorAll("g").length;
 }
 
+/**
+ * Moves an element to another element's position in the asset's cached SVG, then renumbers the
+ * pending edits and selection to match. Runs asynchronously after the SVG loads.
+ *
+ * @param asset - The asset to edit.
+ * @param fromNumber - The 1-based layer number of the element to move.
+ * @param toNumber - The 1-based layer number of the element to move next to. The moving element
+ *   goes after it when moving up the stack and before it when moving down.
+ * @param onComplete - Called after the move. Not called if either element doesn't exist.
+ */
 export function reorderAssetLayer(asset, fromNumber, toNumber, onComplete) {
   if (fromNumber === toNumber) return;
   loadAssetSvgData(asset.source).then((data) => {
@@ -71,6 +89,14 @@ export function reorderAssetLayer(asset, fromNumber, toNumber, onComplete) {
   });
 }
 
+/**
+ * Wraps elements in a new `<g>` after the last of them in the asset's cached SVG, keeping their
+ * rendered positions, and removes groups left empty without an `id`. Runs asynchronously.
+ *
+ * @param asset - The asset to edit.
+ * @param layerNumbers - The 1-based layer numbers to combine. Needs at least two valid ones.
+ * @param onComplete - Called with the combined elements' new layer numbers.
+ */
 export function combineAssetLayers(asset, layerNumbers, onComplete) {
   const numbers = [...new Set(layerNumbers)]
     .filter((number) => Number.isInteger(number) && number > 0)
@@ -118,6 +144,16 @@ export function combineAssetLayers(asset, layerNumbers, onComplete) {
   });
 }
 
+/**
+ * Adds a default shape element to the asset's cached SVG and renumbers the pending edits and
+ * selection to match. Runs asynchronously after the SVG loads.
+ *
+ * @param asset - The asset to edit.
+ * @param shape - The element name, one of the `NEW_ELEMENT_SHAPES` values.
+ * @param container - The group to add the element to. Defaults to the root `<svg>` when it is
+ *   missing or not in the SVG.
+ * @param onComplete - Called with the new element's 1-based layer number.
+ */
 export function createAssetElement(asset, shape, container, onComplete) {
   loadAssetSvgData(asset.source).then((data) => {
     const svg = data.svg;

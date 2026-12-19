@@ -10,6 +10,10 @@ import {
   StatusMessage,
 } from "@wm-asset-workflows/ui-components";
 
+/**
+ * Shows a project's steering source image with a prompt reference the user can copy, or a
+ * not-found message when no image source has `sourcePath` as its `src`.
+ */
 export function SourcePage({
   projectName,
   sourcePath,

@@ -8,6 +8,12 @@ import {
   PageHeader,
 } from "@wm-asset-workflows/ui-components";
 
+/**
+ * Shows the project page title with back, rename and deep-link actions.
+ *
+ * Renaming posts to `/~project`, then navigates to the renamed project and reloads the page.
+ * When `found` is `false`, the title says the project was not found and rename is disabled.
+ */
 export function ProjectHeader({ name, found }: { name: string; found: boolean }) {
   const url = usePreviewUrl();
   const [editing, setEditing] = useState(false);

@@ -1,5 +1,13 @@
 import type { CanvasBindings } from "../controller-types.js";
 
+/**
+ * Adds the eight resize handles and the rotate handle to the handles overlay.
+ *
+ * Replaces any existing children of `handles`. Does nothing to the DOM when `handles` is `null`.
+ *
+ * @returns `updateHandles`, which places the handles around a layer or the whole multi-selection
+ *   and hides them when nothing is selected. The rotate handle is hidden for groups.
+ */
 export function createCanvasHandles(
   context: Pick<
     CanvasBindings,

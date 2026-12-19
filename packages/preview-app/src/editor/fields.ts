@@ -2,6 +2,14 @@ import { createElement } from "react";
 import { NumberStepper } from "@wm-asset-workflows/ui-components";
 import type { EditorPresentation } from "./presentation.js";
 
+/**
+ * Creates a number input with step buttons for an element attribute.
+ *
+ * The initial value is left empty when `value` is empty or not a number. Clicks inside the field
+ * don't reach the surrounding row.
+ *
+ * @returns The `field` wrapper to insert into the page.
+ */
 export function createSteppedNumberField({
   value,
   step,
@@ -40,6 +48,14 @@ export function createSteppedNumberField({
   return { field };
 }
 
+/**
+ * Creates a multi-line text field for geometry attributes such as `d` or `points`.
+ *
+ * `onChange` receives the trimmed text on each input and is not called while the field is
+ * empty. Clicks and key presses don't reach the surrounding row.
+ *
+ * @returns The `field` wrapper and its `input` textarea, so callers can update the value later.
+ */
 export function createGeometryField({ value, ariaLabel, onChange }) {
   const field = document.createElement("span");
   field.className = "asset-layer-attr-field asset-layer-attr-field--geometry";

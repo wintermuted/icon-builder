@@ -20,6 +20,12 @@ import { FavoriteColors, ProjectIconColors } from "./project-colors.js";
 import { ProjectHeader } from "./project-header.js";
 import { ProjectAssets } from "./project-prompts.js";
 
+/**
+ * Shows a project's page: header, icon slots, steering sources, colors and assets.
+ *
+ * A project is found when it has manifest metadata or at least one asset; otherwise only the
+ * header is shown.
+ */
 export function ProjectPage({ projectName }: { projectName: string }) {
   const meta = appState.projectMetaByName.get(projectName);
   const assets = appState.assetData

@@ -4,6 +4,11 @@ import { showToast } from "../app-shell.js";
 import type { Asset } from "../types.js";
 import type { OrganizationProps } from "./project-organization.js";
 
+/**
+ * Lets the user name a new collection that starts with the given asset.
+ *
+ * On success it closes and shows a toast; on failure it shows `error` and refocuses the name.
+ */
 export function NewCollectionDialog({
   asset,
   busy,

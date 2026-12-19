@@ -1,5 +1,16 @@
 import { loadAssetColors } from "../svg/analysis.js";
 
+/**
+ * Shows a swatch for each explicit color in an asset's SVG, loading the colors asynchronously.
+ *
+ * Shows "Loading..." until the colors load, and skips the update if `root` was detached or
+ * reused for another asset in the meantime.
+ *
+ * @param root - The element to fill with swatches. Its contents are replaced.
+ * @param asset - The asset whose source SVG is read.
+ * @param onHighlight - Called when a swatch gains or loses hover or focus, with its color and
+ * whether it is now highlighted. When left out, swatches are not focusable or interactive.
+ */
 export function renderAssetColorList(root, asset, onHighlight) {
   root.textContent = "Loading...";
   root.dataset.assetId = asset.id;
@@ -57,6 +68,13 @@ export function renderAssetColorList(root, asset, onHighlight) {
     });
 }
 
+/**
+ * Shows a swatch for each color in a list, replacing the contents of `root`.
+ *
+ * @param root - The element to fill with swatches.
+ * @param colors - The CSS colors to show, in order.
+ * @param emptyMessage - The text shown when `colors` is empty. When left out, `root` stays empty.
+ */
 export function renderStaticAssetColorList(root, colors, emptyMessage) {
   root.textContent = "";
   if (!colors.length) {

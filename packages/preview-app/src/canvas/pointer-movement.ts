@@ -1,6 +1,16 @@
 import { updateAssetLayerEdits, applyAssetLayerEdits } from "../svg/apply-edits.js";
 import type { CanvasBindings } from "../controller-types.js";
 
+/**
+ * Creates the `pointermove` handler that applies the active rotate, group resize, resize or drag
+ * gesture to the asset's layer edits.
+ *
+ * Shift snaps rotation to 15 degrees and locks the aspect ratio while resizing. Ctrl or Cmd turns
+ * off alignment snapping. Grid snapping applies when `gridEnabled` is on.
+ *
+ * @returns `onPointerMove`, which updates the edits, the SVG, the dimension inputs and the tooltip,
+ *   and calls `onLayerEdited`.
+ */
 export function createPointerMovement(
   context: Pick<
     CanvasBindings,

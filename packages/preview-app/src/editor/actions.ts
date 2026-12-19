@@ -15,16 +15,37 @@ const shapeIcons: Record<string, IconName> = {
   path: "PenLine",
 };
 
+/**
+ * Returns the layer numbers checked for combining in an asset, creating an empty set the first
+ * time. The set is shared and persists across re-renders, so callers mutate it in place.
+ */
 export function assetLayerSelection(assetId) {
   if (!assetLayerSelections.has(assetId)) assetLayerSelections.set(assetId, new Set());
   return assetLayerSelections.get(assetId);
 }
 
+/**
+ * Returns the `<g>` elements the user has collapsed in an asset's element tree, creating an empty
+ * set the first time. The set is shared and persists across re-renders.
+ */
 export function collapsedGroupsForAsset(assetId) {
   if (!assetCollapsedGroups.has(assetId)) assetCollapsedGroups.set(assetId, new WeakSet());
   return assetCollapsedGroups.get(assetId);
 }
 
+/**
+ * Fills the elements panel's action bar with the add-element split button and the combine
+ * controls, replacing its contents and unhiding it.
+ *
+ * @param actionsBar - The bar to render into. Its existing children are removed.
+ * @param data - The asset's SVG data. Combine controls are hidden with fewer than two elements.
+ * @param onCombine - Called when the user clicks "Combine elements".
+ * @param onClear - Called when the user clicks "Clear" to drop the combine selection.
+ * @param onAdd - Called when the user adds an element, with the chosen shape's tag name.
+ * @param presentation - The presentation that mounts the React split button.
+ * @returns The combine status text, combine and clear buttons, which start disabled and hidden
+ * for the caller to update, and `getShape`, which returns the shape currently chosen for adding.
+ */
 export function renderAssetLayerActions(
   actionsBar: HTMLElement,
   data: Pick<SvgData, "paintLayerCount">,
