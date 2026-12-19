@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Tribar Loop</title>
+  <desc>A triangular beam loop uses three conflicting fold seams.</desc>
+  <defs><mask id="seams"><path fill="#FFFFFF" d="M0 0h128v128H0Z"/><path fill="none" stroke="#000000" stroke-width="5" d="M64 12v34M12 102l30-18m44 0 30 18"/></mask></defs>
+  <path fill="#FFFFFF" fill-rule="evenodd" mask="url(#seams)" d="m64 12 52 90H12Zm0 34L42 84h44Z"/>
+</svg>
