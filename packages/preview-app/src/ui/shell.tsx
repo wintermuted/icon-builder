@@ -140,13 +140,13 @@ export function PreviewApp() {
             <div className="app-footer-inner">
               <a
                 className="docs-topbar-github app-footer-github"
-                href="https://github.com/wintermuted/wm-asset-workflows"
+                href="https://github.com/wintermuted/icon-builder"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="View source on GitHub"
               >
                 <Icon name="Github" />
-                <span>wintermuted/wm-asset-workflows</span>
+                <span>wintermuted/icon-builder</span>
               </a>
               <div className="docs-topbar-actions app-footer-actions">
                 <button
