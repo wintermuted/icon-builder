@@ -1,4 +1,4 @@
-# Agentic Icon Builder
+# Icon Builder
 
 [![Locally bundled browser size (gzip)](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Ficon-builder%2Fbadges%2Fbrowser-size.json)](#browser-download-size)
 
@@ -40,6 +40,7 @@ packages/preview-server/ TypeScript preview HTTP server
 packages/workflows/  TypeScript workflow CLIs and shared paths
 packages/image-generation/ TypeScript CLI around deterministic Pillow generators
 preview/             Static browser output and preview assets
+site/                Pages landing page served at the site root
 scripts/node/        CLI compatibility entrypoints for package workflows/server
 scripts/python/      Python compatibility entrypoints for image generation
 outputs/png/         Generated PNG assets (git-ignored except .gitkeep)
@@ -351,6 +352,16 @@ Pages artifacts are named per workflow run attempt, and deployment waits for API
 visibility so reruns cannot collide with an earlier attempt's artifact.
 Project color analysis retains valid SVG colors when another asset fails and
 reports the unavailable assets instead of hiding all results.
+
+### Pages landing page
+
+`https://wintermuted.github.io/icon-builder/` serves `site/index.html`, a static
+landing page that links into the app at `/icon-builder/preview/`. The app stays at
+that path because its asset and data URLs resolve one level below the site root.
+Both pages carry the same title, description, Open Graph and Twitter card tags,
+and the canonical URL `https://wintermuted.github.io/icon-builder/`. The Pages
+workflow runs `scripts/node/site-metadata.test.mjs` against the assembled site
+before deploying; run it without `SITE_DIR` to check the source files.
 
 ### Storybook publishing
 
