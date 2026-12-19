@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Polar Field</title>
+  <desc>Quarter-circle contours radiate from a fixed cartographic origin.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="6" d="M20 12v96h96M20 12a96 96 0 0 1 96 96M20 36a72 72 0 0 1 72 72M20 60a48 48 0 0 1 48 48M20 84a24 24 0 0 1 24 24"/>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 128" role="img" aria-labelledby="title">
+  <title id="title">Circuit Mono</title>
+  <desc>Lowercase wintermuted in open, chamfered monoline circuit lettering.</desc>
+  <defs>
+    <path id="w" d="m0 48 10 48 22-28 22 28 10-48"/>
+    <path id="i" d="M4 48v48m0-70v4"/>
+    <path id="n" d="M0 96V48h32l12 12v36"/>
+    <path id="t" d="M12 24v60l12 12h12M0 48h36"/>
+    <path id="e" d="M44 84v12H12L0 84V60l12-12h32v24H0"/>
+    <path id="r" d="M0 96V48h24l12 12"/>
+    <path id="m" d="M0 96V48h24l10 12 10-12h24v48M34 60v36"/>
+    <path id="u" d="M0 48v36l12 12h32V48"/>
+    <path id="d" d="M44 24v72H12L0 84V60l12-12h32"/>
+  </defs>
+  <g fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="bevel">
+    <use href="#w" x="20"/><use href="#i" x="96"/><use href="#n" x="120"/>
+    <use href="#t" x="176"/><use href="#e" x="224"/><use href="#r" x="280"/>
+    <use href="#m" x="328"/><use href="#u" x="408"/><use href="#t" x="464"/>
+    <use href="#e" x="512"/><use href="#d" x="568"/>
+  </g>
+</svg>
