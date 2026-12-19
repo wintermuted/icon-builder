@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Split M</title>
+  <desc>A heavy M is interrupted by a clean horizontal execution break.</desc>
+  <defs><clipPath id="bands"><path d="M0 0h128v58H0Zm0 70h128v58H0Z"/></clipPath></defs>
+  <path fill="#FFFFFF" clip-path="url(#bands)" d="M16 108V20h20l28 32 28-32h20v88H90V56L64 84 38 56v52Z"/>
+</svg>
