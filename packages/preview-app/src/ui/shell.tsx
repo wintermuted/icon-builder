@@ -104,7 +104,7 @@ export function PreviewApp() {
                     alt="Wintermuted mark"
                   />
                 )}
-                <span>{isCopilotCanvas ? "Icon Builder" : "Agentic Icon Builder"}</span>
+                <span>Icon Builder</span>
               </h1>
             </div>
             <nav className="docs-topbar-nav wm-app-nav-nowrap" aria-label="Primary navigation">
