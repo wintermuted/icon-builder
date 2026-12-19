@@ -36,7 +36,9 @@ function head(html) {
     titles: [...html.matchAll(/<title>([^<]*)<\/title>/gi)].map((m) => m[1].trim()),
     meta,
     refresh: metas.filter((m) => m["http-equiv"]?.toLowerCase() === "refresh"),
-    canonicals: tags("link").filter((l) => l.rel === "canonical").map((l) => l.href),
+    canonicals: tags("link")
+      .filter((l) => l.rel === "canonical")
+      .map((l) => l.href),
   };
 }
 
