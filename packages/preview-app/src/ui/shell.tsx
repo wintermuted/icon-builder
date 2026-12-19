@@ -104,7 +104,7 @@ export function PreviewApp() {
                     alt="Wintermuted mark"
                   />
                 )}
-                <span>{isCopilotCanvas ? "Icon Builder" : "Agentic Icon Builder"}</span>
+                <span>Icon Builder</span>
               </h1>
             </div>
             <nav className="docs-topbar-nav wm-app-nav-nowrap" aria-label="Primary navigation">
@@ -140,13 +140,13 @@ export function PreviewApp() {
             <div className="app-footer-inner">
               <a
                 className="docs-topbar-github app-footer-github"
-                href="https://github.com/wintermuted/wm-asset-workflows"
+                href="https://github.com/wintermuted/icon-builder"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="View source on GitHub"
               >
                 <Icon name="Github" />
-                <span>wintermuted/wm-asset-workflows</span>
+                <span>wintermuted/icon-builder</span>
               </a>
               <div className="docs-topbar-actions app-footer-actions">
                 <button
