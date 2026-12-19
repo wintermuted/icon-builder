@@ -2,15 +2,28 @@ import { useEffect, useId, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
 import { IconActionButton } from "./icon-action-button.js";
 
+/** Props for {@link Dialog}. */
 export interface DialogProps {
+  /** The id of the backdrop element. */
   id?: string;
+  /** The dialog's heading, also used as its accessible name. */
   title: ReactNode;
+  /** The id of the heading. Defaults to a generated id. */
   titleId?: string;
+  /** The dialog's content, shown below the heading. */
   children: ReactNode;
+  /** The element to focus when the dialog opens. Defaults to the first focusable element. */
   initialFocus?: RefObject<HTMLElement | null>;
+  /** Called when the user presses Escape, clicks the backdrop or clicks the close button. */
   onClose(): void;
 }
 
+/**
+ * Shows a modal dialog over a backdrop, with a heading and a close button.
+ *
+ * Focus is trapped inside the dialog while it is mounted and returns to the previously
+ * focused element when it unmounts.
+ */
 export function Dialog({ id, title, titleId, children, initialFocus, onClose }: DialogProps) {
   const generatedId = useId();
   const headingId = titleId ?? generatedId;

@@ -32,6 +32,7 @@ import {
   X,
 } from "lucide-react";
 
+/** Shows the GitHub mark, which `lucide-react` doesn't include. */
 function Github() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -78,8 +79,10 @@ const icons = {
   X,
 };
 
+/** The name of an icon that {@link Icon} can show. */
 export type IconName = keyof typeof icons;
 
+/** Shows a named icon, hidden from screen readers. `name` picks the icon. */
 export function Icon({ name }: { name: IconName }) {
   const Component = icons[name];
   return <Component aria-hidden="true" />;

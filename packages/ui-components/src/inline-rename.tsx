@@ -8,23 +8,36 @@ import type {
 } from "react";
 import { StatusMessage } from "./status-message.js";
 
+/** Props for {@link InlineRename}. Other props are passed to the `form`. */
 export interface InlineRenameProps extends Omit<
   FormHTMLAttributes<HTMLFormElement>,
   "children" | "onSubmit" | "onChange"
 > {
+  /** Whether the form is shown. The input is focused and selected when it opens. */
   open: boolean;
+  /** The current text of the input. */
   value: string;
+  /** The input's accessible name, unless `inputProps` sets `aria-label`. */
   label: string;
+  /** Whether a save is in progress. Disables the Save button. Defaults to `false`. */
   busy?: boolean;
+  /** Called when the user edits the input, with the new text. */
   onValueChange(value: string): void;
+  /** Called when the user submits the form. */
   onSubmit: FormEventHandler<HTMLFormElement>;
+  /** Called when the user clicks the Cancel button. */
   onCancel(): void;
+  /** Extra props for the input. */
   inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange">;
+  /** Extra props for the Cancel button. */
   cancelButtonProps?: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "type">;
+  /** A status message shown after the buttons. Hidden when `undefined`. */
   status?: string;
+  /** Extra props for the status message. */
   statusProps?: HTMLAttributes<HTMLParagraphElement>;
 }
 
+/** Lets the user rename something in place, with a text input and Save and Cancel buttons. */
 export function InlineRename({
   open,
   value,

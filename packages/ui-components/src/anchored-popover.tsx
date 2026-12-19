@@ -1,13 +1,24 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import type { ComponentPropsWithRef, RefObject } from "react";
 
+/** Props for {@link AnchoredPopover}. Other props are passed to the popover `div`. */
 export interface AnchoredPopoverProps extends Omit<ComponentPropsWithRef<"div">, "popover"> {
+  /** The element the popover opens below. Its `aria-expanded` is kept in sync with the popover. */
   anchorRef: RefObject<HTMLElement | null>;
+  /** The gap between the anchor's bottom edge and the popover, in pixels. Defaults to `6`. */
   offset?: number;
+  /** The minimum gap between the popover and the viewport edges, in pixels. Defaults to `8`. */
   viewportPadding?: number;
+  /** Called when the popover opens or closes, with whether it is now open. */
   onOpenChange?(open: boolean): void;
 }
 
+/**
+ * Shows an `auto` popover positioned below an anchor element and kept inside the viewport.
+ *
+ * The popover is opened and closed through the Popover API, for example with a `popovertarget`
+ * button. It repositions on resize and scroll. `role` defaults to `dialog`.
+ */
 export function AnchoredPopover({
   anchorRef,
   offset = 6,

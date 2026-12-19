@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile, access, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { readManifest, writeManifest, withManifestLock } from "./manifest.js";
 
+/** Turns a project name into a kebab-case slug of lowercase letters and digits. */
 export function slugifyProjectName(name) {
   return String(name)
     .toLowerCase()
@@ -9,10 +10,12 @@ export function slugifyProjectName(name) {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Returns the Markdown for a new project's `README.md`, with authoring steps and links. */
 export function projectReadme(name, slug) {
   return `# ${name}\n\n## Authoring\n\nUse the \`/create-svg-asset\` Copilot Chat prompt with:\n\n\`\`\`text\nProject: ${name}\nDirectory: assets/svg/${slug}/\n\`\`\`\n\nAdd reference images to \`assets/svg/${slug}/grounding/\`. Register finished SVGs in \`manifests/assets.json\`.\n\n## References\n\n- [Create SVG Asset prompt](../../../.github/prompts/create-svg-asset.prompt.md)\n- [Manifest specification](../../../.github/skills/wm-asset-manifest-spec/SKILL.md)\n- [Authoring workflow](../../../.github/skills/wm-asset-authoring-workflow/SKILL.md)\n`;
 }
 
+/** Returns the starter `/create-svg-asset` prompts suggested for a new project. */
 export function projectSamplePrompts(name, slug) {
   return [
     `/create-svg-asset\n\nProject: ${name}\nDirectory: assets/svg/${slug}/`,
@@ -21,6 +24,11 @@ export function projectSamplePrompts(name, slug) {
   ];
 }
 
+/**
+ * Rewrites a sample prompt so that its `Project:` and `Directory:` lines name a project.
+ *
+ * Removes any existing lines of either kind and appends both after a blank line.
+ */
 export function normalizeProjectPrompt(prompt, projectName, projectSlug) {
   const fields = `Project: ${projectName}\nDirectory: assets/svg/${projectSlug}/`;
   const content = String(prompt)
@@ -30,6 +38,18 @@ export function normalizeProjectPrompt(prompt, projectName, projectSlug) {
   return content ? `${content}\n\n${fields}` : fields;
 }
 
+/**
+ * Creates a project's `assets/svg/<slug>/` directory with a `grounding/` folder and README,
+ * and adds the project to the manifest.
+ *
+ * Runs under the manifest lock and is safe to repeat: an existing README is kept, and a
+ * project that already has the name or slug only gets its missing fields filled in.
+ *
+ * @param root - The repository root.
+ * @param name - The project's display name.
+ * @param slug - The project's directory name. Must already be kebab-case.
+ * @returns The name and slug, and whether the project was already in the manifest.
+ */
 export async function scaffoldProject(root, name, slug) {
   return withManifestLock(root, async () => {
     const svgDir = join(root, "assets", "svg", slug);
@@ -69,6 +89,20 @@ export async function scaffoldProject(root, name, slug) {
   });
 }
 
+/**
+ * Renames a project, moving its directory to the new slug and updating every path, prompt
+ * and README that mentions it.
+ *
+ * Runs under the manifest lock. Sets `favoritesId` to the old slug or name, if it isn't set,
+ * so the project's favorites stay attached. A missing directory or README is skipped.
+ *
+ * @param root - The repository root.
+ * @param currentName - The project's current name.
+ * @param nextName - The project's new name. Its slug is derived from it.
+ * @returns The new name.
+ * @throws `Error` if the project doesn't exist, another project has the new name ignoring
+ *   case, or the new slug's directory already exists.
+ */
 export async function renameProject(root, currentName, nextName) {
   return withManifestLock(root, async () => {
     const manifest = await readManifest(root);

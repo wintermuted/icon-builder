@@ -4,12 +4,17 @@ import { Icon } from "./icon.js";
 import { IconActionButton } from "./icon-action-button.js";
 import { CodeBlock } from "./code-block.js";
 
+/** Props for {@link PromptCarousel}. */
 export interface PromptCarouselProps {
+  /** The sample prompts to cycle through. */
   prompts: readonly string[];
+  /** The prefix for the ids of the carousel's elements. When left out, they get no ids. */
   idPrefix?: string;
+  /** A ref to the Copy Prompt button. */
   copyButtonRef?: Ref<HTMLButtonElement>;
 }
 
+/** Shows sample prompts one at a time, with buttons to move between them and copy one. */
 export function PromptCarousel({ prompts, idPrefix, copyButtonRef }: PromptCarouselProps) {
   const [index, setIndex] = useState(0);
   const [status, setStatus] = useState("");

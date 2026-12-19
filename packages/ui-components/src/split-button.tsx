@@ -3,30 +3,53 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icon.js";
 
+/** An option in a {@link SplitButton} menu. */
 export interface SplitButtonOption {
+  /** The option's unique value, passed to the callbacks. */
   value: string;
+  /** The text shown in the menu. */
   label: string;
+  /** The icon shown in the menu and on the action button when selected. */
   icon?: IconName;
+  /** Whether the option can't be picked or run. Defaults to `false`. */
   disabled?: boolean;
 }
+/** Props for {@link SplitButton}. Other props are passed to the wrapping `div`. */
 export interface SplitButtonProps extends Omit<
   ComponentPropsWithRef<"div">,
   "defaultValue" | "onChange"
 > {
+  /** The options in the menu, in order. */
   options: readonly SplitButtonOption[];
+  /** The content of the action button, shown after the selected option's icon. */
   actionLabel: ReactNode;
+  /** The accessible name of the menu toggle. */
   menuLabel: string;
+  /** The selected option's value, for a controlled button. Must match an option. */
   value?: string;
+  /** The option selected first in an uncontrolled button. Defaults to the first option. */
   defaultValue?: string;
+  /** Whether the action button and menu are disabled. Defaults to `false`. */
   disabled?: boolean;
+  /** Extra props for the action button. */
   buttonProps?: Omit<ComponentPropsWithRef<"button">, "children" | "onClick" | "disabled" | "type">;
+  /** Extra class names for the menu's `details` element. */
   menuClassName?: string;
+  /** Extra class names for the element that holds the options. */
   optionsClassName?: string;
+  /** Extra class names for each option button. */
   optionClassName?: string;
+  /** Called when the user picks an option from the menu, with its value. */
   onValueChange?(value: string): void;
+  /** Called when the user clicks the action button, with the selected option's value. */
   onAction?(value: string): void;
 }
 
+/**
+ * Shows a button that runs the selected option, next to a menu for picking the option.
+ *
+ * Throws a `RangeError` when `value` doesn't match any option.
+ */
 export function SplitButton({
   options,
   actionLabel,

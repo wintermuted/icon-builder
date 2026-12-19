@@ -1,10 +1,14 @@
 import type { ComponentPropsWithRef, CSSProperties } from "react";
 
+/** Props for {@link PreviewSurface}. Other props are passed to the `div`. */
 export interface PreviewSurfaceProps extends ComponentPropsWithRef<"div"> {
+  /** The maximum height of images inside, as a CSS length. Defaults to `80px`. */
   maxImageHeight?: string;
+  /** The width of images inside, as a CSS length. Defaults to `auto`. */
   imageWidth?: string;
 }
 
+/** Shows content, such as asset images, on a preview background with sized images. */
 export function PreviewSurface({
   maxImageHeight = "80px",
   imageWidth = "auto",

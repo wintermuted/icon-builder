@@ -1,6 +1,13 @@
 import { watch } from "node:fs/promises";
 import { join } from "node:path";
 
+/**
+ * Creates the state that holds back live reloads while the server changes files itself.
+ *
+ * @returns An object with `isSuppressed()`, which says whether reloads are held back;
+ *   `suppressFor(milliseconds)`, which holds them back for a time; and `beginMutation()`, which
+ *   holds them back until the function it returns is called.
+ */
 export function createReloadGuard() {
   let suppressUntil = 0;
   let activeMutations = 0;
@@ -20,6 +27,18 @@ export function createReloadGuard() {
   };
 }
 
+/**
+ * Creates the live reload support that tells open preview pages to reload when files under
+ * `preview/` or `manifests/` change.
+ *
+ * Reloads are skipped while the {@link createReloadGuard} methods, which the result includes,
+ * hold them back.
+ *
+ * @returns The reload guard plus `clients`, the open event streams; `broadcast()`, which
+ *   sends a reload to every client; `startWatchers()`, which starts watching the directories,
+ *   logging changes unless `quiet` is set; and `connect(req, res)`, which opens an event
+ *   stream for a `/~reload` request.
+ */
 export function createReloadSupport({ root, quiet }) {
   const clients = new Set<import("node:http").ServerResponse>();
   const guard = createReloadGuard();
