@@ -8,10 +8,12 @@ import { paths, root } from "./workflow-paths.js";
 const port = 4178;
 const outDir = paths.screenshots;
 
+/** Returns a promise that resolves after a number of milliseconds. */
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** Loads the preview page in a theme and saves a full-page screenshot to `outputPath`. */
 async function captureTheme(page, theme, outputPath) {
   await page.goto(`http://localhost:${port}/preview/index.html?theme=${theme}`, {
     waitUntil: "domcontentloaded",
@@ -20,6 +22,10 @@ async function captureTheme(page, theme, outputPath) {
   await page.screenshot({ path: outputPath, fullPage: true });
 }
 
+/**
+ * Starts the built preview server, saves light and dark screenshots of the preview page to
+ * `outputs/screenshots/`, and stops the server.
+ */
 async function run() {
   await mkdir(outDir, { recursive: true });
 

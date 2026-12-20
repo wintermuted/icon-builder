@@ -3,29 +3,52 @@ import type { ComponentPropsWithRef } from "react";
 import { Icon } from "./icon.js";
 import { stepNumber } from "./number-step.js";
 
+/** Extra props {@link RangeNumberControl} accepts for its number input and slider. */
 type InputProps = Omit<
   ComponentPropsWithRef<"input">,
   "type" | "value" | "defaultValue" | "min" | "max" | "step" | "disabled" | "aria-label"
 >;
 
+/** Props for {@link RangeNumberControl}. */
 export interface RangeNumberControlProps {
+  /** The visible label, also the slider's accessible name. */
   label: string;
+  /** The number input's accessible name. Defaults to `label`. */
   inputLabel?: string;
+  /** The decrease button's accessible name. Defaults to "Decrease `label`". */
   decreaseLabel?: string;
+  /** The increase button's accessible name. Defaults to "Increase `label`". */
   increaseLabel?: string;
+  /** The value, for a controlled control. Leave out to let the inputs keep their own value. */
   value?: number;
+  /** The starting value of an uncontrolled control. Defaults to `min`. */
   defaultValue?: number;
+  /** The lowest allowed value, inclusive. Must be finite. Defaults to `0`. */
   min?: number;
+  /** The highest allowed value, inclusive. Must be finite and above `min`. Defaults to `100`. */
   max?: number;
+  /** The amount each button press changes the value by. Must be positive. Defaults to `1`. */
   step?: number;
+  /** Whether the control is disabled. Defaults to `false`. */
   disabled?: boolean;
+  /** Whether clicks and key presses stop propagating to parent elements. Defaults to `false`. */
   stopPropagation?: boolean;
+  /** Extra class names for the wrapping element. */
   className?: string;
+  /** Extra props for the number input. Its `onChange` runs before the control's own. */
   inputProps?: InputProps;
+  /** Extra props for the slider. Its `onChange` runs before the control's own. */
   sliderProps?: InputProps;
+  /** Called when the value changes, with the new value. Not called for out-of-range values. */
   onValueChange?(value: number): void;
 }
 
+/**
+ * Lets the user pick a number in a range with a slider, a number input and step buttons.
+ *
+ * Throws a `RangeError` when `min` or `max` is not finite, `min` is not below `max`, or `step`
+ * is not positive and finite.
+ */
 export function RangeNumberControl({
   label,
   inputLabel = label,

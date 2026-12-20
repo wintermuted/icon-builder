@@ -6,6 +6,17 @@ import { readManifest, writeManifest, pruneFavoriteColors, withManifestLock } fr
 
 const execFileAsync = promisify(execFile);
 
+/**
+ * Picks a grounding image path in a project that no file or registered source uses yet.
+ *
+ * Adds `-2`, `-3` and so on before the extension until the name is free.
+ *
+ * @param root - The repository root.
+ * @param slug - The project's directory name under `assets/svg/`.
+ * @param filename - The preferred file name, with its extension.
+ * @param sources - The project's registered steering sources, whose `src` paths are taken.
+ * @returns The chosen file name and its repository-relative path.
+ */
 export async function uniqueGroundingPath(root, slug, filename, sources) {
   const extension = extname(filename);
   const stem = filename.slice(0, filename.length - extension.length) || "image";
@@ -26,6 +37,15 @@ export async function uniqueGroundingPath(root, slug, filename, sources) {
   }
 }
 
+/**
+ * Finds the main colors of an image by running `analyze_palette.py` with `python3`.
+ *
+ * @param root - The repository root.
+ * @param imagePath - The path of the image to analyze.
+ * @returns Up to 10 colors, each with an uppercase `#RRGGBB` `hex` and the `percentage` of
+ *   the image it covers. Malformed entries are dropped.
+ * @throws `Error` if the analyzer doesn't return a JSON array, or if it fails to run.
+ */
 export async function analyzeImagePalette(root, imagePath) {
   const scriptPath = join(root, "packages", "image-generation", "src", "analyze_palette.py");
   const { stdout } = await execFileAsync("python3", [scriptPath, imagePath, "--colors", "10"], {
@@ -38,6 +58,21 @@ export async function analyzeImagePalette(root, imagePath) {
     .slice(0, 10);
 }
 
+/**
+ * Saves an uploaded image into a project's `grounding/` directory and registers it as a
+ * steering source along with its color palette.
+ *
+ * Runs under the manifest lock. Fills in the project's `slug` and `agentSteer` if they are
+ * missing. Deletes the image again if its palette can't be analyzed.
+ *
+ * @param root - The repository root.
+ * @param projectName - The name of the project to add the image to.
+ * @param filename - The preferred file name; a free variant is picked if it is taken.
+ * @param dataUrl - The image as a base64 `data:` URL. Must be PNG, JPEG, WebP or GIF.
+ * @returns The image's repository-relative path.
+ * @throws `Error` if the data URL is invalid, the project doesn't exist or the palette
+ *   analysis fails.
+ */
 export async function uploadGroundingImage(root, projectName, filename, dataUrl) {
   return withManifestLock(root, async () => {
     const match = String(dataUrl || "").match(/^data:(image\/(?:png|jpeg|webp|gif));base64,(.+)$/);
@@ -75,6 +110,21 @@ export async function uploadGroundingImage(root, projectName, filename, dataUrl)
   });
 }
 
+/**
+ * Adds a color to or removes it from a project's favorite colors.
+ *
+ * Runs under the manifest lock.
+ *
+ * @param root - The repository root.
+ * @param projectName - The name of the project to update.
+ * @param color - An uppercase `#RRGGBB` color.
+ * @param selected - Whether the color should be a favorite.
+ * @param custom - Whether the color is a custom color rather than one from a grounding
+ *   image's palette. Custom colors are also added to or removed from `customColors`.
+ * @returns The project's favorite and custom colors after the update.
+ * @throws `Error` if the color is invalid, the project doesn't exist, or the color is
+ *   neither in a grounding palette nor a custom color.
+ */
 export async function updateProjectColor(root, projectName, color, selected, custom) {
   return withManifestLock(root, async () => {
     if (!/^#[0-9A-F]{6}$/.test(color)) throw new Error("A valid palette color is required");
@@ -112,6 +162,22 @@ export async function updateProjectColor(root, projectName, color, selected, cus
   });
 }
 
+/**
+ * Deletes or renames one of a project's grounding images, along with its steering source.
+ *
+ * Runs under the manifest lock. Deleting also drops favorite colors that are no longer in
+ * any palette. Renaming keeps the extension, replaces unsafe characters with `-`, and picks
+ * a free variant of the name if it is taken.
+ *
+ * @param root - The repository root.
+ * @param projectName - The name of the project that owns the image.
+ * @param sourcePath - The image's repository-relative path, directly in the project's
+ *   `grounding/` directory.
+ * @param action - `delete` or `rename`.
+ * @param requestedName - The new file name for `rename`. Any extension is ignored.
+ * @throws `Error` if the project or image is unknown, the action is unsupported, or the new
+ *   name is empty after cleaning.
+ */
 export async function updateGroundingSource(root, projectName, sourcePath, action, requestedName) {
   return withManifestLock(root, async () => {
     const manifest = await readManifest(root);

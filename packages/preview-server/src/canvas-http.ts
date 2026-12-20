@@ -2,6 +2,12 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { CanvasService } from "./canvas-service.js";
 import { CanvasFault } from "./canvas-files.js";
 
+/**
+ * Reads a request body as JSON.
+ *
+ * @throws `CanvasFault` with code `request_too_large` (413) if the body reaches 3 MB.
+ * @throws `CanvasFault` with code `invalid_json` if the body is not valid JSON.
+ */
 async function body(req: IncomingMessage) {
   req.setEncoding("utf8");
   let text = "";
@@ -17,6 +23,20 @@ async function body(req: IncomingMessage) {
   }
 }
 
+/**
+ * Creates the HTTP handler for canvas requests, which have paths starting with `/~`.
+ *
+ * Requests must come from the service's origin and carry a panel token in the
+ * `x-icon-canvas-token` header or the `panel` query parameter. Writes require the header.
+ * Canvas routes (`/~canvas/*`, `/~asset` and `/~scaffold`) are handled here; other `/~` routes
+ * go to `legacy`, and POSTs to them wait until every open panel has no unsaved edits. Errors
+ * are sent as JSON with an `error` message and a `code`.
+ *
+ * @param service - The canvas state that tracks panels and serializes writes.
+ * @param legacy - The handler for the preview server's other `/~` routes.
+ * @returns A handler that resolves to `false` for requests it doesn't handle, and `true`
+ *   after it has sent a response.
+ */
 export function canvasHttp(
   service: CanvasService,
   legacy: (req: IncomingMessage, res: ServerResponse) => Promise<void>,

@@ -2,6 +2,13 @@ import process from "node:process";
 import { extname, join, normalize } from "node:path";
 import { readFile } from "node:fs/promises";
 
+/**
+ * Parses the preview server's command-line flags.
+ *
+ * @param argv - The arguments after the script name. Defaults to the process's arguments.
+ * @returns The `port` from `--port <n>` (defaults to `4178`), whether `--quiet` turns off
+ *   logging, and whether `--built` serves the preview app from `dist/preview-app`.
+ */
 export function parseServerArgs(argv = process.argv.slice(2)) {
   const portIndex = argv.indexOf("--port");
   return {
@@ -11,10 +18,18 @@ export function parseServerArgs(argv = process.argv.slice(2)) {
   };
 }
 
+/**
+ * Returns the preview server's settings: its repository root plus the {@link parseServerArgs}
+ * flags.
+ *
+ * @param root - The repository root to serve. Defaults to the working directory.
+ * @param argv - The command-line arguments. Defaults to the process's arguments.
+ */
 export function createServerConfig(root = process.cwd(), argv = process.argv.slice(2)) {
   return { root, ...parseServerArgs(argv) };
 }
 
+/** The `Content-Type` for each file extension the preview server serves, keyed with the dot. */
 export const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
@@ -27,6 +42,10 @@ export const MIME = {
   ".md": "text/markdown; charset=utf-8",
 };
 
+/**
+ * The script added to served HTML pages that reloads the page when the server sends a reload
+ * event on `/~reload`, or 2 seconds after the connection fails.
+ */
 export const RELOAD_SNIPPET = `<script>
 (function(){
   var es = new EventSource('/~reload');
@@ -35,6 +54,15 @@ export const RELOAD_SNIPPET = `<script>
 })();
 </script>`;
 
+/**
+ * Sends a file from the repository as the response to a request.
+ *
+ * `/` serves `/preview/index.html`. When `built` is `true`, files under `/preview/` other than
+ * `spec-index.json` come from `dist/preview-app`. The reload snippet is inserted before
+ * `</body>` in HTML files.
+ *
+ * @throws `Error` if the file can't be read, such as when it doesn't exist.
+ */
 export async function serveStaticFile(
   req,
   res,

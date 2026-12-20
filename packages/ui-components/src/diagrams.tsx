@@ -1,16 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 
+/** A Mermaid renderer, such as the `mermaid` module, that {@link Diagram} draws with. */
 export interface MermaidRenderer {
+  /** Applies a Mermaid configuration to later renders. */
   initialize(config: Record<string, unknown>): void;
+  /**
+   * Renders Mermaid source to SVG markup.
+   *
+   * @param id - The id to give the rendered diagram's `svg` element.
+   * @param source - The Mermaid diagram source.
+   * @returns The rendered SVG markup. Rejects if the source can't be rendered.
+   */
   render(id: string, source: string): Promise<{ svg: string }>;
 }
 
+/** A Mermaid diagram read from a markdown spec. */
 export interface DiagramSpec {
+  /** The diagram's unique id, used as its React key. */
   id: string;
+  /** The heading shown above the diagram. */
   title: string;
+  /** The Mermaid source of the diagram. */
   code: string;
 }
 
+/**
+ * Shows one Mermaid diagram, or the error message if it fails to render.
+ *
+ * It re-renders when `id`, `code`, `theme` or `renderer` change. `theme` is the page theme;
+ * `"dark"` uses Mermaid's dark theme and any other value its default theme.
+ */
 export function Diagram({
   id,
   code,
@@ -57,6 +76,12 @@ export function Diagram({
   );
 }
 
+/**
+ * Shows a card with a grid of Mermaid diagrams.
+ *
+ * When `renderer` is `undefined` because Mermaid failed to load, it shows an error message
+ * instead of the diagrams. `theme` is the page theme, passed to each {@link Diagram}.
+ */
 export function Diagrams({
   theme,
   diagrams,

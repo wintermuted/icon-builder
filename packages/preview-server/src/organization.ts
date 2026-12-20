@@ -1,67 +1,178 @@
 import { randomUUID } from "node:crypto";
 import { readManifest, writeManifest, withManifestLock } from "./manifest.js";
 
+/** A named group of assets within a project. */
 export interface AssetCollection {
+  /** The collection's random UUID. */
   id: string;
+  /** The collection's display name, unique within the project ignoring case. */
   name: string;
+  /** The IDs of the assets in the collection. */
   assetIds: string[];
+  /** The project tags applied to the collection. */
   tags: string[];
 }
 
+/** A project's collections and tags, stored as `organization` on its manifest entry. */
 export interface ProjectOrganization {
+  /** The project's asset collections. */
   collections: AssetCollection[];
+  /** Every tag defined in the project, unique ignoring case. */
   tags: string[];
+  /** The tags applied to each asset, keyed by asset ID. */
   assetTags: Record<string, string[]>;
 }
 
+/** An asset or collection that a tag can be applied to. */
 export interface OrganizationTarget {
+  /** Whether the target is an asset or a collection. */
   type: "asset" | "collection";
+  /** The asset ID or collection ID. */
   id: string;
 }
 
+/** A change to a project's organization, picked by its `action`. */
 export type OrganizationMutation =
-  | { action: "create-collection"; name: string; assetId?: string }
-  | { action: "rename-collection"; collectionId: string; name: string }
-  | { action: "delete-collection"; collectionId: string }
-  | { action: "set-membership"; collectionId: string; assetId: string; selected: boolean }
   | {
-      action: "set-asset-organization";
+      /** The mutation that adds a collection. */
+      action: "create-collection";
+      /** The new collection's name, 1 to 100 characters. */
+      name: string;
+      /** An asset to put in the new collection. Leave it out to create it empty. */
+      assetId?: string;
+    }
+  | {
+      /** The mutation that renames a collection. */
+      action: "rename-collection";
+      /** The ID of the collection to rename. */
+      collectionId: string;
+      /** The collection's new name, 1 to 100 characters. */
+      name: string;
+    }
+  | {
+      /** The mutation that deletes a collection. Its assets are kept. */
+      action: "delete-collection";
+      /** The ID of the collection to delete. */
+      collectionId: string;
+    }
+  | {
+      /** The mutation that adds an asset to or removes it from a collection. */
+      action: "set-membership";
+      /** The ID of the collection. */
+      collectionId: string;
+      /** The ID of the asset. */
       assetId: string;
+      /** Whether the asset should be in the collection. */
+      selected: boolean;
+    }
+  | {
+      /** The mutation that replaces every collection membership and tag of one asset. */
+      action: "set-asset-organization";
+      /** The ID of the asset. */
+      assetId: string;
+      /** The IDs of the existing collections the asset should be in. */
       collectionIds: string[];
+      /**
+       * Names of further collections the asset should be in, created if no collection has the
+       * name ignoring case. Defaults to none.
+       */
       newCollections?: string[];
+      /** The asset's tags. Tags that don't exist yet are created. */
       tags: string[];
     }
-  | { action: "create-tag"; name: string; target?: OrganizationTarget }
-  | { action: "rename-tag"; tag: string; name: string }
-  | { action: "delete-tag"; tag: string }
-  | { action: "set-tag"; target: OrganizationTarget; tag: string; selected: boolean };
+  | {
+      /** The mutation that adds a tag. */
+      action: "create-tag";
+      /** The new tag, 1 to 60 characters. */
+      name: string;
+      /** An asset or collection to apply the new tag to. Leave it out to apply it to nothing. */
+      target?: OrganizationTarget;
+    }
+  | {
+      /** The mutation that renames a tag everywhere it is used. */
+      action: "rename-tag";
+      /** The tag to rename. */
+      tag: string;
+      /** The tag's new name, 1 to 60 characters. */
+      name: string;
+    }
+  | {
+      /** The mutation that deletes a tag and removes it from every asset and collection. */
+      action: "delete-tag";
+      /** The tag to delete. */
+      tag: string;
+    }
+  | {
+      /** The mutation that applies a tag to or removes it from an asset or collection. */
+      action: "set-tag";
+      /** The asset or collection to change. */
+      target: OrganizationTarget;
+      /** The tag, which must already exist. */
+      tag: string;
+      /** Whether the target should have the tag. */
+      selected: boolean;
+    };
 
+/** Returns whether a value is a non-array object. */
 function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+/**
+ * Returns a value unchanged if it is a non-array object.
+ *
+ * @throws `Error` if it isn't.
+ */
 function object(value: unknown): Record<string, unknown> {
   if (!isObject(value)) throw new Error("An organization update object is required.");
   return value;
 }
 
+/**
+ * Returns a value trimmed, if it is a string of 1 to `maximum` characters after trimming.
+ *
+ * @param value - The value to check.
+ * @param label - The name of the field, used in the error message.
+ * @param maximum - The most characters allowed. Defaults to `100`.
+ * @throws `Error` if the value is not a string or its trimmed length is out of range.
+ */
 function text(value: unknown, label: string, maximum = 100): string {
   if (typeof value !== "string" || !value.trim() || value.trim().length > maximum)
     throw new Error(`${label} must be between 1 and ${maximum} characters.`);
   return value.trim();
 }
 
+/**
+ * Returns a value unchanged if it is a boolean.
+ *
+ * @throws `Error` if it isn't.
+ */
 function selected(value: unknown): boolean {
   if (typeof value !== "boolean") throw new Error("selected must be true or false.");
   return value;
 }
 
+/** Adds a value to a list if `enabled` and it is missing, or removes it if not, in place. */
 function toggle(values: string[], value: string, enabled: boolean) {
   const index = values.indexOf(value);
   if (enabled && index < 0) values.push(value);
   else if (!enabled && index >= 0) values.splice(index, 1);
 }
 
+/**
+ * Applies an {@link OrganizationMutation} to a project's collections and tags and saves the
+ * manifest, under the manifest lock.
+ *
+ * A project that only exists through its assets' `project` field is added to the manifest.
+ *
+ * @param root - The repository root.
+ * @param projectName - The project's name. Assets with no project belong to
+ *   `Unassigned Project`.
+ * @param input - The mutation, validated here since it comes from a request body.
+ * @returns The project's organization after the change.
+ * @throws `Error` if the project, a collection, an asset or a tag is unknown, a name is
+ *   invalid or taken, the action is unknown, or the stored organization data is malformed.
+ */
 export async function updateProjectOrganization(
   root: string,
   projectName: unknown,
@@ -70,6 +181,7 @@ export async function updateProjectOrganization(
   return withManifestLock(root, () => update(root, projectName, input));
 }
 
+/** Applies an organization mutation; {@link updateProjectOrganization} runs it under the lock. */
 async function update(root: string, projectName: unknown, input: unknown) {
   const name = text(projectName, "Project name");
   const mutation = object(input);

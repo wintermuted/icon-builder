@@ -4,6 +4,18 @@ import { readManifest } from "./manifest.js";
 
 const MAX_SVG_BYTES = 2 * 1024 * 1024;
 
+/**
+ * Overwrites a registered asset's SVG source file with new markup.
+ *
+ * Adds a trailing newline if `svg` lacks one.
+ *
+ * @param root - The repository root that holds `manifests/assets.json` and `assets/svg/`.
+ * @param assetId - The manifest ID of the asset to update.
+ * @param svg - The new SVG document. Must contain an `<svg>` element and be under 2 MB.
+ * @returns The asset's repository-relative `source` path, with forward slashes.
+ * @throws `Error` if the ID is empty, the SVG is invalid or too large, the asset is not
+ *   registered, or its source is not an `.svg` file under `assets/svg`.
+ */
 export async function saveAssetSvg(root, assetId, svg) {
   if (!assetId) throw new Error("Asset id is required");
   if (!svg || Buffer.byteLength(svg, "utf-8") > MAX_SVG_BYTES || !/<svg(?:\s|>)/i.test(svg)) {
