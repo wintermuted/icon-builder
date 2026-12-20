@@ -2202,17 +2202,17 @@ button.asset-layer-number {
   margin-top: 0.6rem;
 }
 
-#asset-organization-modal .np-modal {
+#asset-organization-modal.np-modal {
   max-width: 880px;
   min-width: 0;
   overflow: hidden;
 }
 
-#asset-organization-modal .np-modal-header {
+#asset-organization-modal > .wm-dialog-header {
   flex-shrink: 0;
 }
 
-#asset-organization-modal .np-modal-header h3 {
+#asset-organization-modal > .wm-dialog-header h3 {
   min-width: 0;
   overflow-wrap: anywhere;
 }

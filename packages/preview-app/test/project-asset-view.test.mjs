@@ -347,7 +347,7 @@ test("dropping onto New collection asks for a name and only writes on confirmati
   };
 
   await openNewCollection();
-  await page.waitForFunction(() => document.activeElement?.matches("[role=dialog] input"));
+  await page.waitForFunction(() => document.activeElement?.matches("dialog input"));
   assert.ok(await submit.isDisabled());
   await name.fill("Discarded");
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();

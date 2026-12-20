@@ -50,22 +50,8 @@ const contentTypes = {
 export async function startPreviewTestServer({ bundle = false, backendRoot } = {}) {
   const prefix = bundle ? "/previews/pr-14" : "";
   const requests = [];
-  const vite = bundle
-    ? null
-    : await createViteServer({
-        root,
-        configFile: false,
-        plugins: [react()],
-        publicDir: false,
-        server: { middlewareMode: true, hmr: false },
-        appType: "mpa",
-      });
-  const backend = backendRoot
-    ? (await vite.ssrLoadModule("/packages/preview-server/src/routes.ts")).createRequestHandler({
-        root: backendRoot,
-        reload: { suppressFor() {}, beginMutation: () => () => {} },
-      })
-    : null;
+  let vite;
+  let backend;
   const server = createServer(async (request, response) => {
     const rawPath = new URL(request.url, "http://localhost").pathname;
     const pathname =
@@ -144,6 +130,22 @@ export async function startPreviewTestServer({ bundle = false, backendRoot } = {
       }
     }
   });
+  vite = bundle
+    ? null
+    : await createViteServer({
+        root,
+        configFile: false,
+        plugins: [react()],
+        publicDir: false,
+        server: { middlewareMode: true, hmr: false, ws: { server } },
+        appType: "mpa",
+      });
+  backend = backendRoot
+    ? (await vite.ssrLoadModule("/packages/preview-server/src/routes.ts")).createRequestHandler({
+        root: backendRoot,
+        reload: { suppressFor() {}, beginMutation: () => () => {} },
+      })
+    : null;
   await new Promise((accept, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", accept);

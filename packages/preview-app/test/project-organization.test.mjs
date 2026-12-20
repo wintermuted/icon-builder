@@ -356,9 +356,7 @@ test("organization failures stay visible and editable; mobile controls fit long 
     "Assignment text stays visible beside the checkbox",
   );
   assert.equal(
-    await dialog
-      .locator(".np-modal")
-      .evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
+    await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
     true,
   );
   await dialog.getByRole("button", { name: "Submit", exact: true }).click();

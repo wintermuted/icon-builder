@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { Button } from "@wintermuted/ui-react";
 import { Icon, type IconName } from "./icon.js";
 
 /** Props for {@link ToggleButton}. `children` is shown after the icon. */
@@ -26,8 +27,9 @@ export function ToggleButton({
   ...props
 }: ToggleButtonProps) {
   return (
-    <button
+    <Button
       {...props}
+      variant="ghost"
       type={type}
       className={`wm-toggle-button ${className}`}
       aria-pressed={pressed}
@@ -42,6 +44,6 @@ export function ToggleButton({
     >
       {icon && <Icon name={icon} />}
       {children}
-    </button>
+    </Button>
   );
 }

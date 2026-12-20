@@ -348,7 +348,7 @@ test("modal keeps the desktop preview left, stacks on mobile, and traps keyboard
     dialog().evaluate((element) => {
       const preview = element.querySelector(".asset-organization-preview").getBoundingClientRect();
       const fields = element.querySelector(".asset-organization-fields").getBoundingClientRect();
-      const panel = element.querySelector(".np-modal");
+      const panel = element;
       const submit = element.querySelector('button[type="submit"]').getBoundingClientRect();
       return {
         sideBySide: preview.right <= fields.left,

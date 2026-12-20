@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { HTMLAttributes } from "react";
+import { Toast as SharedToast } from "@wintermuted/ui-react";
 
 /** Props for {@link Toast}. Other props are passed to the `div`. */
 export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
@@ -9,11 +10,14 @@ export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
   duration?: number;
   /** A value that restarts the dismiss timer when it changes, such as for a repeated message. */
   resetKey?: string | number;
-  /** Called when the toast's time runs out. When left out, the toast stays until cleared. */
+  /**
+   * Called when the toast's time runs out or the user dismisses it. When left out, the toast
+   * stays until it is cleared or the user dismisses it.
+   */
   onDismiss?(): void;
 }
 
-/** Shows a short status message that screen readers announce and that dismisses itself. */
+/** Shows a short announced status message that the user or a timer dismisses. */
 export function Toast({
   message,
   duration = 2400,
@@ -22,21 +26,28 @@ export function Toast({
   className = "app-toast",
   ...props
 }: ToastProps) {
+  const [notice, setNotice] = useState({ message, resetKey, dismissed: false });
+  if (notice.message !== message || notice.resetKey !== resetKey) {
+    setNotice({ message, resetKey, dismissed: false });
+  }
+  const open = Boolean(message) && !notice.dismissed;
   useEffect(() => {
-    if (!message || !onDismiss) return;
+    if (!open || !onDismiss) return;
     const timeout = window.setTimeout(onDismiss, duration);
     return () => window.clearTimeout(timeout);
-  }, [message, duration, resetKey, onDismiss]);
+  }, [message, duration, resetKey, onDismiss, open]);
   return (
-    <div
-      {...props}
-      className={className}
-      role="status"
-      aria-live="polite"
-      aria-atomic="true"
-      hidden={!message}
-    >
-      {message}
+    <div {...props} className={`wm-timed-toast ${className}`} aria-atomic="true" hidden={!open}>
+      <SharedToast
+        open={open}
+        message={message}
+        tone="info"
+        dismissLabel="Dismiss notification"
+        onDismiss={() => {
+          setNotice({ message, resetKey, dismissed: true });
+          onDismiss?.();
+        }}
+      />
     </div>
   );
 }
