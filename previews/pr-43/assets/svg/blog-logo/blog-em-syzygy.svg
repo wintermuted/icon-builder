@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Syzygy</title>
+  <desc>A moon, hollow diamond and pillar share one celestial axis.</desc>
+  <circle cx="64" cy="22" r="12" fill="#FFFFFF"/>
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M64 42l22 22-22 22-22-22Zm0 13-9 9 9 9 9-9Z"/>
+  <path fill="#FFFFFF" d="M52 94h24v24H52Z"/>
+</svg>
