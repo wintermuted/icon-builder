@@ -1,6 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { Icon } from "./icon.js";
 
+/**
+ * Shows a collapsible sidebar for the asset detail page, with a toggle button in its header.
+ *
+ * `side` picks the left or right sidebar, `label` is its heading and accessible name, and
+ * `children` is shown in its body. The collapsed state is saved to `localStorage` under
+ * `storageKey`, which defaults to `wm-assets-<side>-sidebar-collapsed`.
+ */
 export function EditorSidebar({
   side,
   label,

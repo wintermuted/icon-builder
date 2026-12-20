@@ -1,7 +1,9 @@
 import { join } from "node:path";
 import process from "node:process";
 
+/** The repository root, taken from the working directory. */
 export const root = process.cwd();
+/** Absolute paths of the directories and files the workflows read and write. */
 export const paths = {
   specs: join(root, "specs"),
   preview: join(root, "preview"),

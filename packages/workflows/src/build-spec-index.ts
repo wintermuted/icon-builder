@@ -3,11 +3,13 @@ import { join } from "node:path";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+/** Returns the text of a Markdown document's first `#` heading, or `fallback` if it has none. */
 function extractTitle(content, fallback) {
   const match = content.match(/^#\s+(.+)$/m);
   return match ? match[1].trim() : fallback;
 }
 
+/** Returns the trimmed source of each `mermaid` fenced code block in a Markdown document. */
 function extractMermaidBlocks(content) {
   const blocks = [];
   const regex = /```mermaid\n([\s\S]*?)```/g;
@@ -18,6 +20,15 @@ function extractMermaidBlocks(content) {
   return blocks;
 }
 
+/**
+ * Collects the Mermaid diagrams from the Markdown files in `specs/` and writes them to
+ * `preview/spec-index.json` for the preview app.
+ *
+ * Each diagram's ID is the file name plus a 1-based index. Its title is the file's first
+ * heading, with the index added when the file has more than one diagram.
+ *
+ * @param root - The repository root. Defaults to the working directory.
+ */
 export async function buildSpecIndex(root = process.cwd()) {
   const entries = await readdir(join(root, "specs"), { withFileTypes: true });
   const diagrams = [];

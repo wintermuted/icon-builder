@@ -3,23 +3,43 @@ import type { ComponentPropsWithRef } from "react";
 import { Icon } from "./icon.js";
 import { stepNumber } from "./number-step.js";
 
+/** Props for {@link NumberStepper}. */
 export interface NumberStepperProps {
+  /** The input's accessible name, also used in the step buttons' names. */
   label: string;
+  /** The value, for a controlled stepper. Leave out to let the input keep its own value. */
   value?: number;
+  /** The starting value of an uncontrolled stepper. Ignored when `value` is set. */
   defaultValue?: number;
+  /** The amount each button press changes the value by. Must be positive. Defaults to `1`. */
   step?: number;
+  /** The lowest allowed value, inclusive. Defaults to no limit. */
   min?: number;
+  /** The highest allowed value, inclusive. Defaults to no limit. */
   max?: number;
+  /** Whether the input and buttons are disabled. Defaults to `false`. */
   disabled?: boolean;
+  /** Whether clicks and key presses stop propagating to parent elements. Defaults to `false`. */
   stopPropagation?: boolean;
+  /** Extra class names for the wrapping element. */
   className?: string;
+  /** Extra props for the number input. Its handlers run before the stepper's own. */
   inputProps?: Omit<
     ComponentPropsWithRef<"input">,
     "type" | "value" | "defaultValue" | "step" | "min" | "max" | "disabled"
   >;
+  /**
+   * Called when the value changes, with the new value. Not called for typed values that are
+   * empty or out of range.
+   */
   onValueChange?(value: number): void;
 }
 
+/**
+ * Lets the user enter a number or change it with increase and decrease buttons.
+ *
+ * Throws a `RangeError` when `step` is not positive and finite.
+ */
 export function NumberStepper({
   label,
   value,

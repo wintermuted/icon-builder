@@ -6,7 +6,15 @@ export { replaceFile } from "./manifest.js";
 import { scaffoldProject } from "./scaffolding.js";
 import { DOMParser } from "@xmldom/xmldom";
 
+/** An expected canvas error, sent to clients as a JSON body with an HTTP status. */
 export class CanvasFault extends Error {
+  /**
+   * Creates a canvas error.
+   *
+   * @param code - A machine-readable error code, such as `invalid_svg`.
+   * @param message - A message the canvas can show to the user.
+   * @param status - The HTTP status to respond with. Defaults to `400`.
+   */
   constructor(
     public code: string,
     message: string,
@@ -16,14 +24,29 @@ export class CanvasFault extends Error {
   }
 }
 
+/** Returns the SHA-256 hex digest of an SVG, used to detect changes since it was read. */
 export const revision = (svg: string) => createHash("sha256").update(svg).digest("hex");
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/**
+ * Returns a value unchanged if it is a kebab-case identifier.
+ *
+ * @throws `CanvasFault` with code `invalid_id` if the value is not a nonempty kebab-case string.
+ */
 export function slug(value: string) {
   if (typeof value !== "string" || !slugPattern.test(value))
     throw new CanvasFault("invalid_id", "Use a nonempty kebab-case identifier.");
   return value;
 }
 
+/**
+ * Checks that an SVG is well-formed, under 2 MB and safe to show in the canvas.
+ *
+ * Rejects doctypes and entities, non-SVG elements, scripts and animation elements, event
+ * handler attributes, `javascript:` and `vbscript:` URLs, and references to external
+ * resources. `href` may only point to a fragment or a base64 PNG, JPEG, GIF or WebP image.
+ *
+ * @throws `CanvasFault` with code `invalid_svg` if any check fails.
+ */
 export function validateSvg(svg: string) {
   const externalResource = (value: string) =>
     /@import|\\|url\s*\(/i.test(
@@ -85,6 +108,17 @@ export function validateSvg(svg: string) {
   }
 }
 
+/**
+ * Resolves a manifest SVG source to an absolute path the canvas may write to.
+ *
+ * The file itself does not need to exist, but its directory does.
+ *
+ * @param root - The repository root.
+ * @param source - The repository-relative source path, such as `assets/svg/app/logo.svg`.
+ * @returns The absolute path of the SVG file.
+ * @throws `CanvasFault` with code `invalid_path` if the source is not an `.svg` file under
+ *   `assets/svg`, resolves outside it through symbolic links, or is itself a symbolic link.
+ */
 export async function canonicalPath(root: string, source: string) {
   if (
     typeof source !== "string" ||
@@ -112,9 +146,21 @@ export async function canonicalPath(root: string, source: string) {
   return target;
 }
 
+/** Reads and writes the SVG assets and projects that the canvas edits. */
 export class CanvasFiles {
+  /**
+   * Creates a file store for a repository.
+   *
+   * @param root - The repository root that holds `manifests/assets.json` and `assets/svg/`.
+   */
   constructor(public root: string) {}
 
+  /**
+   * Reads a registered asset and its SVG source.
+   *
+   * @returns The manifest entry, the SVG markup and its {@link revision}.
+   * @throws `CanvasFault` with code `asset_not_found` (404) if no asset has the ID.
+   */
   async read(id: string) {
     const manifest = await readManifest(this.root);
     const asset = manifest.assets.find((item) => item.id === id);
@@ -123,6 +169,16 @@ export class CanvasFiles {
     return { asset, svg, revision: revision(svg) };
   }
 
+  /**
+   * Replaces an asset's SVG, if it has not changed since the caller read it.
+   *
+   * Adds a trailing newline if the SVG lacks one, and writes the file atomically.
+   *
+   * @returns The asset's source path and the new revision.
+   * @throws `CanvasFault` with code `invalid_svg` if the SVG fails {@link validateSvg}.
+   * @throws `CanvasFault` with code `revision_conflict` (409) if the file on disk no longer
+   *   matches `expectedRevision`.
+   */
   async save(input: { id: string; svg: string; expectedRevision: string }) {
     validateSvg(input.svg);
     const current = await this.read(input.id);
@@ -137,6 +193,19 @@ export class CanvasFiles {
     return { source: current.asset.source, revision: revision(svg) };
   }
 
+  /**
+   * Creates a project directory, README and manifest entry.
+   *
+   * If scaffolding fails, removes the files it created before rethrowing the error.
+   *
+   * @returns The project's name and slug, and whether it was already in the manifest.
+   * @throws `CanvasFault` with code `invalid_id` or `invalid_project` if the slug or name is
+   *   invalid. The name must be 1 to 100 characters.
+   * @throws `CanvasFault` with code `duplicate_project` (409) if the name, slug or directory
+   *   already exists.
+   * @throws `CanvasFault` with code `invalid_path` if `assets/svg` is a symbolic link.
+   * @throws `CanvasFault` with code `partial_write` (500) if creation and cleanup both fail.
+   */
   async createProject(input: { name: string; slug: string }) {
     slug(input.slug);
     if (!input.name?.trim() || input.name.length > 100)
@@ -186,6 +255,21 @@ export class CanvasFiles {
     }
   }
 
+  /**
+   * Writes a new SVG asset into its project's directory and registers it in the manifest.
+   *
+   * Runs under the manifest lock. If the manifest update fails, deletes the new SVG file.
+   * `variants` must hold 1 to 32 entries, each with an integer size from 1 to 4096 pixels and a
+   * `light` or `dark` theme.
+   *
+   * @returns The new manifest entry and the SVG's revision.
+   * @throws `CanvasFault` with code `invalid_id`, `invalid_svg` or `invalid_asset` if the input
+   *   is invalid.
+   * @throws `CanvasFault` with code `project_not_found` (404) if the project doesn't exist.
+   * @throws `CanvasFault` with code `duplicate_asset` (409) if the ID is already registered.
+   * @throws `CanvasFault` with code `partial_write` (500) if the manifest update and the
+   *   rollback both fail.
+   */
   async create(input: {
     id: string;
     project: string;
