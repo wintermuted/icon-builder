@@ -1,8 +1,6 @@
-import assert from "node:assert/strict";
-
 /**
  * Records each story's `storyFinished` event, which carries the reports of the a11y addon's
- * axe run, so {@link assertStoryAccessible} can read them after the story renders.
+ * axe run, so {@link storyAccessibilityFailures} can read them after the story renders.
  */
 export async function recordStoryReports(context) {
   await context.addInitScript(() => {
@@ -26,10 +24,11 @@ export async function recordStoryReports(context) {
 }
 
 /**
- * Waits for the a11y addon to report on the story open in `page` and fails if the report is
- * missing or failed. With `parameters.a11y.test: "error"`, any axe violation fails the report.
+ * Waits for the a11y addon to report on the story open in `page` and returns a message for each
+ * axe violation, a failed axe run or a missing report. With `parameters.a11y.test: "error"`, any
+ * axe violation fails the report.
  */
-export async function assertStoryAccessible(page, storyId, theme) {
+export async function storyAccessibilityFailures(page, storyId, theme) {
   const handle = await page.waitForFunction((id) => {
     const event = window.__storyFinished[id];
     if (!event) return null;
@@ -50,16 +49,15 @@ export async function assertStoryAccessible(page, storyId, theme) {
   }, storyId);
   const reports = await handle.jsonValue();
   const label = `${storyId} (${theme} theme)`;
-  assert.ok(reports.length > 0, `The a11y addon reported on ${label}`);
-  const failures = reports
+  if (reports.length === 0) return [`${label}: the a11y addon didn't report`];
+  return reports
     .filter((report) => report.status === "failed")
     .flatMap((report) =>
       report.error
-        ? [`axe failed to run: ${report.error}`]
+        ? [`${label}: axe failed to run: ${report.error}`]
         : report.violations.map(
             (violation) =>
-              `${violation.id} (${violation.impact}): ${violation.help} at ${violation.targets.join(", ")}`,
+              `${label}: ${violation.id} (${violation.impact}): ${violation.help} at ${violation.targets.join(", ")}`,
           ),
     );
-  assert.deepEqual(failures, [], `Accessibility violations in ${label}`);
 }

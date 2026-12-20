@@ -6,9 +6,16 @@ export interface CodeBlockProps extends ComponentPropsWithRef<"pre"> {
   wrap?: boolean;
 }
 
-/** Shows preformatted text, such as code or a prompt, in a styled block. */
+/**
+ * Shows preformatted text, such as code or a prompt, in a styled block. A block that doesn't wrap
+ * scrolls sideways, so it joins the tab order to let keyboard users scroll it.
+ */
 export function CodeBlock({ wrap = true, className = "", ...props }: CodeBlockProps) {
   return (
-    <pre {...props} className={`wm-code-block${wrap ? " wm-code-block--wrap" : ""} ${className}`} />
+    <pre
+      tabIndex={wrap ? undefined : 0}
+      {...props}
+      className={`wm-code-block${wrap ? " wm-code-block--wrap" : ""} ${className}`}
+    />
   );
 }

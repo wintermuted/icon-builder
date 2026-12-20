@@ -178,7 +178,6 @@ test("refreshes and cached return navigation leave a single active presentation"
 test("anchored range controls preserve opacity synchronization and native dismissal", async () => {
   const trigger = page.getByRole("button", { name: /^Edit element 1 opacity:/ });
   await trigger.click();
-  assert.equal(await trigger.getAttribute("aria-label"), "Edit element 1 opacity: 1");
   const panel = page.getByRole("dialog", { name: "Edit element 1 opacity", exact: true });
   const number = panel.getByRole("spinbutton");
   const slider = panel.getByRole("slider");

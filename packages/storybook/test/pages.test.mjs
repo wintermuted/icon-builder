@@ -8,7 +8,7 @@ import { verifySharedInteractions } from "./shared-interactions.mjs";
 import { verifyLayoutInteractions } from "./layout-interactions.mjs";
 import { verifyPrimitiveInteractions } from "./primitive-interactions.mjs";
 import { verifyEditorControlInteractions } from "./editor-control-interactions.mjs";
-import { assertStoryAccessible, recordStoryReports } from "./accessibility.mjs";
+import { recordStoryReports, storyAccessibilityFailures } from "./accessibility.mjs";
 
 const root = resolve(process.env.STORYBOOK_SITE_DIR ?? "dist/storybook");
 const types = {
@@ -90,6 +90,7 @@ for (const prefix of ["/icon-builder/storybook/", "/icon-builder/previews/pr-42/
           `Preserved story/Docs URL: ${entry.id}`,
         );
       }
+      const accessibilityFailures = [];
       for (const entry of stories) {
         await page.goto(`${base}iframe.html?id=${entry.id}&viewMode=story`);
         await page.locator("#storybook-root > *").first().waitFor();
@@ -106,14 +107,16 @@ for (const prefix of ["/icon-builder/storybook/", "/icon-builder/previews/pr-42/
         ) {
           await page.getByRole("alert").waitFor();
         }
-        await assertStoryAccessible(page, entry.id, "light");
+        accessibilityFailures.push(...(await storyAccessibilityFailures(page, entry.id, "light")));
         // Check the dark theme once, at the production path.
         if (prefix === "/icon-builder/storybook/") {
           await page.goto(`${base}iframe.html?id=${entry.id}&viewMode=story&globals=theme:dark`);
           await page.locator("html[data-theme=dark] #storybook-root > *").first().waitFor();
-          await assertStoryAccessible(page, entry.id, "dark");
+          accessibilityFailures.push(...(await storyAccessibilityFailures(page, entry.id, "dark")));
         }
       }
+      // Report every story's violations together rather than stopping at the first.
+      assert.deepEqual(accessibilityFailures, [], "Stories have no accessibility violations");
       for (const entry of docs) {
         await page.goto(`${base}?path=/docs/${entry.id}`);
         await page
