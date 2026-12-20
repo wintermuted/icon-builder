@@ -43,7 +43,7 @@
     "ui-theme:unlink-local": "npm unlink --no-save @wintermuted/ui-theme --workspace @wm-asset-workflows/preview-app && npm install"
   },
   "overrides": {
-    "@wintermuted/ui-theme": "https://github.com/wintermuted/wintermuted-ui/releases/download/ui-theme%401.0.4/wintermuted-ui-theme-1.0.4.tgz"
+    "@wintermuted/ui-theme": "https://github.com/wintermuted/wintermuted-ui/releases/download/ui-theme%402.3.0/wintermuted-ui-theme-2.3.0.tgz"
   },
   "devDependencies": {
     "@nx/js": "24.0.6",

@@ -279,7 +279,7 @@ duration/resetKey timer and top-of-page placement. It also exposes the central
 accessible dismiss action. Their local stories describe these adapter contracts;
 canonical primitive APIs and generic stories remain in Wintermuted UI.
 
-The manifests and lockfile pin official React `1.3.0` and theme `1.0.4` GitHub
+The manifests and lockfile pin official React `2.3.0` and theme `2.3.0` GitHub
 release tarballs because the configured registry did not provide these versions.
 The root theme override keeps the central React dependency and both local
 catalog/app consumers on the same stylesheet release. These are compiled package
