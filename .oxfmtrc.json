@@ -7,6 +7,7 @@
     "dist/**",
     "outputs/**",
     "package-lock.json",
+    "scripts/lockfile-registry.mjs",
     "manifests/assets.json",
     "preview/spec-index.json",
     "tools/fixtures/**"

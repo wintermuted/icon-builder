@@ -35,6 +35,8 @@
     "build:storybook": "nx run storybook:build",
     "test:storybook-pages": "node --test packages/storybook/test/pages.test.mjs",
     "ensure:deps": "node scripts/node/ensure-deps.mjs",
+    "lockfile:normalize": "node scripts/lockfile-registry.mjs",
+    "lockfile:check": "node scripts/lockfile-registry.mjs --check",
     "build:specs": "nx run workflows:build-specs",
     "generate:png": "nx run image-generation:generate-png",
     "capture": "nx run workflows:capture",
