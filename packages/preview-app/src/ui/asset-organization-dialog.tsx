@@ -3,6 +3,12 @@ import { Dialog, PreviewSurface, StatusMessage } from "@wm-asset-workflows/ui-co
 import type { Asset } from "../types.js";
 import { assetTags, type OrganizationProps } from "./project-organization.js";
 
+/**
+ * Lets the user pick the collections and tags for one asset, including new ones, and saves
+ * them together on submit.
+ *
+ * The dialog closes after a successful save; `error` is shown only after a failed submit.
+ */
 export function AssetOrganizationDialog({
   asset,
   organization,

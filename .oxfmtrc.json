@@ -8,6 +8,7 @@
     "outputs/**",
     "package-lock.json",
     "manifests/assets.json",
-    "preview/spec-index.json"
+    "preview/spec-index.json",
+    "tools/fixtures/**"
   ]
 }

@@ -35,6 +35,17 @@ import { renderAssetDiagnostics } from "../editor/diagnostics.js";
 import type { EditorPresentation } from "../editor/presentation.js";
 import { isCopilotCanvas, saveCanvasAsset } from "../copilot-canvas.js";
 
+/**
+ * Fills the asset detail page's DOM for an asset and wires up its editors, preview, palette,
+ * diagnostics and save button.
+ *
+ * Expects the markup rendered by `AssetPage` and does nothing if any required element is
+ * missing. Shows "Asset not found" when no asset has the ID. Replaces the previous primary
+ * layer interaction in `appState` and clears everything in `presentation`.
+ *
+ * @param assetId - The ID of the asset to show.
+ * @param presentation - The editor presentation that hosts the page's React-rendered panels.
+ */
 export function renderAssetDetail(assetId, presentation: EditorPresentation) {
   presentation.clear();
   const title = document.getElementById("asset-detail-title");

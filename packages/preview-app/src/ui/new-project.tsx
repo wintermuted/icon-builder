@@ -11,13 +11,24 @@ import {
   StatusMessage,
 } from "@wm-asset-workflows/ui-components";
 
+/** The response from the `/~scaffold` endpoint after it creates a project. */
 interface ScaffoldResult {
+  /** Whether the manifest already had the project. Left out when it was added. */
   alreadyExists?: boolean;
+  /** The repository-relative directory for the project's SVG sources. */
   svgDir: string;
+  /** The repository-relative directory for the project's grounding material. */
   groundingDir: string;
+  /** The repository-relative path of the project's README. */
   documentation: string;
 }
 
+/**
+ * Lets the user create a new project through the scaffold endpoint, then shows what was
+ * created and a prompt for authoring the first asset.
+ *
+ * Choosing Done navigates to the new project and reloads the page.
+ */
 export function NewProject({ onClose }: { onClose(): void }) {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");

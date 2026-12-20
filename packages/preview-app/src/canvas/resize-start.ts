@@ -1,6 +1,12 @@
 import { assetLayerEdits } from "../svg/editor-state.js";
 import type { CanvasBindings } from "../controller-types.js";
 
+/**
+ * Creates the handler that starts a resize, group resize or rotate gesture from the canvas handles.
+ *
+ * @returns `onHandlePointerDown`, which records the gesture in `resizeState`, `groupResizeState`
+ *   or `rotateState` on `context` and captures the pointer. Rotation is ignored for groups.
+ */
 export function createResizeGestures(
   context: Pick<
     CanvasBindings,

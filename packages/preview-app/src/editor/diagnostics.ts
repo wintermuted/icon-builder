@@ -5,6 +5,21 @@ import { createElement } from "react";
 import { EditableValue, PropertyList } from "@wm-asset-workflows/ui-components";
 import type { EditorPresentation } from "./presentation.js";
 
+/**
+ * Shows the asset's source size with an inline editor for its width and height, inserted into
+ * `body` just before `root`.
+ *
+ * The size starts from any earlier edit, then the SVG's `width` and `height`, then its `viewBox`.
+ * Applying the editor records the new size in `assetSourceSizeEdits`.
+ *
+ * @param body - The panel body to insert the summary and editor into.
+ * @param root - The element in `body` the summary and editor are inserted before.
+ * @param asset - The asset being edited.
+ * @param data - The asset's SVG data, read for its `width`, `height` and `viewBox`.
+ * @param onChange - Called when the user applies a new size, with its width and height in SVG
+ * user units.
+ * @param presentation - The presentation that mounts the React summary.
+ */
 export function renderAssetSourceSizeEditor(
   body,
   root,
@@ -101,6 +116,21 @@ export function renderAssetSourceSizeEditor(
   });
 }
 
+/**
+ * Shows an asset's structural diagnostics, with editors for its accessible title, description
+ * and source size, once its SVG data loads.
+ *
+ * Shows "Loading..." until then, and skips the update if `root` was detached, reused for another
+ * asset or the presentation was cleared in the meantime. The editors are inserted into `root`'s
+ * parent before `root`, replacing ones from an earlier render.
+ *
+ * @param root - The element the diagnostics list is rendered into.
+ * @param asset - The asset to describe.
+ * @param onAccessibilityChange - Called when the user applies a new accessible title and
+ * description, which are trimmed and may be empty.
+ * @param onSourceSizeChange - Called when the user applies a new source width and height.
+ * @param presentation - The presentation that mounts the React content.
+ */
 export function renderAssetDiagnostics(
   root,
   asset,

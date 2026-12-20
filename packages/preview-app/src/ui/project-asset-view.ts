@@ -4,6 +4,7 @@ import type { ProjectOrganization } from "../types.js";
 
 const viewChange = "project-asset-view-change";
 
+/** Calls `notify` whenever the URL or asset view changes, and returns an unsubscribe function. */
 function subscribe(notify: () => void) {
   window.addEventListener("popstate", notify);
   window.addEventListener("hashchange", notify);
@@ -15,17 +16,24 @@ function subscribe(notify: () => void) {
   };
 }
 
+/** Returns the current page URL, re-rendering when it changes. */
 export function usePreviewUrl() {
   return useSyncExternalStore(subscribe, () => window.location.href);
 }
 
+/** The filters and grouping of a project's asset list, kept in the URL's query string. */
 interface AssetView {
+  /** The ID of the collection to show, or `""` for all assets. */
   collectionId: string;
+  /** The tag to filter by, or `""` for no tag filter. */
   tagFilter: string;
+  /** The search text, or `""` for no search. */
   search: string;
+  /** How to group the assets: `none` for one list, `collection` for one section per collection. */
   grouping: "none" | "collection";
 }
 
+/** Returns the asset view stored in a URL's query string. */
 function readView(url: URL): AssetView {
   return {
     collectionId: url.searchParams.get("collection") || "",
@@ -35,6 +43,16 @@ function readView(url: URL): AssetView {
   };
 }
 
+/**
+ * Stores an asset view in a URL's query string and updates the browser history with it.
+ *
+ * Empty values are removed from the query string. Does nothing if the URL doesn't change;
+ * otherwise dispatches a view change event on `window`.
+ *
+ * @param url - The URL to update. Mutated in place.
+ * @param view - The view to store.
+ * @param method - Whether to add a history entry or replace the current one.
+ */
 function writeView(url: URL, view: AssetView, method: "pushState" | "replaceState") {
   for (const [key, value] of [
     ["collection", view.collectionId],
@@ -50,6 +68,16 @@ function writeView(url: URL, view: AssetView, method: "pushState" | "replaceStat
   window.dispatchEvent(new Event(viewChange));
 }
 
+/**
+ * Returns a project's asset view from the URL, with setters that update the URL.
+ *
+ * Collections and tags that aren't in `organization` are ignored, and the URL is rewritten to
+ * drop them while the project page is showing. Search changes replace the current history entry;
+ * other changes add one.
+ *
+ * @param projectName - The project whose page is showing.
+ * @param organization - The project's collections and tags.
+ */
 export function useProjectAssetView(projectName: string, organization: ProjectOrganization) {
   const href = usePreviewUrl();
   const requested = readView(new URL(href));

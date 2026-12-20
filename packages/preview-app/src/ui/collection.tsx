@@ -13,6 +13,10 @@ import { AssetPalette } from "./palette.js";
 import { showToast } from "../app-shell.js";
 import type { Asset } from "../types.js";
 
+/**
+ * Shows every project with its item count and primary asset, and a button that calls
+ * `onNewProject` when the user wants to create a project.
+ */
 export function Collection({ onNewProject }: { onNewProject(): void }) {
   return (
     <section id="logos">
@@ -75,6 +79,13 @@ export function Collection({ onNewProject }: { onNewProject(): void }) {
   );
 }
 
+/**
+ * Shows an asset's preview, label, ID and colors, with buttons to copy its deep link and,
+ * when `onFavoriteChange` is given, to toggle it as a favorite.
+ *
+ * `previewDrag` makes the preview draggable with the given handlers. `children` is shown below
+ * the colors.
+ */
 export function AssetCard({
   asset,
   favorite = false,

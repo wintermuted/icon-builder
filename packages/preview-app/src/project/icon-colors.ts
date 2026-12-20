@@ -3,11 +3,22 @@ import { loadAssetColors } from "../svg/analysis.js";
 import { projectForAsset } from "./model.js";
 import type { Asset } from "../types.js";
 
+/** Where one color is used across the loaded assets. */
 interface ColorUsage {
+  /** The color, in uppercase. */
   color: string;
+  /** The assets that use the color, keyed by project name. */
   projects: Map<string, Asset[]>;
 }
 
+/**
+ * Loads the explicit colors of every asset and groups their usage by color and project.
+ *
+ * Assets whose colors fail to load are logged and skipped rather than failing the whole call.
+ *
+ * @returns A promise for `usage`, keyed by uppercase color, the per-asset `entries` that loaded,
+ * and the `failedAssets` that didn't.
+ */
 export async function collectColorUsageAcrossAssets() {
   const assets = appState.assetData;
   const results = await Promise.allSettled(

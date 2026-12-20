@@ -40,6 +40,9 @@ jobs:
       - name: Verify the credential-free agent eval harness
         run: npm run test:evals
 
+      - name: Verify the JSDoc lint fixtures
+        run: npm test
+
       - name: Check formatting with Oxfmt
         run: npm run format:check
 

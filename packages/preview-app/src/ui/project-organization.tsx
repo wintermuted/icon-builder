@@ -12,13 +12,26 @@ import type {
   ProjectOrganization,
 } from "../types.js";
 
+/** Sends an organization change to the server; resolves to the new state, or `null` on failure. */
 type Save = (mutation: OrganizationMutation) => Promise<ProjectOrganization | null>;
+/** Props shared by the components that show and edit a project's collections and tags. */
 export interface OrganizationProps {
+  /** The project's current collections and tags. */
   organization: ProjectOrganization;
+  /** Whether a save is in progress. Controls are disabled while it is. */
   busy: boolean;
+  /** Called to save an organization change; resolves to the new state, or `null` on failure. */
   save: Save;
 }
 
+/**
+ * Returns a project's organization state and a `save` function that posts changes to
+ * `/~project-organization`.
+ *
+ * A successful save updates the state and the cached project metadata, and moves focus to the
+ * filters if the focused control was removed. A failed save sets `error`, shows a toast and
+ * resolves to `null`.
+ */
 export function useProjectOrganization(project: Project) {
   const [organization, setOrganization] = useState<ProjectOrganization>(
     () => project.organization ?? { collections: [], tags: [], assetTags: {} },
@@ -66,15 +79,18 @@ export function useProjectOrganization(project: Project) {
   return { organization, busy, error, save };
 }
 
+/** Returns the tags assigned to an asset, or an empty array if it has none. */
 export function assetTags(organization: ProjectOrganization, id: string): string[] {
   return Object.hasOwn(organization.assetTags, id) ? organization.assetTags[id] : [];
 }
 
+/** Prevents the form's default submit and returns its trimmed `name` field. */
 function formName(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();
   return String(new FormData(event.currentTarget).get("name") || "").trim();
 }
 
+/** Shows a list of tag labels, or nothing when there are no tags. */
 function TagLabels({ tags }: { tags: string[] }) {
   return tags.length ? (
     <ul className="organization-tag-labels" aria-label="Tags">
@@ -85,6 +101,11 @@ function TagLabels({ tags }: { tags: string[] }) {
   ) : null;
 }
 
+/**
+ * Lets the user create a project tag, or add a new or existing tag to `target` when given.
+ *
+ * `label` names what the tag is for in the input label and defaults to `"project"`.
+ */
 function CreateTag({
   organization,
   busy,
@@ -127,6 +148,7 @@ function CreateTag({
   );
 }
 
+/** Lets the user check which project tags apply to a target and add new ones. */
 function TagAssignment({
   organization,
   busy,
@@ -164,6 +186,7 @@ function TagAssignment({
   );
 }
 
+/** Shows an asset's collections and tags with an Organize button that calls `onOrganize`. */
 export function AssetOrganization({
   asset,
   organization,
@@ -187,6 +210,7 @@ export function AssetOrganization({
   );
 }
 
+/** Lets the user rename or delete a collection, assign its tags and choose its assets. */
 function CollectionEditor({
   collection,
   assets,
@@ -290,6 +314,12 @@ function CollectionEditor({
   );
 }
 
+/**
+ * Shows the project's asset search, collection and tag filters, save status, and panels for
+ * managing collections and tags. Shows the collection editor when `collection` is selected.
+ *
+ * Creating a collection selects it through `onCollectionChange`.
+ */
 export function ProjectOrganizationControls({
   organization,
   busy,

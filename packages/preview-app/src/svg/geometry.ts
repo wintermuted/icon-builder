@@ -1,3 +1,4 @@
+/** The shapes the user can add to an asset, with their menu labels and Lucide icon names. */
 export const NEW_ELEMENT_SHAPES = [
   { value: "rect", label: "Rectangle", icon: "square" },
   { value: "circle", label: "Circle", icon: "circle" },
@@ -8,10 +9,13 @@ export const NEW_ELEMENT_SHAPES = [
   { value: "path", label: "Path", icon: "pen-line" },
 ];
 
+/** The SVG XML namespace URI, for creating SVG elements. */
 export const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
+/** The identity transform as an SVG `[a, b, c, d, e, f]` matrix. */
 export const IDENTITY_MATRIX = [1, 0, 0, 1, 0, 0];
 
+/** The geometry attributes of each SVG shape element, by element name. */
 export const SVG_ELEMENT_GEOMETRY_ATTRIBUTES = new Map([
   ["rect", ["x", "y", "width", "height", "rx", "ry"]],
   ["circle", ["cx", "cy", "r"]],
@@ -22,6 +26,7 @@ export const SVG_ELEMENT_GEOMETRY_ATTRIBUTES = new Map([
   ["path", ["d"]],
 ]);
 
+/** Returns the product of two `[a, b, c, d, e, f]` matrices, applying `right` first. */
 export function multiplySvgMatrices(left, right) {
   const [a1, b1, c1, d1, e1, f1] = left;
   const [a2, b2, c2, d2, e2, f2] = right;
@@ -35,6 +40,7 @@ export function multiplySvgMatrices(left, right) {
   ];
 }
 
+/** Returns the inverse of a `[a, b, c, d, e, f]` matrix, or `null` if it can't be inverted. */
 export function invertSvgMatrix(matrix) {
   const [a, b, c, d, e, f] = matrix;
   const determinant = a * d - b * c;
@@ -49,6 +55,13 @@ export function invertSvgMatrix(matrix) {
   ];
 }
 
+/**
+ * Returns the `[a, b, c, d, e, f]` matrix for one SVG transform function.
+ *
+ * @param name - The transform function, such as `translate` or `rotate`.
+ * @param args - The function's numeric arguments. Angles are in degrees.
+ * @returns The matrix, or the identity matrix for unknown functions.
+ */
 export function svgTransformToMatrix(name, args) {
   const toRadians = (degrees) => (degrees * Math.PI) / 180;
   if (name === "matrix") return args.length === 6 ? args : IDENTITY_MATRIX;
@@ -75,6 +88,7 @@ export function svgTransformToMatrix(name, args) {
   return IDENTITY_MATRIX;
 }
 
+/** Returns the combined matrix of an SVG `transform` attribute, skipping invalid functions. */
 export function parseSvgTransform(value) {
   let matrix = IDENTITY_MATRIX;
   for (const [, name, rawArgs] of String(value || "").matchAll(
@@ -90,6 +104,7 @@ export function parseSvgTransform(value) {
   return matrix;
 }
 
+/** Returns the combined transform of an element and its ancestors up to and including `root`. */
 export function accumulatedSvgMatrix(element, root) {
   const chain = [];
   let node = element;
@@ -105,11 +120,18 @@ export function accumulatedSvgMatrix(element, root) {
   );
 }
 
+/** Returns a `matrix(...)` transform value, or `""` for the identity matrix. */
 export function svgMatrixToString(matrix) {
   if (matrix.every((value, index) => Math.abs(value - IDENTITY_MATRIX[index]) < 1e-9)) return "";
   return `matrix(${matrix.map((value) => Number(value.toFixed(6))).join(" ")})`;
 }
 
+/**
+ * Turns user input into a valid SVG `id`: spaces become hyphens, other invalid characters are
+ * dropped, and a `g-` prefix is added when it doesn't start with a letter or underscore.
+ *
+ * @returns The ID, or `""` if nothing valid remains.
+ */
 export function sanitizeSvgId(raw) {
   const trimmed = String(raw ?? "").trim();
   if (!trimmed) return "";
@@ -119,6 +141,7 @@ export function sanitizeSvgId(raw) {
   return id;
 }
 
+/** Returns an SVG's `viewBox`, or its `width` and `height` (default `512`) at the origin. */
 export function getAssetViewBoxBounds(svg) {
   const baseVal = svg.viewBox?.baseVal;
   if (baseVal && (baseVal.width || baseVal.height)) {
@@ -129,6 +152,13 @@ export function getAssetViewBoxBounds(svg) {
   return { minX: 0, minY: 0, width, height };
 }
 
+/**
+ * Creates a new shape element centered in the SVG's `viewBox`, sized to a fifth of its smaller
+ * side. The element is not inserted into the document.
+ *
+ * @param svg - The SVG that owns the element and sets its bounds.
+ * @param shape - The element name, one of the {@link NEW_ELEMENT_SHAPES} values.
+ */
 export function createDefaultShapeElement(svg, shape) {
   const { minX, minY, width, height } = getAssetViewBoxBounds(svg);
   const size = Math.max(1, Math.min(width, height) * 0.2);
@@ -183,6 +213,7 @@ export function createDefaultShapeElement(svg, shape) {
   return element;
 }
 
+/** Returns the four numbers of a `viewBox` value, or `null` if it isn't exactly four numbers. */
 export function parseSvgViewBox(value) {
   const numbers = String(value || "")
     .trim()
@@ -191,10 +222,13 @@ export function parseSvgViewBox(value) {
   return numbers.length === 4 && numbers.every(Number.isFinite) ? numbers : null;
 }
 
+/** The attributes that hold point lists or path data rather than single values. */
 export const GEOMETRY_ATTRIBUTES = new Set(["points", "d"]);
 
+/** The shape elements whose `points` list the user can edit on the canvas. */
 export const POINT_EDITABLE_SHAPES = new Set(["polygon", "polyline"]);
 
+/** Returns the `{ x, y }` points of a `points` attribute, ignoring invalid and unpaired numbers. */
 export function parseSvgPoints(value) {
   const numbers = String(value || "")
     .trim()
@@ -208,6 +242,7 @@ export function parseSvgPoints(value) {
   return points;
 }
 
+/** Returns a `points` attribute value, with coordinates rounded to two decimal places. */
 export function serializeSvgPoints(points) {
   return points
     .map(({ x, y }) => `${Math.round(x * 100) / 100},${Math.round(y * 100) / 100}`)

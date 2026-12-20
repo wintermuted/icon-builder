@@ -5,6 +5,17 @@ import { CanvasService } from "../preview-server/src/canvas-service.js";
 import { canvasHttp } from "../preview-server/src/canvas-http.js";
 import { createReloadGuard } from "../preview-server/src/reload.js";
 
+/**
+ * Creates the Vite plugin that serves the preview server's API routes and reloads the page when
+ * specs, the manifest or SVG sources change.
+ *
+ * Redirects `/` to `/preview/index.html`. Rebuilds the spec index on startup and on spec changes.
+ *
+ * @param root - The repository root, with a trailing path separator.
+ * @param canvasMode - Whether to run as the Copilot canvas backend, which adds the canvas routes
+ *   and turns off live reloads. Defaults to `false`.
+ * @returns The plugin. Its `api.canvas` is the canvas service in canvas mode, else `undefined`.
+ */
 export function createPreviewBackend(root: string, canvasMode = false): Plugin {
   const canvas = canvasMode ? new CanvasService(root) : undefined;
   return {
