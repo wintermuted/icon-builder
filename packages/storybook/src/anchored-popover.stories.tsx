@@ -12,7 +12,7 @@ function PopoverExample({ edge = false, ...args }: AnchoredPopoverProps & { edge
   return (
     <div style={edge ? { position: "fixed", bottom: 8, right: 8 } : undefined}>
       <button
-        className="wm-button"
+        className="btn btn-sm"
         ref={anchor}
         popoverTarget={id}
         aria-controls={id}

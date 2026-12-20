@@ -30,10 +30,10 @@ function Example(args: EditableValueProps) {
             />
           </FormField>
           <ActionGroup>
-            <button className="wm-button" type="button" onClick={() => setEditing(false)}>
+            <button className="btn btn-sm" type="button" onClick={() => setEditing(false)}>
               Cancel
             </button>
-            <button className="wm-button" type="submit">
+            <button className="btn btn-sm" type="submit">
               Apply
             </button>
           </ActionGroup>
