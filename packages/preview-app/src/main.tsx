@@ -59,8 +59,8 @@ const container = document.getElementById("root");
 if (!container) throw new Error("Preview root is missing");
 const root = createRoot(container);
 root.render(
-  <main className="preview-content" role="status">
-    Loading preview...
+  <main className="preview-content">
+    <output>Loading preview...</output>
   </main>,
 );
 

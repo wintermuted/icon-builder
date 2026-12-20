@@ -167,6 +167,7 @@ npm run build           # Build every package through Nx
 npm run typecheck       # Check package types with native TypeScript 7
 npm run test:toolchain  # Verify native CLI and Nx compiler API compatibility
 npm run test:preview    # Exercise React editing/navigation and Vite APIs without a build
+npm run test:a11y       # Run axe WCAG 2.2 AA checks on the preview pages (see Accessibility)
 npm run test:file-size  # Verify Oxlint's exact boundary (CI; invokes the linter)
 npm run lint            # Lint JavaScript/TypeScript with Oxlint
 npm run lint:fix        # Apply safe Oxlint fixes
@@ -458,6 +459,78 @@ The theme is updated to `0.21.5`, the latest version currently available from
 the configured registry. The producer's `1.0.3` release is not available there;
 adopting it remains pending registry availability. Browser Lucide is pinned to
 the same version as the npm dependency, and Mermaid is pinned to a stable version.
+
+## Accessibility
+
+Icon Builder follows the wintermuted accessibility standard: WCAG 2.2 Level AA,
+described in `accessibility/STANDARD.md` in
+[wintermuted/corpo](https://github.com/wintermuted/corpo). The Code quality
+workflow fails a pull request on a new jsx-a11y lint error, an axe violation in a
+Storybook story, or an axe violation on a preview page.
+
+### What's checked
+
+- **Lint.** `.oxlintrc.json` extends the shared `.oxlintrc.a11y.json`, which turns
+  on 27 jsx-a11y rules as errors. Keep that file identical to the corpo copy (Oxfmt
+  skips it) and put repo-specific `settings.jsx-a11y` and rule options in
+  `.oxlintrc.json`. Because this repo sets the `correctness` category to errors,
+  the plugin's other correctness rules, such as `prefer-tag-over-role`,
+  `no-autofocus` and `no-noninteractive-tabindex`, are errors too.
+  `no-noninteractive-element-interactions` uses the upstream jsx-a11y recommended
+  handler list, which leaves out drag events: `FileDropzone` accepts drops on its
+  label, and its file input is the keyboard and screen reader path.
+- **Storybook.** `@storybook/addon-a11y` runs axe after every story renders, with
+  `parameters.a11y.test: "error"` and the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`
+  and `wcag22aa` tags. `npm run test:storybook-pages` reads each story's a11y report
+  from the static build and fails on any violation: all 73 stories in the light
+  theme at both the production and PR paths, and again in the dark theme at the
+  production path. A story can't turn the check off; exclude a single axe rule
+  with `parameters.a11y.config.rules` and a comment instead.
+- **Pages.** `packages/preview-app/test/accessibility.test.mjs` loads the preview
+  with fixture data and runs `@axe-core/playwright` with the same tags on the
+  home and About tabs, a project page, the asset editor, a steering source page,
+  the New Project and Organize dialogs, and the landing page (`site/index.html`),
+  in the light and dark themes. Any violation fails the test. CI runs it against
+  the production bundle.
+
+### Running the checks locally
+
+```bash
+npx playwright install chromium   # once, for the browser checks
+npm run lint                      # jsx-a11y lint rules
+npm run test:a11y                 # axe on the preview pages (Vite dev server, no build)
+npm run build:storybook && npm run test:storybook-pages   # axe on every story
+npm run storybook                 # the Accessibility panel shows each story's results
+```
+
+Failures list each axe rule with the selectors of the failing elements and, for
+contrast, the measured colors and ratio.
+
+### What isn't covered
+
+Automated checks find only some barriers. They don't verify:
+
+- Keyboard-only use, focus order, or what a screen reader announces.
+- 200% zoom, 320px reflow, mobile layouts (pages are checked at 1440 by 1024), or
+  reduced motion.
+- Whether names and text alternatives are meaningful, only that they exist.
+- axe rules outside the WCAG A and AA tags (best practices, AAA, experimental).
+- The Copilot canvas mode (`?canvas=1`), Storybook's generated Docs pages, and
+  states the checks don't open, such as popovers, element editors, drag states
+  and toasts, unless a story renders them.
+- The SVG assets under `assets/svg/` and the generated PNGs.
+
+Before a public release, also check keyboard-only use, a screen reader, 200% zoom
+and 320px reflow, reduced motion, and contrast in both themes.
+
+### Known gaps
+
+- The theme's light muted text color (`#6e6e6e`) is 4.43:1 on its strong surface
+  (`#efefef`). `preview/styles.css` overrides `--wm-color-text-muted` to `#666`
+  in the light theme until `@wintermuted/ui-theme` darkens the token.
+- Static color swatches on asset cards and in the editor's project and custom
+  color lists show their hex value in a hover-only tooltip. Screen readers get
+  the value from hidden text, but sighted keyboard users can't reveal it.
 
 ## GitHub Copilot App
 

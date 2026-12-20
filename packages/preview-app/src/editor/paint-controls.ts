@@ -7,6 +7,14 @@ import { createElement } from "react";
 import { AnchoredPopover, RangeNumberControl } from "@wm-asset-workflows/ui-components";
 
 /**
+ * Returns the accessible name of an element's opacity button, which includes the opacity the
+ * button shows so the visible text is part of the name.
+ */
+export function opacityButtonLabel(layerNumber: number, opacity: number | string) {
+  return `Edit element ${layerNumber} opacity: ${opacity}`;
+}
+
+/**
  * Creates the paint color inputs and opacity popover for an element row.
  *
  * Changes are written to the asset's layer edits and reported through `context.onEdit`. Color
@@ -93,6 +101,7 @@ export function createLayerPaintControls(
     if (attrOpacityInput) attrOpacityInput.value = String(nextOpacity);
     updateAssetLayerEdits(context.asset.id, context.layer.number, { opacity: nextOpacity });
     opacityValue.lastChild.textContent = String(nextOpacity);
+    opacityValue.setAttribute("aria-label", opacityButtonLabel(context.layer.number, nextOpacity));
     context.onEdit?.(
       context.layer.number,
       assetLayerEdits.get(context.asset.id).get(context.layer.number),

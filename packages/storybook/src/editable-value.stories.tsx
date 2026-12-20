@@ -22,7 +22,12 @@ function Example(args: EditableValueProps) {
           }}
         >
           <FormField label="Value">
-            <input className="wm-input" name="value" defaultValue={String(value)} autoFocus />
+            <input
+              ref={(input) => input?.focus()}
+              className="wm-input"
+              name="value"
+              defaultValue={String(value)}
+            />
           </FormField>
           <ActionGroup>
             <button className="wm-button" type="button" onClick={() => setEditing(false)}>

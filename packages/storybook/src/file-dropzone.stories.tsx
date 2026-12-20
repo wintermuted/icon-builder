@@ -14,8 +14,10 @@ function DropzoneExample(args: FileDropzoneProps) {
           setSelection((selection) => selection + 1);
         }}
       />
-      <p role="status">
-        {names.length ? `Selection ${selection}: ${names.join(", ")}` : "No files selected."}
+      <p>
+        <output>
+          {names.length ? `Selection ${selection}: ${names.join(", ")}` : "No files selected."}
+        </output>
       </p>
     </div>
   );

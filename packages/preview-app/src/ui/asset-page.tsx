@@ -104,7 +104,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
             <a
               id="asset-deep-link"
               className="project-deep-link"
-              href="#"
+              href={`#asset/${encodeURIComponent(assetId)}`}
               title="Asset deep link"
               aria-label="Asset deep link"
             >
@@ -159,28 +159,17 @@ export function AssetPage({ assetId }: { assetId: string }) {
             </FormField>
           </ActionGroup>
           <div id="asset-primary-canvas" className="asset-primary-canvas">
-            <div
+            <figure
               id="asset-primary-svg"
               className="asset-primary-svg"
-              role="img"
               aria-label="Asset preview"
             />
             <div id="asset-primary-guides" className="asset-primary-guides" hidden />
-            <div
-              id="asset-primary-tooltip"
-              className="asset-primary-tooltip"
-              role="status"
-              hidden
-            />
+            <output id="asset-primary-tooltip" className="asset-primary-tooltip" hidden />
             <div id="asset-primary-handles" className="asset-primary-handles" hidden />
             <div id="asset-primary-points" className="asset-primary-points" hidden />
             <div id="asset-primary-grid" className="asset-primary-grid" hidden />
-            <div
-              id="asset-primary-shape-mode"
-              className="asset-primary-shape-mode"
-              role="status"
-              hidden
-            />
+            <output id="asset-primary-shape-mode" className="asset-primary-shape-mode" hidden />
           </div>
           <ResponsiveGrid
             id="asset-size-grid"

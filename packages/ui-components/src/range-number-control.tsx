@@ -124,7 +124,9 @@ export function RangeNumberControl({
     defaultValue: value === undefined ? (defaultValue ?? min) : undefined,
   };
   return (
+    // Only catches events bubbling from the controls inside, so it has no role of its own.
     <span
+      role="presentation"
       className={`wm-range-number-control ${className}`}
       onClick={stopPropagation ? (event) => event.stopPropagation() : undefined}
       onKeyDown={stopPropagation ? (event) => event.stopPropagation() : undefined}

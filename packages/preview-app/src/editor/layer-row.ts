@@ -1,5 +1,5 @@
 import { reorderAssetLayer } from "../svg/mutations.js";
-import { createLayerPaintControls } from "./paint-controls.js";
+import { createLayerPaintControls, opacityButtonLabel } from "./paint-controls.js";
 import { normalizeSvgColor, resolveSvgPaint, enumerateElementAttributes } from "../svg/analysis.js";
 import { createSteppedNumberField, createGeometryField } from "./fields.js";
 import { updateAssetLayerEdits } from "../svg/apply-edits.js";
@@ -149,7 +149,7 @@ export function createLayerRow(
     layerPaintControlsController.opacityValue.className = "asset-layer-opacity-value";
     layerPaintControlsController.opacityValue.setAttribute(
       "aria-label",
-      `Edit element ${layer.number} opacity`,
+      opacityButtonLabel(layer.number, layerPaintControlsController.initialOpacity),
     );
     layerPaintControlsController.opacityValue.setAttribute(
       "aria-controls",

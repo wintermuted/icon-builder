@@ -1,6 +1,13 @@
 /* App-specific layout styles for Agentic Icon Builder.
    All color, typography, and surface tokens come from @wintermuted/ui-theme. */
 
+/* The theme's light muted text (#6e6e6e) has a 4.43:1 contrast ratio on its strong surface
+   (#efefef), under the 4.5:1 that WCAG 1.4.3 requires. #666 meets it on every light surface.
+   Remove this once @wintermuted/ui-theme darkens the token. */
+:root:not([data-theme="dark"]) {
+  --wm-color-text-muted: #666;
+}
+
 html {
   scroll-padding-bottom: var(--preview-footer-height, 0px);
 }
@@ -290,6 +297,8 @@ html {
   background: var(--wm-color-surface-solid);
   box-shadow: var(--wm-shadow-sm);
   content: attr(data-tooltip);
+  /* The swatch already names its color for screen readers, so hide the tooltip text from them. */
+  content: attr(data-tooltip) / "";
   font-family: var(--wm-font-mono, monospace);
   font-size: 0.68rem;
   line-height: 1.2;
@@ -755,6 +764,10 @@ html {
 .asset-primary-svg svg {
   width: min(100%, var(--asset-preview-size, 512px));
   aspect-ratio: 1 / 1;
+}
+
+.asset-primary-svg {
+  margin: 0;
 }
 
 /* Shape edit mode: entered by double-clicking a polygon/polyline, it swaps the
@@ -1327,7 +1340,7 @@ html {
 .asset-layer-select {
   display: inline-grid;
   place-items: center;
-  padding: 0 0.1rem;
+  padding: 0 0.35rem;
   cursor: pointer;
 }
 
@@ -1463,6 +1476,8 @@ html {
 }
 
 button.asset-layer-number {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
   cursor: pointer;
 }
 
@@ -2540,11 +2555,9 @@ button.asset-layer-number {
 }
 
 .project-icon-color:hover,
-.project-icon-color:focus-visible,
 .project-icon-color:focus-within {
   z-index: 6;
   border-color: var(--wm-color-border-strong);
-  outline: none;
 }
 
 .project-icon-color-swatch {
@@ -2575,11 +2588,11 @@ button.asset-layer-number {
   background: var(--wm-color-surface-solid);
   box-shadow: var(--wm-shadow-sm);
   opacity: 0;
+  pointer-events: none;
   transition:
     opacity 120ms ease,
     transform 120ms ease;
   transform: translateY(0.2rem);
-  visibility: hidden;
 }
 
 /* Invisible bridge spanning the gap between the chip and the popover so the pointer
@@ -2594,11 +2607,10 @@ button.asset-layer-number {
 }
 
 .project-icon-color:hover .project-icon-color-tooltip,
-.project-icon-color:focus-visible .project-icon-color-tooltip,
 .project-icon-color:focus-within .project-icon-color-tooltip {
   opacity: 1;
+  pointer-events: auto;
   transform: translateY(0);
-  visibility: visible;
 }
 
 .project-icon-color-tooltip-heading {

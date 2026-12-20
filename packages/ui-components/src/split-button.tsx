@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, KeyboardEvent, ReactNode } from "react";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icon.js";
 
@@ -78,6 +78,37 @@ export function SplitButton({
   const key = option?.value;
   if (value === undefined && selection !== key) setSelection(key);
   const menuDisabled = disabled || !options.some((entry) => !entry.disabled);
+  const navigateMenu = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (menu.current) menu.current.open = false;
+      summary.current?.focus();
+    }
+    const buttons = Array.from(
+      menu.current?.querySelectorAll<HTMLButtonElement>(".wm-split-button-option:not(:disabled)") ??
+        [],
+    );
+    const active = document.activeElement;
+    const index = active instanceof HTMLButtonElement ? buttons.indexOf(active) : -1;
+    const next =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? buttons.length - 1
+          : event.key === "ArrowDown"
+            ? (index + 1) % buttons.length
+            : event.key === "ArrowUp"
+              ? index < 0
+                ? buttons.length - 1
+                : (index - 1 + buttons.length) % buttons.length
+              : -1;
+    if (next >= 0 && !menuDisabled) {
+      event.preventDefault();
+      if (menu.current) menu.current.open = true;
+      buttons[next]?.focus();
+    }
+  };
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
       if (event.target instanceof Node && !menu.current?.parentElement?.contains(event.target))
@@ -107,38 +138,6 @@ export function SplitButton({
         ref={menu}
         className={`wm-split-button-menu ${menuClassName}`}
         onToggle={(event) => setExpanded(event.currentTarget.open)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            if (menu.current) menu.current.open = false;
-            summary.current?.focus();
-          }
-          const buttons = Array.from(
-            event.currentTarget.querySelectorAll<HTMLButtonElement>(
-              ".wm-split-button-option:not(:disabled)",
-            ),
-          );
-          const active = document.activeElement;
-          const index = active instanceof HTMLButtonElement ? buttons.indexOf(active) : -1;
-          const next =
-            event.key === "Home"
-              ? 0
-              : event.key === "End"
-                ? buttons.length - 1
-                : event.key === "ArrowDown"
-                  ? (index + 1) % buttons.length
-                  : event.key === "ArrowUp"
-                    ? index < 0
-                      ? buttons.length - 1
-                      : (index - 1 + buttons.length) % buttons.length
-                    : -1;
-          if (next >= 0 && !menuDisabled) {
-            event.preventDefault();
-            if (menu.current) menu.current.open = true;
-            buttons[next]?.focus();
-          }
-        }}
       >
         <summary
           ref={summary}
@@ -150,6 +149,7 @@ export function SplitButton({
           onClick={(event) => {
             if (menuDisabled) event.preventDefault();
           }}
+          onKeyDown={navigateMenu}
         >
           <Icon name="ChevronDown" />
         </summary>
@@ -162,6 +162,7 @@ export function SplitButton({
               data-value={entry.value}
               aria-pressed={entry.value === key}
               className={`wm-split-button-option ${optionClassName}`}
+              onKeyDown={navigateMenu}
               onClick={() => {
                 if (value === undefined) setSelection(entry.value);
                 onValueChange?.(entry.value);

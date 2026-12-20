@@ -31,7 +31,7 @@ After any `npm install` or dependency change, run `npm run lockfile:normalize` b
 
 - Tests use `node:test`. Verify a change with the narrowest relevant file: `node --test --test-concurrency=1 <path/to/file.test.mjs>`. Find it by grepping test files for the changed module, exported function, route or behavior.
 - Tests live in `packages/preview-app/test/` (Playwright browser tests need Chromium), `packages/storybook/test/` and `scripts/node/`. `npm run test:preview` and `npm run test:canvas` run whole suites; prefer a single file locally.
-- CI (`.github/workflows/code-quality.yml`) runs Oxlint, the 500-line source limit, Oxfmt, the production build and the preview/canvas suites. Do not run lint, typecheck, format or build locally unless asked.
+- CI (`.github/workflows/code-quality.yml`) runs Oxlint (including the jsx-a11y rules), the 500-line source limit, Oxfmt, the production build, the preview/canvas suites, the page axe checks (`npm run test:a11y`) and the Storybook stories with their axe checks. Do not run lint, typecheck, format or build locally unless asked.
 - Add focused regression coverage for behavior changes.
 
 ## Layout and authoring conventions
@@ -76,6 +76,19 @@ This repository documents its TypeScript code with JSDoc comments, following the
 - Check the files you changed with `npx oxlint -c .oxlintrc.jsdoc.json -A all <path>`, or `npx eslint -c eslint.jsdoc.config.js <path>` in repositories that lint with ESLint, and add any missing comments it reports.
 
 <!-- End JSDoc instruction snippet -->
+
+<!-- Begin accessibility instruction snippet -->
+
+## Accessibility
+
+This repo follows the wintermuted accessibility standard: WCAG 2.2 Level AA, described in `accessibility/STANDARD.md` in wintermuted/corpo.
+
+- Keep the shared accessibility lint config (`.oxlintrc.a11y.json`, or `eslint.a11y.config.js` in ESLint repos) identical to the corpo copy. Put repo-specific component mappings and rule options in this repo's own lint config.
+- Don't turn off a jsx-a11y rule, a Storybook a11y test or an axe rule to make CI pass. Fix the barrier, or scope the exclusion as narrowly as possible with a reason and a link to an issue labeled `accessibility`.
+- Give every new page a Playwright axe check. Where this repo has Storybook, give every new component a story so the a11y addon tests it.
+- Passing the automated checks doesn't prove a page is accessible. Before a public release, still check keyboard-only use, a screen reader, 200% zoom and 320px reflow, reduced motion, and contrast in every theme.
+
+<!-- End accessibility instruction snippet -->
 
 ## Git remote operations
 

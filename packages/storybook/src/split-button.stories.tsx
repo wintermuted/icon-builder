@@ -8,7 +8,9 @@ function SplitExample(args: SplitButtonProps) {
   return (
     <div>
       <SplitButton {...args} onAction={(value) => setLastAction(value)} />
-      <p role="status">{lastAction ? `Added ${lastAction}` : "Choose a shape, then add it."}</p>
+      <p>
+        <output>{lastAction ? `Added ${lastAction}` : "Choose a shape, then add it."}</output>
+      </p>
     </div>
   );
 }
@@ -33,7 +35,9 @@ function ChangingOptionsExample(args: SplitButtonProps) {
       <button type="button" onClick={() => setOptions(args.options)}>
         Restore options
       </button>
-      <p role="status">{lastAction ? `Added ${lastAction}` : "Choose a shape, then add it."}</p>
+      <p>
+        <output>{lastAction ? `Added ${lastAction}` : "Choose a shape, then add it."}</output>
+      </p>
     </div>
   );
 }
