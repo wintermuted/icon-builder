@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Hilbert Walk - a second-order space-filling curve</title>
-  <path fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="miter" d="M22 22h28v28H22v56h28V78h28v28h28V50H78V22h28"/>
-</svg>
