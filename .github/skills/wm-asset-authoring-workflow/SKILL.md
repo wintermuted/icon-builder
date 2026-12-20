@@ -13,7 +13,7 @@ description: >
 
 This repo follows a Copilot Chat-driven loop:
 
-1. Author or edit SVG in `assets/svg/`
+1. Author or edit SVG in `assets/svg/<project-slug>/`
 2. Register in `manifests/assets.json`
 3. Add Mermaid specs in `specs/` (optional)
 4. Run `npm run build:specs`
@@ -27,7 +27,7 @@ This repo follows a Copilot Chat-driven loop:
 | ----------------------- | ------------------------------------------------------------------------------------------ |
 | `npm run build:specs`   | Parse `specs/*.md` Mermaid blocks → `preview/spec-index.json`                              |
 | `npm run preview`       | Ensure deps + build specs, then serve at `http://localhost:4178/preview/index.html`        |
-| `npm run generate:png`  | Run Pillow script → `outputs/png/logo-sheet.png`                                           |
+| `npm run generate:png`  | Run the Pillow generator → `outputs/png/logo-sheet.png`                                    |
 | `npm run capture`       | Playwright headless capture → `outputs/screenshots/preview-light.png` + `preview-dark.png` |
 | `npm run workflow:logo` | Run `build:specs + generate:png + capture` in sequence                                     |
 
@@ -52,8 +52,8 @@ Press Ctrl+C in the terminal running the preview.
 
 ## Adding a New Logo or Glyph
 
-1. Add SVG to `assets/svg/<id>.svg`
-2. Register in `manifests/assets.json` (see `wm-asset-manifest-spec` skill for schema)
+1. Add SVG to `assets/svg/<project-slug>/<id>.svg`
+2. Register in `manifests/assets.json` with `"project"` set to the project name (see `wm-asset-manifest-spec` skill for schema)
 3. Run `npm run workflow:logo`
 4. Verify at `http://localhost:4178/preview/index.html`
 
@@ -78,7 +78,7 @@ Press Ctrl+C in the terminal running the preview.
 
 ## Scope Boundaries
 
-- SVGs in `assets/svg/` are the canonical source of truth — scripts never overwrite them
+- SVGs in `assets/svg/<project-slug>/` are the canonical source of truth — scripts never overwrite them
 - Mermaid blocks are for flow/architecture diagrams, not brand mark construction
 - `outputs/` is generated content — do not commit PNGs unless intentional
 - `preview/spec-index.json` is git-ignored; always rebuild with `npm run build:specs`

@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile, access, rename } from "node:fs/promises";
 import { join } from "node:path";
-import { readManifest, writeManifest } from "./manifest.js";
+import { readManifest, writeManifest, withManifestLock } from "./manifest.js";
 
 export function slugifyProjectName(name) {
   return String(name)
@@ -31,109 +31,114 @@ export function normalizeProjectPrompt(prompt, projectName, projectSlug) {
 }
 
 export async function scaffoldProject(root, name, slug) {
-  const svgDir = join(root, "assets", "svg", slug);
-  await mkdir(join(svgDir, "grounding"), { recursive: true });
-  await writeFile(join(svgDir, "README.md"), projectReadme(name, slug), { flag: "wx" }).catch(
-    (error) => {
-      if (error.code !== "EEXIST") throw error;
-    },
-  );
-  const manifest = await readManifest(root);
-  let project = manifest.projects.find((item) => item.name === name || item.slug === slug);
-  const alreadyExists = Boolean(project);
-  if (!alreadyExists) {
-    project = {
-      name,
-      slug,
-      primaryAssetId: "",
-      samplePrompts: projectSamplePrompts(name, slug),
-      documentation: `assets/svg/${slug}/README.md`,
-      iconSlots: {
-        favicon: { title: "Favicon", assetId: "", note: "" },
-        appIcon: { title: "Web App Icon", assetId: "", note: "" },
-        logoMark: { title: "Logo Mark", assetId: "", note: "" },
-        wordmark: { title: "Wordmark", assetId: "", note: "" },
-        socialPreview: { title: "Social Preview", assetId: "", note: "" },
+  return withManifestLock(root, async () => {
+    const svgDir = join(root, "assets", "svg", slug);
+    await mkdir(join(svgDir, "grounding"), { recursive: true });
+    await writeFile(join(svgDir, "README.md"), projectReadme(name, slug), { flag: "wx" }).catch(
+      (error) => {
+        if (error.code !== "EEXIST") throw error;
       },
-      agentSteer: { notes: [], sources: [] },
-    };
-    manifest.projects.push(project);
-  }
-  project.slug ||= slug;
-  project.documentation ||= `assets/svg/${slug}/README.md`;
-  project.samplePrompts ||= projectSamplePrompts(name, slug);
-  project.agentSteer ||= { notes: [], sources: [] };
-  await writeManifest(root, manifest);
-  return { name, slug, alreadyExists };
+    );
+    const manifest = await readManifest(root);
+    let project = manifest.projects.find((item) => item.name === name || item.slug === slug);
+    const alreadyExists = Boolean(project);
+    if (!alreadyExists) {
+      project = {
+        name,
+        slug,
+        primaryAssetId: "",
+        samplePrompts: projectSamplePrompts(name, slug),
+        documentation: `assets/svg/${slug}/README.md`,
+        iconSlots: {
+          favicon: { title: "Favicon", assetId: "", note: "" },
+          appIcon: { title: "Web App Icon", assetId: "", note: "" },
+          logoMark: { title: "Logo Mark", assetId: "", note: "" },
+          wordmark: { title: "Wordmark", assetId: "", note: "" },
+          socialPreview: { title: "Social Preview", assetId: "", note: "" },
+        },
+        agentSteer: { notes: [], sources: [] },
+      };
+      manifest.projects.push(project);
+    }
+    project.slug ||= slug;
+    project.documentation ||= `assets/svg/${slug}/README.md`;
+    project.samplePrompts ||= projectSamplePrompts(name, slug);
+    project.agentSteer ||= { notes: [], sources: [] };
+    await writeManifest(root, manifest);
+    return { name, slug, alreadyExists };
+  });
 }
 
 export async function renameProject(root, currentName, nextName) {
-  const manifest = await readManifest(root);
-  const project = manifest.projects.find((item) => item.name === currentName);
-  if (!project) throw new Error(`Unknown project: ${currentName}`);
-  if (
-    manifest.projects.some(
-      (item) => item !== project && item.name.toLowerCase() === nextName.toLowerCase(),
-    )
-  ) {
-    throw new Error(`A project named ${nextName} already exists`);
-  }
-  const currentSlug = String(project.slug || slugifyProjectName(currentName));
-  const nextSlug = slugifyProjectName(nextName);
-  const currentPrefix = `assets/svg/${currentSlug}/`;
-  const nextPrefix = `assets/svg/${nextSlug}/`;
-  const rewrite = (value) => {
-    const path = String(value || "");
-    return path.startsWith(currentPrefix)
-      ? `${nextPrefix}${path.slice(currentPrefix.length)}`
-      : path;
-  };
-  if (currentSlug !== nextSlug) {
-    try {
-      await access(join(root, nextPrefix));
-      throw new Error(`Project directory already exists: ${nextPrefix}`);
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
+  return withManifestLock(root, async () => {
+    const manifest = await readManifest(root);
+    const project = manifest.projects.find((item) => item.name === currentName);
+    if (!project) throw new Error(`Unknown project: ${currentName}`);
+    if (
+      manifest.projects.some(
+        (item) => item !== project && item.name.toLowerCase() === nextName.toLowerCase(),
+      )
+    ) {
+      throw new Error(`A project named ${nextName} already exists`);
     }
-    try {
-      await rename(join(root, currentPrefix), join(root, nextPrefix));
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
+    const currentSlug = String(project.slug || slugifyProjectName(currentName));
+    const nextSlug = slugifyProjectName(nextName);
+    const currentPrefix = `assets/svg/${currentSlug}/`;
+    const nextPrefix = `assets/svg/${nextSlug}/`;
+    const rewrite = (value) => {
+      const path = String(value || "");
+      return path.startsWith(currentPrefix)
+        ? `${nextPrefix}${path.slice(currentPrefix.length)}`
+        : path;
+    };
+    if (currentSlug !== nextSlug) {
+      try {
+        await access(join(root, nextPrefix));
+        throw new Error(`Project directory already exists: ${nextPrefix}`);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+      try {
+        await rename(join(root, currentPrefix), join(root, nextPrefix));
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
     }
-  }
-  project.name = nextName;
-  project.slug = nextSlug;
-  project.documentation = rewrite(project.documentation || `${currentPrefix}README.md`);
-  project.samplePrompts = (project.samplePrompts || projectSamplePrompts(nextName, nextSlug)).map(
-    (prompt) => normalizeProjectPrompt(prompt, nextName, nextSlug),
-  );
-  for (const source of project.agentSteer?.sources || []) {
-    if (source.src) source.src = rewrite(source.src);
-    if (source.path) source.path = rewrite(source.path);
-    if (source.alt === `${currentName} grounding reference`)
-      source.alt = `${nextName} grounding reference`;
-  }
-  for (const asset of manifest.assets || []) {
-    if (asset.project === currentName || String(asset.source || "").startsWith(currentPrefix)) {
-      asset.project = nextName;
-      asset.source = rewrite(asset.source);
-    }
-  }
-  try {
-    const readmePath = join(root, project.documentation);
-    const readme = await readFile(readmePath, "utf-8");
-    await writeFile(
-      readmePath,
-      readme
-        .replace(/^# .*$/m, `# ${nextName}`)
-        .replace(/^Project:.*$/gm, `Project: ${nextName}`)
-        .split(currentPrefix)
-        .join(nextPrefix),
-      "utf-8",
+    project.favoritesId ||= String(project.slug || currentName);
+    project.name = nextName;
+    project.slug = nextSlug;
+    project.documentation = rewrite(project.documentation || `${currentPrefix}README.md`);
+    project.samplePrompts = (project.samplePrompts || projectSamplePrompts(nextName, nextSlug)).map(
+      (prompt) => normalizeProjectPrompt(prompt, nextName, nextSlug),
     );
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-  }
-  await writeManifest(root, manifest);
-  return { name: nextName };
+    for (const source of project.agentSteer?.sources || []) {
+      if (source.src) source.src = rewrite(source.src);
+      if (source.path) source.path = rewrite(source.path);
+      if (source.alt === `${currentName} grounding reference`)
+        source.alt = `${nextName} grounding reference`;
+    }
+    for (const asset of manifest.assets || []) {
+      if (asset.project === currentName || String(asset.source || "").startsWith(currentPrefix)) {
+        asset.project = nextName;
+        asset.source = rewrite(asset.source);
+      }
+    }
+    try {
+      const readmePath = join(root, project.documentation);
+      const readme = await readFile(readmePath, "utf-8");
+      await writeFile(
+        readmePath,
+        readme
+          .replace(/^# .*$/m, `# ${nextName}`)
+          .replace(/^Project:.*$/gm, `Project: ${nextName}`)
+          .split(currentPrefix)
+          .join(nextPrefix),
+        "utf-8",
+      );
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    await writeManifest(root, manifest);
+    return { name: nextName };
+  });
 }

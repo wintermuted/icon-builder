@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { loadAssetColors } from "../svg/analysis.js";
 import type { Asset } from "../types.js";
 
+/** Shows a swatch for each explicit color in an asset's SVG source, or a status message. */
 export function AssetPalette({ asset }: { asset: Asset }) {
   const [colors, setColors] = useState<string[]>([]);
   const [status, setStatus] = useState("Loading...");

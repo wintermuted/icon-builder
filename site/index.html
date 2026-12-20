@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Icon Builder | Review SVG icons like code</title>
+    <meta
+      name="description"
+      content="Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark screenshots for review."
+    />
+    <link rel="canonical" href="https://wintermuted.github.io/icon-builder/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Icon Builder" />
+    <meta property="og:title" content="Icon Builder | Review SVG icons like code" />
+    <meta
+      property="og:description"
+      content="Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark screenshots for review."
+    />
+    <meta property="og:url" content="https://wintermuted.github.io/icon-builder/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Icon Builder | Review SVG icons like code" />
+    <meta
+      name="twitter:description"
+      content="Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark screenshots for review."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="./assets/svg/wintermuted-brand/wm-wintermuted-mark.svg"
+    />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --border: #d0d7e2;
+        --text: #101828;
+        --muted: #475467;
+        --accent: #101828;
+        --accent-text: #f8fafc;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --surface: #101828;
+          --border: #24324a;
+          --text: #f8fafc;
+          --muted: #98a2b3;
+          --accent: #f8fafc;
+          --accent-text: #101828;
+        }
+      }
+      body {
+        margin: 0;
+        line-height: 1.55;
+      }
+      main {
+        box-sizing: border-box;
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: clamp(2.5rem, 8vw, 5rem) 1.5rem 3rem;
+      }
+      .hero {
+        display: grid;
+        gap: 1.25rem;
+        justify-items: start;
+      }
+      .hero img {
+        width: 4.5rem;
+        height: 4.5rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2.25rem, 6vw, 3.25rem);
+        line-height: 1.1;
+      }
+      .tagline {
+        margin: 0;
+        font-size: clamp(1.25rem, 3vw, 1.6rem);
+        font-weight: 600;
+      }
+      .lede {
+        margin: 0;
+        max-width: 38rem;
+        color: var(--muted);
+        font-size: 1.1rem;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+      }
+      .actions a {
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 0.6rem 1.2rem;
+        color: var(--text);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .actions a.primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--accent-text);
+      }
+      .actions a:focus-visible,
+      .actions a:hover {
+        outline: 2px solid var(--muted);
+        outline-offset: 2px;
+      }
+      ol {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        gap: 1rem;
+        margin: 3rem 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+      }
+      li {
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 1rem 1.1rem;
+        background: var(--surface);
+        counter-increment: step;
+      }
+      li h2 {
+        margin: 0 0 0.35rem;
+        font-size: 1rem;
+      }
+      li h2::before {
+        content: counter(step) ". ";
+        color: var(--muted);
+      }
+      li p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      footer {
+        box-sizing: border-box;
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: 0 1.5rem 2rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      footer a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <img src="./assets/svg/wm-assets-workflows/wm-assets-workflows-icon.svg" alt="" />
+        <h1 id="page-title">Icon Builder</h1>
+        <p class="tagline">Review SVG icons like code</p>
+        <p class="lede">
+          Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark
+          screenshots for review.
+        </p>
+        <div class="actions">
+          <a class="primary" href="./preview/">Open Icon Builder</a>
+          <a href="https://github.com/wintermuted/icon-builder">View source on GitHub</a>
+        </div>
+      </section>
+      <ol aria-label="How it works">
+        <li>
+          <h2>Prompt</h2>
+          <p>Describe an icon to Copilot and get an editable SVG in the repository.</p>
+        </li>
+        <li>
+          <h2>Preview</h2>
+          <p>Inspect and adjust the SVG in the browser, in light and dark themes.</p>
+        </li>
+        <li>
+          <h2>Export</h2>
+          <p>Generate PNG exports with deterministic sizes and file names.</p>
+        </li>
+        <li>
+          <h2>Review</h2>
+          <p>Capture light and dark screenshots to review alongside the change.</p>
+        </li>
+      </ol>
+    </main>
+    <footer>
+      <p>
+        A <a href="https://github.com/wintermuted">Wintermuted</a> project ·
+        <a href="./storybook/">Component catalog</a>
+      </p>
+    </footer>
+  </body>
+</html>

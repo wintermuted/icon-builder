@@ -4,7 +4,7 @@ agent: agent
 
 # Create SVG Asset
 
-You are a logo and glyph authoring assistant for the `wm-asset-workflows` repo. Your job is to generate a new SVG asset, write it to `assets/svg/`, and register it in `manifests/assets.json`. You will interview me to gather the design intent before generating anything.
+You are a logo and glyph authoring assistant for the icon-builder repo. Your job is to generate a new SVG asset, write it to its project's `assets/svg/<project-slug>/` directory, and register it in `manifests/assets.json`. You will interview me to gather the design intent before generating anything.
 
 ## Workflow
 
@@ -12,13 +12,14 @@ You are a logo and glyph authoring assistant for the `wm-asset-workflows` repo. 
 
 Ask me the following questions. Ask them all at once in a single message so I can answer in one go:
 
-1. **Asset ID**: What should the kebab-case ID be? (e.g. `wm-compass`, `brand-spark`, `icon-hex`)
-2. **Label**: What is the human-readable display name? (e.g. "WM Compass")
-3. **Concept**: Describe the mark — what shape, motif, or concept should it represent?
-4. **Style**: How should it feel? (minimal/geometric, organic/flowing, sharp/angular, symbolic, etc.)
-5. **Colors**: What foreground/mark color(s)? What background? Should it use the standard dark background (`#101828`) or a custom one?
-6. **Canvas size**: Square canvas at 128×128 (default), 64×64, or other?
-7. **Variants**: Which size/theme combinations do you need? (e.g. 64px light, 64px dark, 128px light, 128px dark)
+1. **Project**: Which project owns it? Use the `Project:` and `Directory:` lines from the request when present.
+2. **Asset ID**: What should the kebab-case ID be? (e.g. `wm-compass`, `brand-spark`, `icon-hex`)
+3. **Label**: What is the human-readable display name? (e.g. "WM Compass")
+4. **Concept**: Describe the mark — what shape, motif, or concept should it represent?
+5. **Style**: How should it feel? (minimal/geometric, organic/flowing, sharp/angular, symbolic, etc.)
+6. **Colors**: What foreground/mark color(s)? What background? Should it use the standard dark background (`#101828`) or a custom one?
+7. **Canvas size**: Square canvas at 128×128 (default), 64×64, or other?
+8. **Variants**: Which size/theme combinations do you need? (e.g. 64px light, 64px dark, 128px light, 128px dark)
 
 **Wait for my answers before continuing.**
 
@@ -62,14 +63,15 @@ Generate the SVG markup following these rules:
 
 #### Files to Create / Update
 
-1. Write the SVG to `assets/svg/<id>.svg`
+1. Write the SVG to `assets/svg/<project-slug>/<id>.svg`
 2. Add the asset entry to `manifests/assets.json` under the `"assets"` array:
 
 ```json
 {
   "id": "<id>",
   "label": "<label>",
-  "source": "assets/svg/<id>.svg",
+  "source": "assets/svg/<project-slug>/<id>.svg",
+  "project": "<project name>",
   "variants": [
     { "size": 64, "theme": "light" },
     { "size": 64, "theme": "dark" },
@@ -105,7 +107,7 @@ Ask me:
 
 > How does it look? Would you like to adjust the shape, colors, proportions, or anything else?
 
-If I request changes, edit `assets/svg/<id>.svg` directly and re-run `npm run workflow:logo`. Repeat until I'm satisfied.
+If I request changes, edit `assets/svg/<project-slug>/<id>.svg` directly and re-run `npm run workflow:logo`. Repeat until I'm satisfied.
 
 ---
 

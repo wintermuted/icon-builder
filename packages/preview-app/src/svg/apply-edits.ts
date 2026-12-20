@@ -7,6 +7,12 @@ import {
 import { SVG_NAMESPACE } from "./geometry.js";
 import type { LayerEdit } from "../types.js";
 
+/**
+ * Replaces an SVG's `<title>` and `<desc>` with the asset's pending accessibility edits and
+ * updates `role` and `aria-labelledby` to match.
+ *
+ * Does nothing when `svg` is missing or the asset has no accessibility edits.
+ */
 export function applyAssetAccessibility(svg, assetId) {
   if (!svg) return;
   const accessibility = assetAccessibilityEdits.get(assetId);
@@ -37,6 +43,13 @@ export function applyAssetAccessibility(svg, assetId) {
   }
 }
 
+/**
+ * Merges changes into an element's pending edits and marks the asset as modified.
+ *
+ * @param assetId - The asset's ID.
+ * @param layerNumber - The element's 1-based paint layer number.
+ * @param updates - The changes to merge. `paints` and `attrs` are merged key by key.
+ */
 export function updateAssetLayerEdits(
   assetId: string,
   layerNumber: number,
@@ -54,6 +67,13 @@ export function updateAssetLayerEdits(
   assetModified.add(assetId);
 }
 
+/**
+ * Applies an asset's pending element and group edits to an SVG in place.
+ *
+ * Paint, attribute and opacity edits are set as attributes. Move, resize and rotate edits are
+ * appended to the element's original `transform`, which is kept in `data-original-transform` so
+ * repeated calls don't stack transforms. Does nothing when `svg` is `null`.
+ */
 export function applyAssetLayerEdits(svg: SVGSVGElement | null, assetId: string) {
   if (!svg) return;
   const edits = assetLayerEdits.get(assetId);

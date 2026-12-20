@@ -76,7 +76,10 @@ before(async () => {
     "/packages/preview-server/src/routes.ts",
   );
   service = new CanvasService(fixture);
-  const legacy = createRequestHandler({ root: fixture, reload: { suppressFor() {} } });
+  const legacy = createRequestHandler({
+    root: fixture,
+    reload: { suppressFor() {}, beginMutation: () => () => {} },
+  });
   const handler = canvasHttp(service, legacy);
   routeHandler = (req, res, next) => {
     if (req.url.startsWith("/~")) void handler(req, res);
@@ -195,7 +198,11 @@ test("dirty drafts block agent writes, survive reload, and can be saved before a
   await page.locator("#asset-primary-svg #first[transform]").waitFor();
   assert.equal((await service.readDraft("mark")).svg, draft.svg);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector("#asset-save-button")?.disabled);
+  await page.waitForFunction(
+    () =>
+      document.getElementById("root")?.inert === false &&
+      document.querySelector("#asset-save-button")?.disabled,
+  );
   for (let attempt = 0; attempt < 50 && (await service.readDraft("mark")); attempt++)
     await new Promise((resolve) => setTimeout(resolve, 50));
   assert.equal(await service.readDraft("mark"), null);

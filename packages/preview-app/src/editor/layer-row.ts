@@ -15,6 +15,13 @@ import {
 } from "@wm-asset-workflows/ui-components";
 import { nativeControl } from "./presentation.js";
 
+/**
+ * Creates the renderer for element rows in the elements panel. Each row has selection,
+ * reorder, paint, opacity and edit controls, and opens a full attribute editor in the panel.
+ *
+ * @returns `renderElementRow`, which appends a row for a paint layer to a container and
+ * registers its controls in the shared maps on `context`.
+ */
 export function createLayerRow(
   context: Pick<
     LayerBindings,

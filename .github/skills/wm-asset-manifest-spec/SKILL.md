@@ -14,18 +14,22 @@ description: >
 
 The manifest is the central catalog consumed by:
 
-- The React preview app (`packages/preview-app/src/main.tsx`, bundled by Vite) to render logo tiles
-- The PNG generator (`scripts/python/generate_images.py`) to produce output sheets
+- The React preview app (`packages/preview-app/src/main.tsx`, bundled by Vite) to render projects and logo tiles
+- The PNG generator (`packages/image-generation/src/generate_images.py`) to produce output sheets
 
 ### Schema
 
 ```json
 {
+  "projects": [{ "name": "Project Name", "slug": "project-slug", "primaryAssetId": "asset-id" }],
   "assets": [
     {
       "id": "asset-id",
       "label": "Human Readable Label",
-      "source": "assets/svg/asset-id.svg",
+      "source": "assets/svg/project-slug/asset-id.svg",
+      "project": "Project Name",
+      "logoType": "Glyph",
+      "groups": ["Project Name"],
       "variants": [
         { "size": 64, "theme": "light" },
         { "size": 64, "theme": "dark" },
@@ -39,19 +43,24 @@ The manifest is the central catalog consumed by:
 
 ### Field Reference
 
-| Field              | Type   | Description                                                            |
-| ------------------ | ------ | ---------------------------------------------------------------------- |
-| `id`               | string | Kebab-case identifier, must match the SVG filename (without extension) |
-| `label`            | string | Human-readable display name shown in preview tiles and PNG sheets      |
-| `source`           | string | Relative path to the SVG file from the repo root                       |
-| `variants`         | array  | List of output variant descriptors                                     |
-| `variants[].size`  | number | Output dimension in px (square)                                        |
-| `variants[].theme` | string | `"light"` or `"dark"` — controls background treatment in PNG output    |
+| Field              | Type     | Description                                                                        |
+| ------------------ | -------- | ---------------------------------------------------------------------------------- |
+| `id`               | string   | Kebab-case identifier, must match the SVG filename (without extension)             |
+| `label`            | string   | Human-readable display name shown in preview tiles and PNG sheets                  |
+| `source`           | string   | `assets/svg/<project-slug>/<id>.svg`, relative to the repo root                    |
+| `project`          | string   | The owning project's display `name` (not its slug); missing → "Unassigned Project" |
+| `logoType`         | string   | Optional free-text classification, e.g. `"Glyph"` or `"Logomark"`                  |
+| `groups`           | string[] | Optional display groups                                                            |
+| `variants`         | array    | List of output variant descriptors                                                 |
+| `variants[].size`  | number   | Output dimension in px (square)                                                    |
+| `variants[].theme` | string   | `"light"` or `"dark"` — controls background treatment in PNG output                |
+
+Projects carry `name`, `slug` (directory under `assets/svg/`; a few older projects omit it), `primaryAssetId`, `iconSlots`, optional `documentation`/`samplePrompts`, and `agentSteer` (see below). Renaming a project rewrites its slug directory prefix and each asset's `project`.
 
 ### Naming Conventions
 
 - Asset IDs must be kebab-case (e.g. `wm-spark`, `brand-mark`, `icon-settings`)
-- `source` paths must start with `assets/svg/` — never point outside the `assets/` directory
+- `source` paths live in the owning project's directory, `assets/svg/<project-slug>/` — never outside `assets/svg/`
 - Add all intended sizes/themes as separate variant objects
 
 ### Canvas authoring
@@ -72,7 +81,10 @@ an existing SVG. Save or discard unsaved canvas edits before agent writes.
     {
       "id": "wm-spark",
       "label": "WM Spark",
-      "source": "assets/svg/wm-spark.svg",
+      "source": "assets/svg/wintermuted-brand/wm-spark.svg",
+      "project": "Wintermuted Brand",
+      "logoType": "Logomark",
+      "groups": ["Wintermuted", "Marks"],
       "variants": [
         { "size": 64, "theme": "light" },
         { "size": 64, "theme": "dark" },
@@ -83,6 +95,46 @@ an existing SVG. Save or discard unsaved canvas edits before agent writes.
   ]
 }
 ```
+
+### Project Collections and Tags
+
+Each entry in `projects` may have optional organization metadata:
+
+```json
+{
+  "name": "Blog Logo",
+  "organization": {
+    "collections": [
+      {
+        "id": "stable-collection-id",
+        "name": "Dead Channel",
+        "assetIds": ["blog-dead-channel"],
+        "tags": ["cyberpunk"]
+      }
+    ],
+    "tags": ["cyberpunk", "monochrome"],
+    "assetTags": { "blog-dead-channel": ["monochrome"] }
+  }
+}
+```
+
+- Collections are non-hierarchical, can be empty, and may share assets.
+- Collection IDs are stable; `assetIds` must reference assets in the same project.
+- `tags` is the project-wide registry of reusable text tags. Asset and collection
+  assignments must reference it; collection tags are not inherited by assets.
+- Names are trimmed and unique ignoring case within their project; collection
+  names allow 100 characters and tag names allow 60 characters.
+- The preview updates this metadata through `POST /~project-organization` using
+  individual validated commands, preserving unrelated project and asset fields.
+  `create-collection` accepts an optional `assetId` to create the collection
+  and add a same-project asset in one update without changing other memberships.
+  The asset Organize modal submits `set-asset-organization` with `assetId`,
+  `collectionIds`, optional `newCollections` (names), and `tags` in one atomic
+  update. Names are trimmed and matched ignoring case against existing collections
+  or the tag registry; new entries are created and assigned together on Submit.
+  Invalid memberships or tags reject the entire submission without writing.
+- Deleting a collection never deletes assets. Renaming or deleting a tag updates
+  all of that project's assignments. Missing organization metadata is allowed.
 
 ### Steering Image Palettes
 
@@ -114,7 +166,7 @@ Uploaded steering images store their analyzed dominant colors on the source reco
 
 ## Mermaid Diagram Specs (`specs/*.md`)
 
-Spec files are plain markdown with Mermaid fenced code blocks. The `build-spec-index.mjs` script extracts all Mermaid blocks and writes them to `preview/spec-index.json` for display in the browser preview's Diagram Specs panel.
+Spec files are plain markdown with Mermaid fenced code blocks. The `workflows:build-specs` target (`packages/workflows/src/build-spec-index.ts`) extracts all Mermaid blocks and writes them to `preview/spec-index.json` for display in the browser preview's Diagram Specs panel.
 
 ### Format
 

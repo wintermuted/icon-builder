@@ -1,5 +1,14 @@
 import type { CanvasBindings } from "../controller-types.js";
 
+/**
+ * Creates the helpers that measure canvas elements and show alignment guides while dragging or
+ * resizing.
+ *
+ * Edges are in screen pixels relative to `previewContainer`. Snaps match within 6 pixels.
+ *
+ * @returns `getUnitsPerPixel`, `clearGuides`, `getAlignmentTargets`, `getElementEdges`,
+ *   `findAxisSnap` and `showGuide`.
+ */
 export function createAlignmentGuides(
   context: Pick<CanvasBindings, "root" | "guides" | "previewContainer" | "getGraphics">,
 ) {

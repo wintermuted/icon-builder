@@ -1,5 +1,13 @@
 import { appState } from "../app-state.js";
+import type { Asset } from "../types.js";
 
+/** Returns whether an asset's label or ID contains a search query, ignoring case and padding. */
+export function matchesAssetSearch(asset: Asset, query: string) {
+  const term = query.trim().toLowerCase();
+  return asset.label.toLowerCase().includes(term) || asset.id.toLowerCase().includes(term);
+}
+
+/** The brand icon slots each project page shows, with their labels and where each is used. */
 export const PROJECT_ICON_SLOTS = [
   { id: "favicon", label: "Favicon", usage: "Browser tabs and bookmarks" },
   { id: "appIcon", label: "App Icon", usage: "PWA launcher and app switchers" },
@@ -8,18 +16,27 @@ export const PROJECT_ICON_SLOTS = [
   { id: "socialPreview", label: "Social Preview", usage: "Open Graph and shared links" },
 ];
 
+/** Common icon sizes offered for previews, in pixels, in ascending order. */
 export const COMMON_PREVIEW_SIZES = [
   16, 20, 24, 29, 32, 40, 48, 64, 72, 96, 120, 128, 144, 152, 167, 180, 192, 256, 384, 512,
 ];
 
+/** Returns the hash route for a project's page. */
 export function projectRouteHref(projectName) {
   return `#project/${encodeURIComponent(projectName)}`;
 }
 
+/** Returns the hash route for a source document in a project. */
 export function sourceRouteHref(projectName, sourcePath) {
   return `#source/${encodeURIComponent(projectName)}/${encodeURIComponent(sourcePath)}`;
 }
 
+/**
+ * Returns a URL the preview page can load for a manifest path.
+ *
+ * Absolute URLs and root-relative paths are kept; repository-relative paths get a `../` prefix,
+ * since the preview is served from `/preview/`. Returns `""` for an empty value.
+ */
 export function resolveAssetPath(value) {
   if (!value) return "";
   if (/^https?:\/\//i.test(value)) return value;
@@ -27,6 +44,12 @@ export function resolveAssetPath(value) {
   return `../${value}`;
 }
 
+/**
+ * Returns a project's agent steering metadata from the manifest in a consistent shape.
+ *
+ * Notes are trimmed with empty ones dropped, and colors are uppercased with anything that isn't a
+ * `#RRGGBB` hex color dropped. Missing lists, or a project with no steering, give empty arrays.
+ */
 export function normalizeProjectSteer(projectName) {
   const projectMeta = appState.projectMetaByName.get(projectName);
   if (!projectMeta || !projectMeta.agentSteer) {
@@ -52,6 +75,19 @@ export function normalizeProjectSteer(projectName) {
   return { notes, sources, favoriteColors, customColors };
 }
 
+/**
+ * Adds a color to or removes it from a project's favorites through the preview server, which
+ * writes the manifest, and updates the cached project metadata to match.
+ *
+ * @param project - The project's name.
+ * @param color - The color, as a `#RRGGBB` hex string.
+ * @param selected - Whether to add the color (`true`) or remove it (`false`).
+ * @param custom - Whether to also add the color to or remove it from the project's custom colors,
+ * for colors not in its palette sources. Defaults to `false`.
+ * @returns A promise for the server's response, with the updated `favoriteColors` and
+ * `customColors`.
+ * @throws `Error` if the server rejects the update, for example for a color the project can't use.
+ */
 export async function updateProjectFavoriteColor(project, color, selected, custom = false) {
   const response = await fetch("/~project-color", {
     method: "POST",
@@ -71,6 +107,11 @@ export async function updateProjectFavoriteColor(project, color, selected, custo
   return result;
 }
 
+/**
+ * Returns each of the {@link PROJECT_ICON_SLOTS} merged with the project's manifest
+ * configuration for it. Unconfigured fields are empty strings, and the title defaults to the
+ * slot's label.
+ */
 export function normalizeProjectSlots(projectName) {
   const projectMeta = appState.projectMetaByName.get(projectName);
   const slotMap =
@@ -91,6 +132,12 @@ export function normalizeProjectSlots(projectName) {
   });
 }
 
+/**
+ * Returns what an icon slot previews, preferring a known asset, then an image path, then a link.
+ *
+ * @returns The `sourceType` (`asset`, `src`, `url` or `empty`) with the image `src`, display
+ * `label` and link `href`, each `""` when not applicable.
+ */
 export function resolveSlotPreview(slot) {
   if (slot.assetId) {
     const asset = appState.assetById.get(slot.assetId);
@@ -130,6 +177,10 @@ export function resolveSlotPreview(slot) {
   };
 }
 
+/**
+ * Returns a project's primary asset: the one its manifest names in `primaryAssetId`, or else
+ * the first of `projectAssets`, or `null` when there are none.
+ */
 export function primaryProjectAsset(projectName, projectAssets) {
   const projectMeta = appState.projectMetaByName.get(projectName);
   const primaryAssetId = String(projectMeta?.primaryAssetId || "").trim();
@@ -144,11 +195,18 @@ export function primaryProjectAsset(projectName, projectAssets) {
   return projectAssets[0] || null;
 }
 
+/** Returns an asset's project name, or `"Unassigned Project"` when it has none. */
 export function projectForAsset(asset) {
   const raw = String(asset.project ?? "").trim();
   return raw || "Unassigned Project";
 }
 
+/**
+ * Groups assets by project, including manifest projects with no assets.
+ *
+ * @returns `[projectName, assets]` pairs sorted by project name, with each project's assets
+ * sorted by label. The asset arrays are sorted in place.
+ */
 export function buildProjectAssets(assets) {
   // Seed with all manifest projects so empty ones still render
   const byProject = new Map(
@@ -167,6 +225,10 @@ export function buildProjectAssets(assets) {
     .sort((a, b) => a[0].localeCompare(b[0]));
 }
 
+/**
+ * Returns the {@link COMMON_PREVIEW_SIZES} plus the sizes of an asset's variants, in pixels,
+ * without duplicates and in ascending order.
+ */
 export function uniqueSortedSizes(asset) {
   const variantSizes = (asset.variants ?? [])
     .map((variant) => Number(variant.size))

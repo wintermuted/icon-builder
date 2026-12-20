@@ -9,6 +9,16 @@ import { createPointerMovement } from "./pointer-movement.js";
 import type { Asset, LayerController } from "../types.js";
 import type { CanvasBindings } from "../controller-types.js";
 
+/**
+ * Makes the drawn elements of an asset's SVG preview selectable and editable on the canvas.
+ *
+ * Adds listeners to the canvas, the overlays and `window` for hover, selection, dragging, arrow-key
+ * nudging (10 units with Shift), resize and rotate handles, shape point editing and grid controls.
+ * Layer numbers are 1-based indexes into the SVG's drawable elements.
+ *
+ * @returns `updateTooltip`, which repositions the tooltip for a layer, and `cleanup`, which
+ *   removes every listener and hides the overlays.
+ */
 export function enablePrimaryLayerInteraction(
   root: HTMLElement,
   previewContainer: HTMLElement,

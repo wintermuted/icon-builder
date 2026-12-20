@@ -8,6 +8,11 @@ import {
   StatusMessage,
 } from "@wm-asset-workflows/ui-components";
 
+/**
+ * Shows the project's favorite colors with a remove button for each, or an empty state.
+ *
+ * `onRemove` is awaited, and the color's button stays disabled until it settles.
+ */
 export function FavoriteColors({
   favorites,
   onRemove,
@@ -59,7 +64,14 @@ export function FavoriteColors({
   );
 }
 
+/** The colors found across all assets, with the projects and assets that use each one. */
 type ColorUsage = Awaited<ReturnType<typeof collectColorUsageAcrossAssets>>;
+/**
+ * Shows the colors used in a project's icons, each with a tooltip linking to every project
+ * that uses it.
+ *
+ * Colors are uppercased and sorted. Assets whose colors could not be read are listed.
+ */
 export function ProjectIconColors({ projectName }: { projectName: string }) {
   const [data, setData] = useState<ColorUsage | null>(null);
   const [error, setError] = useState("");

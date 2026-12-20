@@ -5,6 +5,13 @@ import { sanitizeSvgId } from "../svg/geometry.js";
 import { collectElementNumbers } from "../svg/analysis.js";
 import type { LayerBindings } from "../controller-types.js";
 
+/**
+ * Creates the renderer for an asset's element tree, which shows `<g>` groups as collapsible rows
+ * with opacity, name and add-element controls, and paint elements as element rows.
+ *
+ * @returns `renderElementNodes`, which appends rows for a list of tree nodes to a container,
+ * topmost node first.
+ */
 export function createGroupTree(
   context: Pick<
     LayerBindings,

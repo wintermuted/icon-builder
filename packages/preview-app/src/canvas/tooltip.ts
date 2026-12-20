@@ -1,6 +1,10 @@
 import { assetLayerEdits } from "../svg/editor-state.js";
 import type { CanvasBindings } from "../controller-types.js";
 
+/**
+ * Places the tooltip below and to the right of an element, or above and to the left when it would
+ * overflow, and keeps it at least 4 pixels inside the container.
+ */
 function positionPrimaryTooltip(tooltip, container, element) {
   const containerRect = container.getBoundingClientRect();
   const elementRect = element.getBoundingClientRect();
@@ -23,6 +27,12 @@ function positionPrimaryTooltip(tooltip, container, element) {
   tooltip.style.top = `${top}px`;
 }
 
+/**
+ * Creates the canvas tooltip that shows the selected element's number, position, size and rotation.
+ *
+ * @returns `updateTooltip`, which refreshes the tooltip and the handles for a 1-based layer number,
+ *   hides the tooltip for `null`, and leaves shape edit mode when another layer is passed.
+ */
 export function createCanvasTooltip(
   context: Pick<
     CanvasBindings,

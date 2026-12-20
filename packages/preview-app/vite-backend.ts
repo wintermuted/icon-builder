@@ -3,7 +3,19 @@ import { createRequestHandler } from "../preview-server/src/routes.js";
 import { buildSpecIndex } from "../workflows/src/build-spec-index.js";
 import { CanvasService } from "../preview-server/src/canvas-service.js";
 import { canvasHttp } from "../preview-server/src/canvas-http.js";
+import { createReloadGuard } from "../preview-server/src/reload.js";
 
+/**
+ * Creates the Vite plugin that serves the preview server's API routes and reloads the page when
+ * specs, the manifest or SVG sources change.
+ *
+ * Redirects `/` to `/preview/index.html`. Rebuilds the spec index on startup and on spec changes.
+ *
+ * @param root - The repository root, with a trailing path separator.
+ * @param canvasMode - Whether to run as the Copilot canvas backend, which adds the canvas routes
+ *   and turns off live reloads. Defaults to `false`.
+ * @returns The plugin. Its `api.canvas` is the canvas service in canvas mode, else `undefined`.
+ */
 export function createPreviewBackend(root: string, canvasMode = false): Plugin {
   const canvas = canvasMode ? new CanvasService(root) : undefined;
   return {
@@ -11,13 +23,11 @@ export function createPreviewBackend(root: string, canvasMode = false): Plugin {
     api: { canvas },
     async configureServer(server) {
       await buildSpecIndex(root);
-      let suppressUntil = 0;
+      const reload = createReloadGuard();
       const handler = createRequestHandler({
         root,
         reload: {
-          suppressFor(milliseconds: number) {
-            suppressUntil = Date.now() + milliseconds;
-          },
+          ...reload,
           connect() {
             throw new Error("Vite handles preview reloads");
           },
@@ -53,7 +63,7 @@ export function createPreviewBackend(root: string, canvasMode = false): Plugin {
             server.config.logger.error(`Spec refresh failed: ${error}`);
           }
         } else if (
-          Date.now() >= suppressUntil &&
+          !reload.isSuppressed() &&
           (path.endsWith("assets.json") || /[\\/]assets[\\/]svg[\\/]/.test(path))
         ) {
           server.ws.send({ type: "full-reload" });

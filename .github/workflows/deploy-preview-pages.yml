@@ -8,6 +8,7 @@ on:
       - main
     paths:
       - "preview/**"
+      - "site/**"
       - "assets/svg/**"
       - "manifests/**"
       - "specs/**"
@@ -24,6 +25,7 @@ on:
       - main
     paths:
       - "preview/**"
+      - "site/**"
       - "assets/svg/**"
       - "manifests/**"
       - "specs/**"
@@ -96,7 +98,17 @@ jobs:
           mkdir -p _site/storybook
           cp -R wm-asset-workflows/dist/storybook/. _site/storybook/
           touch _site/.nojekyll
-          printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Redirecting…</title><meta http-equiv="refresh" content="0; url=./preview/"><link rel="canonical" href="./preview/"></head><body><p>Redirecting to <a href="./preview/">the preview</a>…</p></body></html>' > _site/index.html
+          cp wm-asset-workflows/site/index.html _site/index.html
+
+      - name: Verify site landing page and metadata
+        working-directory: wm-asset-workflows
+        run: node --test scripts/node/site-metadata.test.mjs
+        env:
+          SITE_DIR: ../_site
+
+      - name: Generate browser bundle size badge
+        working-directory: wm-asset-workflows
+        run: node scripts/node/browser-bundle-size.mjs dist/preview-app ../_site/badges/browser-size.json
 
       - name: Install Chromium for catalog checks
         working-directory: wm-asset-workflows
@@ -227,7 +239,7 @@ jobs:
           else
             base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
           fi
-          for path in preview/ storybook/ storybook/iframe.html storybook/index.json; do
+          for path in "" preview/ storybook/ storybook/iframe.html storybook/index.json; do
             url="$base/$path"
             echo "Health check URL: $url"
             for i in 1 2 3 4 5; do

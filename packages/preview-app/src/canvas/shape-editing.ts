@@ -3,6 +3,16 @@ import { parseSvgPoints, POINT_EDITABLE_SHAPES, serializeSvgPoints } from "../sv
 import { updateAssetLayerEdits, applyAssetLayerEdits } from "../svg/apply-edits.js";
 import type { CanvasBindings } from "../controller-types.js";
 
+/**
+ * Creates the shape edit mode controller, which lets the user double-click an element and drag
+ * its vertices or endpoints, and the grid overlay and snapping helpers.
+ *
+ * Point and grid values are in the element's SVG user units.
+ *
+ * @returns The mode's handlers for the canvas and point handles, `exitShapeEditMode`, the
+ *   `updatePointHandles`, `updateGridOverlay` and `updateShapeModeBanner` refreshers, and
+ *   `snapToGrid`, which rounds a value to the grid only while snapping is on.
+ */
 export function createShapeEditing(
   context: Pick<
     CanvasBindings,

@@ -47,15 +47,20 @@ const contentTypes = {
   ".json": "application/json",
 };
 
-export async function startPreviewTestServer({ bundle = false } = {}) {
+export async function startPreviewTestServer({ bundle = false, backendRoot } = {}) {
   const prefix = bundle ? "/previews/pr-14" : "";
   const requests = [];
   let vite;
+  let backend;
   const server = createServer(async (request, response) => {
     const rawPath = new URL(request.url, "http://localhost").pathname;
     const pathname =
       prefix && rawPath.startsWith(`${prefix}/`) ? rawPath.slice(prefix.length) : rawPath;
     try {
+      if (backend && ["/~project-organization", "/manifests/assets.json"].includes(pathname)) {
+        await backend(request, response);
+        return;
+      }
       if (request.method === "POST") {
         let body = "";
         for await (const chunk of request) body += chunk;
@@ -135,6 +140,12 @@ export async function startPreviewTestServer({ bundle = false } = {}) {
         server: { middlewareMode: true, hmr: false, ws: { server } },
         appType: "mpa",
       });
+  backend = backendRoot
+    ? (await vite.ssrLoadModule("/packages/preview-server/src/routes.ts")).createRequestHandler({
+        root: backendRoot,
+        reload: { suppressFor() {}, beginMutation: () => () => {} },
+      })
+    : null;
   await new Promise((accept, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", accept);

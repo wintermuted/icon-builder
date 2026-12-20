@@ -12,13 +12,24 @@ import {
 } from "@wm-asset-workflows/ui-components";
 import type { SteeringSource } from "../types.js";
 
+/** Props for {@link ProjectSource}. */
 interface Props {
+  /** The steering source to show. */
   source: SteeringSource;
+  /** The name of the project the source belongs to. */
   projectName: string;
+  /** The project's favorite colors, as hex codes. */
   favorites: string[];
+  /** Called when the user selects or deselects a palette color as a project favorite. */
   onFavorite(color: string, selected: boolean): Promise<void>;
 }
 
+/**
+ * Shows a steering source as a card: text, a link, or an image with its palette.
+ *
+ * Image sources can be renamed, removed after a second click within 4 seconds, and deep-linked.
+ * Renaming or removing posts to `/~grounding-source` and reloads the page on success.
+ */
 export function ProjectSource({ source, projectName, favorites, onFavorite }: Props) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(source.title || "");
@@ -176,6 +187,11 @@ export function ProjectSource({ source, projectName, favorites, onFavorite }: Pr
   );
 }
 
+/**
+ * Shows a palette color as a toggle that adds it to or removes it from the project favorites.
+ *
+ * `percentage` is the share of the image the color covers, from 0 to 100.
+ */
 function FavoriteSwatch({
   color,
   selected,
@@ -215,6 +231,10 @@ function FavoriteSwatch({
   );
 }
 
+/**
+ * Lets the user upload steering images for a project, one request per file to
+ * `/~grounding-image`, then reloads the page after all uploads succeed.
+ */
 export function GroundingUpload({ projectName }: { projectName: string }) {
   const [status, setStatus] = useState("");
   const timeout = useRef<number | undefined>(undefined);

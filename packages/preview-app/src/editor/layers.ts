@@ -13,6 +13,28 @@ import { createLayerRow } from "./layer-row.js";
 import { createGroupTree } from "./group-tree.js";
 import type { EditorPresentation } from "./presentation.js";
 
+/**
+ * Shows an asset's elements panel, with its element tree, action bar and element editor, once
+ * its SVG data loads.
+ *
+ * Shows "Loading..." until then, and skips the update if `root` was detached, reused for another
+ * asset or the presentation was cleared in the meantime. Layer numbers are 1-based, in DOM paint
+ * order from bottom to top.
+ *
+ * @param root - The element the element tree is rendered into.
+ * @param editorPanel - The panel that shows an element's full attribute editor.
+ * @param actionsBar - The bar that holds the add-element and combine controls.
+ * @param asset - The asset to edit.
+ * @param onHighlight - Called when the highlighted element changes, with its layer number (or
+ * `null`) and whether any element is highlighted.
+ * @param onEdit - Called when the user edits an element, with its layer number and its edits.
+ * @param onSelect - Called when the primary selected layer changes, with its number or `null`.
+ * @param onMultiSelectChange - Called when the multi-selection changes, with its layer numbers.
+ * @param onRefresh - Called when the asset changed structurally and the views must re-render.
+ * @param presentation - The presentation that mounts the React content.
+ * @returns A controller that keeps the preview canvas and this panel in sync. Its methods do
+ * nothing until the data loads.
+ */
 export function renderAssetLayers(
   root,
   editorPanel,

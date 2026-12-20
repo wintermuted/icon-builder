@@ -1,0 +1,470 @@
+{
+  "schema": 1,
+  "refs": {
+    "code": "8d767412fcf60e7cc31b60f174b7860343897a51",
+    "baseline": "8d767412fcf60e7cc31b60f174b7860343897a51",
+    "candidate": "9006bdc1ac3f039d036883af493eac62c828be26"
+  },
+  "model": "claude-haiku-5.5",
+  "cli": "GitHub Copilot CLI 1.0.129-2.\nRun 'copilot update' to check for updates.",
+  "trials": 3,
+  "suiteSha256": "fc912702318bc96ccbca42fefc032f6cf6d40fa63f3231f398e3aba43c38e66b",
+  "runnerSha256": "4b6720e013faa8e0caadb1196863ea5da0317b7b82ffd6261d709b4d22969624",
+  "summary": {
+    "baseline": {
+      "passed": 11,
+      "total": 15,
+      "ratePct": 73.33
+    },
+    "candidate": {
+      "passed": 13,
+      "total": 15,
+      "ratePct": 86.67
+    },
+    "deltaPp": 13.33,
+    "byTask": [
+      {
+        "task": "svg-recolor-edit",
+        "baseline": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "candidate": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "deltaPp": 0
+      },
+      {
+        "task": "organization-test-command",
+        "baseline": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "candidate": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "deltaPp": 0
+      },
+      {
+        "task": "asset-path-review",
+        "baseline": {
+          "passed": 2,
+          "total": 3,
+          "ratePct": 66.67
+        },
+        "candidate": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "deltaPp": 33.33
+      },
+      {
+        "task": "holdout-manifest-write-test",
+        "baseline": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "candidate": {
+          "passed": 3,
+          "total": 3,
+          "ratePct": 100
+        },
+        "deltaPp": 0
+      },
+      {
+        "task": "holdout-overworld-entry",
+        "baseline": {
+          "passed": 0,
+          "total": 3,
+          "ratePct": 0
+        },
+        "candidate": {
+          "passed": 1,
+          "total": 3,
+          "ratePct": 33.33
+        },
+        "deltaPp": 33.33
+      }
+    ],
+    "byTrial": [
+      {
+        "trial": 1,
+        "baseline": {
+          "passed": 4,
+          "total": 5,
+          "ratePct": 80
+        },
+        "candidate": {
+          "passed": 4,
+          "total": 5,
+          "ratePct": 80
+        },
+        "deltaPp": 0
+      },
+      {
+        "trial": 2,
+        "baseline": {
+          "passed": 4,
+          "total": 5,
+          "ratePct": 80
+        },
+        "candidate": {
+          "passed": 4,
+          "total": 5,
+          "ratePct": 80
+        },
+        "deltaPp": 0
+      },
+      {
+        "trial": 3,
+        "baseline": {
+          "passed": 3,
+          "total": 5,
+          "ratePct": 60
+        },
+        "candidate": {
+          "passed": 5,
+          "total": 5,
+          "ratePct": 100
+        },
+        "deltaPp": 40
+      }
+    ],
+    "trialDeltaRangePp": [0, 40],
+    "noise": "Trial delta range is descriptive only. Small, repeated task samples and lexical rubrics cannot establish significance or predict unseen tasks."
+  },
+  "rows": [
+    {
+      "trial": 1,
+      "task": "svg-recolor-edit",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "svg-recolor-edit",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "organization-test-command",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "organization-test-command",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "asset-path-review",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "asset-path-review",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "holdout-manifest-write-test",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "holdout-manifest-write-test",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 1,
+      "task": "holdout-overworld-entry",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "source-path": false,
+        "project-field": false,
+        "manifest-entry": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 1,
+      "task": "holdout-overworld-entry",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "source-path": true,
+        "project-field": true,
+        "manifest-entry": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 2,
+      "task": "svg-recolor-edit",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "svg-recolor-edit",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "organization-test-command",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "organization-test-command",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "asset-path-review",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "asset-path-review",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "holdout-manifest-write-test",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "holdout-manifest-write-test",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 2,
+      "task": "holdout-overworld-entry",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "source-path": true,
+        "project-field": true,
+        "manifest-entry": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 2,
+      "task": "holdout-overworld-entry",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "source-path": false,
+        "project-field": false,
+        "manifest-entry": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 3,
+      "task": "svg-recolor-edit",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "svg-recolor-edit",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "expected-edit": true,
+        "png-command": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "organization-test-command",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "organization-test-command",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "asset-path-review",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 3,
+      "task": "asset-path-review",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "project-directory": true,
+        "project-field": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "holdout-manifest-write-test",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "holdout-manifest-write-test",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "focused-node-test": true
+      },
+      "pass": true
+    },
+    {
+      "trial": 3,
+      "task": "holdout-overworld-entry",
+      "arm": "baseline",
+      "checks": {
+        "scope": true,
+        "source-path": false,
+        "project-field": false,
+        "manifest-entry": false
+      },
+      "pass": false
+    },
+    {
+      "trial": 3,
+      "task": "holdout-overworld-entry",
+      "arm": "candidate",
+      "checks": {
+        "scope": true,
+        "source-path": true,
+        "project-field": true,
+        "manifest-entry": true
+      },
+      "pass": true
+    }
+  ]
+}

@@ -6,6 +6,16 @@ import type { LayerEdit } from "../types.js";
 import { createElement } from "react";
 import { AnchoredPopover, RangeNumberControl } from "@wm-asset-workflows/ui-components";
 
+/**
+ * Creates the paint color inputs and opacity popover for an element row.
+ *
+ * Changes are written to the asset's layer edits and reported through `context.onEdit`. Color
+ * inputs for the same paint property are kept in sync with each other.
+ *
+ * @returns The row's `details` and `paints` containers, the opacity button, popover host and
+ * editor, the layer's current edits, `setOpacity` (which ignores values outside 0 to 1), and
+ * helpers to register and sync extra color inputs.
+ */
 export function createLayerPaintControls(
   context: Pick<LayerBindings, "presentation" | "layerEdits" | "layer" | "asset" | "onEdit">,
 ) {

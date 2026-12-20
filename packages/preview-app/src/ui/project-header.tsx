@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { projectRouteHref } from "../project/model.js";
+import { usePreviewUrl } from "./project-asset-view.js";
 import {
   Icon,
   IconActionButton,
@@ -7,7 +8,14 @@ import {
   PageHeader,
 } from "@wm-asset-workflows/ui-components";
 
+/**
+ * Shows the project page title with back, rename and deep-link actions.
+ *
+ * Renaming posts to `/~project`, then navigates to the renamed project and reloads the page.
+ * When `found` is `false`, the title says the project was not found and rename is disabled.
+ */
 export function ProjectHeader({ name, found }: { name: string; found: boolean }) {
+  const url = usePreviewUrl();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(name);
   const [status, setStatus] = useState("");
@@ -60,7 +68,7 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
           <a
             id="project-deep-link"
             className="project-deep-link"
-            href={window.location.href}
+            href={url}
             title="Project deep link"
             aria-label={`${name} project deep link`}
           >

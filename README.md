@@ -1,4 +1,6 @@
-# Agentic Icon Builder
+# Icon Builder
+
+[![Locally bundled browser size (gzip)](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Ficon-builder%2Fbadges%2Fbrowser-size.json)](#browser-download-size)
 
 Agentic workflow app for building SVG logos and glyphs, authoring markdown-driven Mermaid diagrams, generating deterministic PNGs, and capturing browser screenshots.
 
@@ -9,6 +11,20 @@ Agentic workflow app for building SVG logos and glyphs, authoring markdown-drive
 - Generate deterministic PNG outputs.
 - Capture live browser previews for review artifacts.
 - Operate smoothly from VS Code Copilot Chat.
+
+## Browser Download Size
+
+The badge reports the latest deployed production app's **locally bundled** gzip
+download size estimate, updated automatically by the Pages deployment workflow. It sums
+individually compressed HTML, JavaScript, CSS, and bundled assets from
+`dist/preview-app/`, including lazy-loaded chunks. It excludes source maps,
+build metadata, Storybook, and the separately loaded SVG catalog and spec data.
+It also excludes the required **CDN-hosted Mermaid script** loaded from jsDelivr
+by `preview/index.html` on every uncached page load, outside `dist/preview-app/`.
+This is not the application's total browser download size: first-load traffic
+also includes that external script and requested catalog data, and varies with
+lazy loading, server compression, and caching. Repository and Node dependency
+sizes are not measured.
 
 ## Repository Layout
 
@@ -24,6 +40,7 @@ packages/preview-server/ TypeScript preview HTTP server
 packages/workflows/  TypeScript workflow CLIs and shared paths
 packages/image-generation/ TypeScript CLI around deterministic Pillow generators
 preview/             Static browser output and preview assets
+site/                Pages landing page served at the site root
 scripts/node/        CLI compatibility entrypoints for package workflows/server
 scripts/python/      Python compatibility entrypoints for image generation
 outputs/png/         Generated PNG assets (git-ignored except .gitkeep)
@@ -41,6 +58,10 @@ npm run install:deps              # Uses the environment's internal registry whe
 python3 -m pip install -r requirements.txt
 npx playwright install chromium   # one-time browser install
 ```
+
+`npm run preview` installs missing dependencies before starting the server and
+verifies them in a fresh Node process to avoid cached missing-package lookups.
+If installation fails, startup stops; resolve the reported npm error and retry.
 
 ### GitHub Copilot canvas
 
@@ -157,6 +178,9 @@ Oxlint and Oxfmt are root development tools configured by `.oxlintrc.json`
 and `.oxfmtrc.json`. Generated bundles, build outputs, and captures are excluded;
 Oxfmt also leaves the npm-managed lockfile and `manifests/assets.json` untouched.
 The preview server writes the manifest using two-space `JSON.stringify` formatting.
+Atomic file replacements retry transient permission/busy errors for up to about
+three seconds to tolerate Windows file locks. Persistent failures are reported
+without deleting the existing file or falling back to a non-atomic overwrite.
 The Code quality workflow
 runs both checks on pull requests and pushes to `main`, including docs-only changes.
 
@@ -183,6 +207,52 @@ The package also exports `PageHeader`, `ResponsiveGrid`, `SplitLayout`,
 grids accept item widths/gaps and auto-fit/auto-fill modes. Split layouts retain
 caller-provided pane wrappers and collapse at 680px (`compact`), 720px (`medium`),
 or below 900px (`wide`).
+Project pages place steering source material and colors in a narrow, collapsible
+right sidebar. Icon slots and Generated Assets use the remaining width, with
+auto-fitting tiles that gain columns when the sidebar is collapsed. Below 841px,
+the sidebar stacks between icon slots and generated assets. Its collapsed state
+is remembered in the browser independently of the asset editor sidebars.
+Each generated asset has a star toggle. Starred assets also appear in the
+Favorites section above All Assets; removing a favorite never removes the asset.
+Asset favorites are saved per project in this browser and survive reloads.
+Project renames preserve the existing favorites storage identity, including projects
+created before slugs were recorded.
+Within Generated Assets, **Manage collections and tags** creates arbitrary,
+overlapping collections and reusable text tags. Select a collection to rename
+it, manage its membership (including searching the project's assets), or tag
+the collection. Each tile's **Organize** button opens a modal with the asset
+preview beside its collection and tag entries (stacked on mobile). Select
+memberships, assign existing tags, or create collections and text tags inline,
+then **Submit** to create and assign everything together. Cancel, Close, and
+Escape discard pending changes, including new collections and tags; failed
+saves leave the modal open for correction or retry. **Search assets** matches
+partial asset names and IDs regardless of case, and combines with the Collection
+and Asset tag filters in both Favorites and the asset grid.
+The **Group by** button beside All Assets switches between a flat grid and
+collection groups without changing Favorites. Overlapping assets appear in each
+collection, assets with no memberships appear under Uncollected, and empty
+groups are hidden. Select a group heading to collapse or expand its assets.
+All filters still apply while grouping.
+Drag an asset preview onto a collection group or a target in the panel that
+appears while dragging. Collapsed collection headings still accept drops. The
+panel includes empty collections, and dropping adds membership without removing
+the asset from any other collection. Drop on **New collection** to open a naming
+dialog. Confirm to create the collection with the dropped asset; cancel to
+leave everything unchanged. Use **Organize** to edit membership with the keyboard
+or on touch devices.
+Grouping and filters are reflected in the URL query parameters: `groupBy=collections`,
+`collection=<collection-id>`, `tag=<tag-text>`, and `q=<search>`. Reloads, project deep links,
+and browser Back/Forward restore the view. Default or invalid values are removed
+without changing unrelated parameters (such as `theme`) or the project hash route.
+
+Collections and tags are stored in the project's `organization` metadata in
+`manifests/assets.json`, not browser storage. Collection tags never automatically
+become asset tags. Tag renames update all assignments in that project; deleting
+a tag removes its assignments, and deleting a collection keeps its assets and
+their tags. Neither operation deletes or changes SVG source files.
+All preview manifest mutations share a per-worktree queue, so organization, colors,
+grounding sources, project changes, and asset registration cannot overwrite one
+another's concurrent updates.
 `FormField` associates its input/select/textarea with labels, hints, and errors
 without taking over its value or ref. `ToggleButton` is controlled and can forward
 native button refs; omit `onPressedChange` when an existing DOM controller owns it.
@@ -299,8 +369,9 @@ Chromium must already be installed.
 TSX on demand and provides React Fast Refresh; the dev plugin preserves the existing
 `/~asset`, project, and steering-source APIs without a second server or port.
 It builds the diagram index on startup and refreshes it when specs change.
-Canonical SVG/manifest changes refresh the page, while successful API writes
-retain the existing short reload-suppression window.
+External SVG/manifest changes refresh the page. API saves suppress watcher-triggered
+reloads for the entire operation, including overlapping saves and Windows file-lock
+retries, then retain a short drain window for delayed filesystem events.
 
 `preview/index.html` is a thin Vite entry; application CSS and the theme are imported
 by `main.tsx`. `preview/styles.css` remains the authored application stylesheet.
@@ -316,6 +387,16 @@ Pages artifacts are named per workflow run attempt, and deployment waits for API
 visibility so reruns cannot collide with an earlier attempt's artifact.
 Project color analysis retains valid SVG colors when another asset fails and
 reports the unavailable assets instead of hiding all results.
+
+### Pages landing page
+
+`https://wintermuted.github.io/icon-builder/` serves `site/index.html`, a static
+landing page that links into the app at `/icon-builder/preview/`. The app stays at
+that path because its asset and data URLs resolve one level below the site root.
+Both pages carry the same title, description, Open Graph and Twitter card tags,
+and the canonical URL `https://wintermuted.github.io/icon-builder/`. The Pages
+workflow runs `scripts/node/site-metadata.test.mjs` against the assembled site
+before deploying; run it without `SITE_DIR` to check the source files.
 
 ### Storybook publishing
 

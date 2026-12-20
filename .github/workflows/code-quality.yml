@@ -34,6 +34,15 @@ jobs:
       - name: Verify the source file length boundary
         run: npm run test:file-size
 
+      - name: Verify browser bundle size reporting
+        run: npm run test:bundle-size
+
+      - name: Verify the credential-free agent eval harness
+        run: npm run test:evals
+
+      - name: Verify the JSDoc lint fixtures
+        run: npm test
+
       - name: Check formatting with Oxfmt
         run: npm run format:check
 

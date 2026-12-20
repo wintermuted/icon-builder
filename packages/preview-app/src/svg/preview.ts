@@ -2,6 +2,7 @@ import { SVG_PAINT_PROPERTIES, normalizeSvgColor, loadAssetSvgData } from "./ana
 import { assetViewBoxEdits, assetSourceSizeEdits } from "./editor-state.js";
 import { applyAssetAccessibility, applyAssetLayerEdits } from "./apply-edits.js";
 
+/** Returns whether any of an element's own paint properties is a color, given as normalized hex. */
 export function elementUsesSvgColor(element, color) {
   return SVG_PAINT_PROPERTIES.some(
     (property) =>
@@ -11,6 +12,15 @@ export function elementUsesSvgColor(element, color) {
   );
 }
 
+/**
+ * Highlights the shape elements that use a color, directly or through an ancestor, and mutes
+ * the rest. Also numbers every shape in `data-paint-layer`.
+ *
+ * @param root - The element containing the preview SVG.
+ * @param color - The normalized hex color to highlight.
+ * @param highlighted - Whether to apply the highlight. `false` clears it.
+ * @returns The highlighted elements, or an empty array when clearing or without an SVG.
+ */
 export function setPrimarySvgColorHighlight(root, color, highlighted) {
   const svg = root.querySelector("svg");
   if (!svg) return [];
@@ -44,6 +54,13 @@ export function setPrimarySvgColorHighlight(root, color, highlighted) {
   return selected;
 }
 
+/**
+ * Outlines one shape element in the preview, or clears the outline.
+ *
+ * @param root - The element containing the preview SVG.
+ * @param layerNumber - The 1-based paint layer number to outline.
+ * @param highlighted - Whether to outline it. `false` clears every outline.
+ */
 export function setPrimarySvgLayerHighlight(root, layerNumber, highlighted) {
   const graphics = Array.from(
     root.querySelectorAll("svg :is(path, rect, circle, ellipse, line, polyline, polygon)"),
@@ -64,6 +81,7 @@ export function setPrimarySvgLayerHighlight(root, layerNumber, highlighted) {
   }
 }
 
+/** Marks the given 1-based layers as multi-selected in the preview when there are two or more. */
 export function setPrimarySvgMultiSelectHighlight(root, layerNumbers) {
   const graphics = Array.from(
     root.querySelectorAll("svg :is(path, rect, circle, ellipse, line, polyline, polygon)"),
@@ -75,6 +93,7 @@ export function setPrimarySvgMultiSelectHighlight(root, layerNumbers) {
   });
 }
 
+/** Returns a count of elements by shape, such as `2 paths, 1 rectangle`. */
 export function describeSvgRegions(elements) {
   const labels = {
     rect: "rectangle",
@@ -92,6 +111,11 @@ export function describeSvgRegions(elements) {
   );
 }
 
+/**
+ * Returns the elements' `data-paint-layer` numbers as ranges, such as `elements 1-3, 5`.
+ *
+ * Expects numbers set by {@link setPrimarySvgColorHighlight}.
+ */
 export function describeSvgLayers(elements) {
   const layers = elements
     .map((element) => Number(element.dataset.paintLayer))
@@ -112,16 +136,28 @@ export function describeSvgLayers(elements) {
   return `${layers.length === 1 ? "element" : "elements"} ${summary}`;
 }
 
+/** Returns the label for a preview size: `Fit width` or a pixel size such as `64px`. */
 export function previewSizeLabel(size) {
   return size === "fit" ? "Fit width" : `${size}px`;
 }
 
+/** Sets the preview's display size, in pixels or `fit` for the full width, and its label. */
 export function setAssetPrimarySvgSize(root, asset, size) {
   const cssSize = size === "fit" ? "100%" : `${size}px`;
   root.style.setProperty("--asset-preview-size", cssSize);
   root.setAttribute("aria-label", `${asset.label} at ${previewSizeLabel(size)}`);
 }
 
+/**
+ * Shows a copy of an asset's SVG in the preview with its pending edits applied.
+ *
+ * The SVG loads asynchronously; it is skipped if `root` has since been removed or shows another
+ * asset, and `Preview unavailable` is shown if loading fails.
+ *
+ * @param root - The element to render into. Its children are replaced.
+ * @param asset - The asset to show.
+ * @param size - The display size in pixels, or `fit` for the full width. Defaults to `fit`.
+ */
 export function renderAssetPrimarySvg(root, asset, size = "fit") {
   root.replaceChildren();
   root.dataset.assetId = asset.id;

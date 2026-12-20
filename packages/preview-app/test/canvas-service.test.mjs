@@ -18,6 +18,7 @@ before(async () => {
     root: fileURLToPath(new URL("../../../", import.meta.url)),
     configFile: false,
     server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true },
   });
   ({ CanvasService } = await vite.ssrLoadModule("/packages/preview-server/src/canvas-service.ts"));
   ({ canvasHttp } = await vite.ssrLoadModule("/packages/preview-server/src/canvas-http.ts"));
@@ -267,7 +268,10 @@ test("catalog and deep links include asset-derived and unassigned projects", () 
 
 async function httpFixture(work) {
   return fixture(async () => {
-    const legacy = createRequestHandler({ root, reload: { suppressFor() {} } });
+    const legacy = createRequestHandler({
+      root,
+      reload: { suppressFor() {}, beginMutation: () => () => {} },
+    });
     const handler = canvasHttp(service, legacy);
     const server = createHttpServer((req, res) => void handler(req, res));
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

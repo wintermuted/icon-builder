@@ -9,6 +9,7 @@ import { SourcePage } from "./source-page.js";
 import { NewProject } from "./new-project.js";
 import { isCopilotCanvas } from "../copilot-canvas.js";
 
+/** Shows toast messages dispatched as `preview-toast` window events. */
 function AppToast() {
   const [notice, setNotice] = useState({ message: "", revision: 0 });
   const dismiss = useCallback(() => setNotice((notice) => ({ ...notice, message: "" })), []);
@@ -25,6 +26,13 @@ function AppToast() {
   );
 }
 
+/**
+ * Shows the preview app shell and the page for the current hash route: the asset collection,
+ * an asset, a project or a steering source.
+ *
+ * Defaults the hash to `#logos`, stores the chosen theme in local storage, and outside the
+ * Copilot canvas shows a footer with the theme toggle.
+ */
 export function PreviewApp() {
   const [route, setRoute] = useState(getRouteFromHash);
   const [theme, setTheme] = useState(() => {
@@ -47,6 +55,7 @@ export function PreviewApp() {
   }, []);
   useEffect(() => {
     const topbar = document.querySelector(".docs-topbar");
+    const footer = document.querySelector(".app-footer");
     const headers = document.querySelectorAll<HTMLElement>(
       "#project-detail > .project-detail-header, #asset-detail > .project-detail-header",
     );
@@ -54,7 +63,9 @@ export function PreviewApp() {
     if (!topbar) return;
     const update = () => {
       const height = topbar.getBoundingClientRect().height;
+      const footerHeight = footer?.getBoundingClientRect().height ?? 0;
       document.documentElement.style.setProperty("--preview-topbar-height", `${height}px`);
+      document.documentElement.style.setProperty("--preview-footer-height", `${footerHeight}px`);
       if (assetHeader)
         document.documentElement.style.setProperty(
           "--asset-detail-header-height",
@@ -70,6 +81,7 @@ export function PreviewApp() {
     };
     const observer = new ResizeObserver(update);
     observer.observe(topbar);
+    if (footer) observer.observe(footer);
     if (assetHeader) observer.observe(assetHeader);
     window.addEventListener("scroll", update, { passive: true });
     update();
@@ -100,7 +112,7 @@ export function PreviewApp() {
                     alt="Wintermuted mark"
                   />
                 )}
-                <span>{isCopilotCanvas ? "Icon Builder" : "Agentic Icon Builder"}</span>
+                <span>Icon Builder</span>
               </h1>
             </div>
             <nav className="docs-topbar-nav wm-app-nav-nowrap" aria-label="Primary navigation">
@@ -136,13 +148,13 @@ export function PreviewApp() {
             <div className="app-footer-inner">
               <a
                 className="docs-topbar-github app-footer-github"
-                href="https://github.com/wintermuted/wm-asset-workflows"
+                href="https://github.com/wintermuted/icon-builder"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="View source on GitHub"
               >
                 <Icon name="Github" />
-                <span>wintermuted/wm-asset-workflows</span>
+                <span>wintermuted/icon-builder</span>
               </a>
               <div className="docs-topbar-actions app-footer-actions">
                 <button

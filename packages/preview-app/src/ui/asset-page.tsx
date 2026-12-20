@@ -19,6 +19,11 @@ import {
   ToggleButton,
 } from "@wm-asset-workflows/ui-components";
 
+/**
+ * Shows the asset detail page for the asset with `assetId`: the canvas, analysis and element
+ * panels, and save actions. In the Copilot canvas, also offers copying the SVG and discarding the
+ * draft, and shows an error if the asset can't be prepared.
+ */
 export function AssetPage({ assetId }: { assetId: string }) {
   const [presentation] = useState(() => new EditorPresentation());
   const [failure, setFailure] = useState("");
