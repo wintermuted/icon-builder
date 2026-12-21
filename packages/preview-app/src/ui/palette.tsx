@@ -27,12 +27,13 @@ export function AssetPalette({ asset }: { asset: Asset }) {
     <div className="asset-colors-list">
       {status}
       {colors.map((color) => (
-        <span key={color} className="asset-color" aria-label={color} data-tooltip={color}>
+        <span key={color} className="asset-color" data-tooltip={color}>
           <span
             className="asset-color-swatch"
             style={{ backgroundColor: color }}
             aria-hidden="true"
           />
+          <span className="wm-sr-only">{color}</span>
         </span>
       ))}
     </div>

@@ -104,7 +104,7 @@ test("portal steppers preserve fractional edits, focus, selection, and theme upd
   assert.equal(await opacity.inputValue(), "0.26");
   assert.equal(await page.locator("#asset-primary-svg #first").getAttribute("opacity"), "0.26");
   await page.getByLabel("Close element editor", { exact: true }).click();
-  await page.getByLabel("Edit element 1 opacity", { exact: true }).first().click();
+  await page.getByRole("button", { name: /^Edit element 1 opacity:/ }).click();
   assert.equal(await opacity.inputValue(), "0.26");
 });
 
@@ -176,7 +176,7 @@ test("refreshes and cached return navigation leave a single active presentation"
 });
 
 test("anchored range controls preserve opacity synchronization and native dismissal", async () => {
-  const trigger = page.getByRole("button", { name: "Edit element 1 opacity", exact: true }).first();
+  const trigger = page.getByRole("button", { name: /^Edit element 1 opacity:/ });
   await trigger.click();
   const panel = page.getByRole("dialog", { name: "Edit element 1 opacity", exact: true });
   const number = panel.getByRole("spinbutton");
@@ -185,6 +185,7 @@ test("anchored range controls preserve opacity synchronization and native dismis
   await panel.getByRole("button", { name: "Increase opacity", exact: true }).click();
   assert.equal(await number.inputValue(), "0.3");
   assert.equal(await slider.inputValue(), "0.3");
+  assert.equal(await trigger.getAttribute("aria-label"), "Edit element 1 opacity: 0.3");
   assert.equal(await page.locator("#asset-primary-svg #first").getAttribute("opacity"), "0.3");
   await slider.focus();
   await slider.press("End");
@@ -195,7 +196,7 @@ test("anchored range controls preserve opacity synchronization and native dismis
   await page.waitForFunction(
     () =>
       document
-        .querySelector('.asset-layer-opacity-value[aria-label="Edit element 1 opacity"]')
+        .querySelector('.asset-layer-opacity-value[aria-label^="Edit element 1 opacity:"]')
         ?.getAttribute("aria-expanded") === "false",
   );
   assert.equal(await trigger.getAttribute("aria-expanded"), "false");

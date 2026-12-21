@@ -46,7 +46,7 @@ function SelectionExample(args: SelectableListItemProps) {
             }}
           />
           <button
-            className="wm-button wm-button--ghost"
+            className="btn btn-sm btn-ghost"
             aria-pressed={selected === shape}
             onClick={() => setSelected(shape)}
           >

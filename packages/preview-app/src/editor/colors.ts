@@ -24,9 +24,7 @@ export function renderAssetColorList(root, asset, onHighlight) {
         return;
       }
       for (const color of colors) {
-        const item = document.createElement("span");
-        item.className = "asset-color";
-        item.setAttribute("aria-label", color);
+        const item = createColorItem(color);
         if (onHighlight) {
           let hovered = false;
           let focused = false;
@@ -53,12 +51,6 @@ export function renderAssetColorList(root, asset, onHighlight) {
             syncHighlight();
           });
         }
-        const swatch = document.createElement("span");
-        swatch.className = "asset-color-swatch";
-        swatch.style.backgroundColor = color;
-        swatch.setAttribute("aria-hidden", "true");
-        item.dataset.tooltip = color;
-        item.appendChild(swatch);
         root.appendChild(item);
       }
     })
@@ -81,16 +73,21 @@ export function renderStaticAssetColorList(root, colors, emptyMessage) {
     if (emptyMessage) root.textContent = emptyMessage;
     return;
   }
-  for (const color of colors) {
-    const item = document.createElement("span");
-    item.className = "asset-color";
-    item.setAttribute("aria-label", color);
-    item.dataset.tooltip = color;
-    const swatch = document.createElement("span");
-    swatch.className = "asset-color-swatch";
-    swatch.style.backgroundColor = color;
-    swatch.setAttribute("aria-hidden", "true");
-    item.appendChild(swatch);
-    root.appendChild(item);
-  }
+  for (const color of colors) root.appendChild(createColorItem(color));
+}
+
+/** Creates a color swatch with a tooltip, named by its color for screen readers. */
+function createColorItem(color: string) {
+  const item = document.createElement("span");
+  item.className = "asset-color";
+  item.dataset.tooltip = color;
+  const swatch = document.createElement("span");
+  swatch.className = "asset-color-swatch";
+  swatch.style.backgroundColor = color;
+  swatch.setAttribute("aria-hidden", "true");
+  const name = document.createElement("span");
+  name.className = "wm-sr-only";
+  name.textContent = color;
+  item.append(swatch, name);
+  return item;
 }

@@ -111,23 +111,14 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
             const projects = data?.usage.get(color)?.projects;
             const names = Array.from(projects?.keys() || []).sort();
             return (
-              <div
-                key={color}
-                className="project-icon-color"
-                tabIndex={0}
-                aria-label={`${color}, used in ${names.join(", ")}`}
-              >
+              <div key={color} className="project-icon-color">
                 <span
                   className="project-icon-color-swatch"
                   style={{ backgroundColor: color }}
                   aria-hidden="true"
                 />
                 <code className="project-icon-color-value">{color}</code>
-                <div
-                  className="project-icon-color-tooltip"
-                  role="group"
-                  aria-label={`Projects using ${color}`}
-                >
+                <div className="project-icon-color-tooltip">
                   <p className="project-icon-color-tooltip-heading">
                     {color} · used in {names.length} project{names.length === 1 ? "" : "s"}
                   </p>
@@ -152,7 +143,7 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
           })}
       </div>
       {!!data?.failedAssets.length && (
-        <StatusMessage role="status">
+        <StatusMessage className="project-icon-colors-failed">
           Colors unavailable for {data.failedAssets.length} asset
           {data.failedAssets.length === 1 ? "" : "s"}:{" "}
           {data.failedAssets.map((asset) => asset.label).join(", ")}.

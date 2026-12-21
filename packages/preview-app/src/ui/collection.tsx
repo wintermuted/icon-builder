@@ -158,7 +158,7 @@ export function AssetCard({
         </div>
       }
     >
-      <div className="asset-colors" aria-label={`Colors used in ${asset.label}`}>
+      <div className="asset-colors">
         <span className="asset-colors-label">Colors</span>
         <AssetPalette asset={asset} />
       </div>

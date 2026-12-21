@@ -70,8 +70,10 @@ export async function verifyPrimitiveInteractions(page, base) {
   assert.match(text, /^<svg[\s\S]*\n<\/svg>$/);
   assert.equal(await code.evaluate((element) => getComputedStyle(element).whiteSpace), "pre-wrap");
   assert.equal(await code.evaluate((element) => element.scrollWidth <= element.clientWidth), true);
+  assert.equal(await code.getAttribute("tabindex"), null);
   await open("shared-codeblock--horizontal-scroll");
   assert.equal(await code.textContent(), text);
   assert.equal(await code.evaluate((element) => getComputedStyle(element).whiteSpace), "pre");
   assert.equal(await code.evaluate((element) => element.scrollWidth > element.clientWidth), true);
+  assert.equal(await code.getAttribute("tabindex"), "0");
 }

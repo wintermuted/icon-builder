@@ -9,7 +9,7 @@ const packagePath = (name: string) => dirname(require.resolve(`${name}/package.j
 
 const config: StorybookConfig = {
   stories: ["../src/**/*.stories.tsx"],
-  addons: [packagePath("@storybook/addon-docs")],
+  addons: [packagePath("@storybook/addon-docs"), packagePath("@storybook/addon-a11y")],
   framework: {
     name: packagePath("@storybook/react-vite"),
     options: {

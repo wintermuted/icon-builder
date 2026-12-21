@@ -179,7 +179,7 @@ test("attribute and opacity editing, reorder, and saving preserve serialized edi
   await x.dispatchEvent("change");
   assert.equal(await page.locator("#asset-primary-svg #first").getAttribute("x"), "33");
   await page.getByLabel("Close element editor", { exact: true }).click();
-  await page.getByLabel("Edit element 1 opacity", { exact: true }).first().click();
+  await page.getByRole("button", { name: /^Edit element 1 opacity:/ }).click();
   const opacity = page.getByLabel("Element 1 opacity", { exact: true });
   await opacity.fill("0.4");
   await opacity.dispatchEvent("input");
@@ -369,9 +369,9 @@ for (const [failure, status, body] of [
       route.fulfill({ status, body, contentType: "image/svg+xml" }),
     );
     await page.evaluate(() => (window.location.hash = "project/Fixture%20Project"));
-    await page.locator(".project-icon-colors [role=status]").waitFor();
+    await page.locator(".project-icon-colors-failed").waitFor();
     assert.match(
-      await page.locator(".project-icon-colors [role=status]").textContent(),
+      await page.locator(".project-icon-colors-failed").textContent(),
       /Colors unavailable for 1 asset: Other asset/,
     );
     const colors = await page.locator(".project-icon-color-value").allTextContents();

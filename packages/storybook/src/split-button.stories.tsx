@@ -8,7 +8,9 @@ function SplitExample(args: SplitButtonProps) {
   return (
     <div>
       <SplitButton {...args} onAction={(value) => setLastAction(value)} />
-      <p role="status">{lastAction ? `Added ${lastAction}` : "Choose a shape, then add it."}</p>
+      <p>
+        <output>{lastAction ? `Added ${lastAction}` : "Choose a shape, then add it."}</output>
+      </p>
     </div>
   );
 }
@@ -20,6 +22,7 @@ function ChangingOptionsExample(args: SplitButtonProps) {
     <div>
       <SplitButton {...args} options={options} onAction={setLastAction} />
       <button
+        className="btn btn-sm"
         type="button"
         onClick={() =>
           setOptions((current) => current.filter((option) => option.value !== "circle"))
@@ -27,13 +30,15 @@ function ChangingOptionsExample(args: SplitButtonProps) {
       >
         Remove Circle
       </button>
-      <button type="button" onClick={() => setOptions([])}>
+      <button className="btn btn-sm" type="button" onClick={() => setOptions([])}>
         Clear options
       </button>
-      <button type="button" onClick={() => setOptions(args.options)}>
+      <button className="btn btn-sm" type="button" onClick={() => setOptions(args.options)}>
         Restore options
       </button>
-      <p role="status">{lastAction ? `Added ${lastAction}` : "Choose a shape, then add it."}</p>
+      <p>
+        <output>{lastAction ? `Added ${lastAction}` : "Choose a shape, then add it."}</output>
+      </p>
     </div>
   );
 }

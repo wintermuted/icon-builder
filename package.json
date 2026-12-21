@@ -29,6 +29,7 @@
     "test:evals": "node --test evals/run.test.mjs",
     "test:preview": "node --test --test-concurrency=1 scripts/node/ensure-deps.test.mjs packages/preview-app/test/manifest-write.test.mjs packages/preview-app/test/manifest-mutations.test.mjs packages/preview-app/test/preview-editor.test.mjs packages/preview-app/test/shared-components.test.mjs packages/preview-app/test/shared-layouts.test.mjs packages/preview-app/test/project-organization.test.mjs packages/preview-app/test/asset-organization-dialog.test.mjs packages/preview-app/test/project-asset-view.test.mjs packages/preview-app/test/shared-primitives.test.mjs packages/preview-app/test/control-adapters.test.mjs packages/preview-app/test/editor-presentation.test.mjs packages/preview-app/test/vite-server.test.mjs",
     "test:canvas": "node --test --test-concurrency=1 packages/preview-app/test/canvas-service.test.mjs packages/preview-app/test/canvas-provider.test.mjs packages/preview-app/test/canvas-browser.test.mjs",
+    "test:a11y": "node --test --test-concurrency=1 packages/preview-app/test/accessibility.test.mjs",
     "install:deps": "node scripts/node/install-deps.mjs",
     "preview": "npm run ensure:deps && nx run preview-app:serve",
     "storybook": "nx run storybook:serve",
@@ -48,6 +49,7 @@
     "@wintermuted/ui-theme": "https://github.com/wintermuted/wintermuted-ui/releases/download/ui-theme%402.3.0/wintermuted-ui-theme-2.3.0.tgz"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@nx/js": "24.0.6",
     "@types/node": "^26.6.6",
     "@typescript/native": "npm:typescript@^7.0.2",

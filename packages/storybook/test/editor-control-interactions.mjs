@@ -110,7 +110,11 @@ export async function verifyEditorControlInteractions(page, base) {
   await menu.press("Escape");
   assert.equal(await page.locator("details").getAttribute("open"), null);
   await menu.click();
-  await page.getByRole("status").click();
+  // Click the status line's full-width paragraph, outside the open menu.
+  await page
+    .locator("p")
+    .filter({ has: page.getByRole("status") })
+    .click();
   assert.equal(await page.locator("details").getAttribute("open"), null);
 
   for (const id of ["disabled", "empty"]) {

@@ -2,6 +2,7 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "sortPackageJson": false,
   "ignorePatterns": [
+    ".oxlintrc.a11y.json",
     "node_modules/**",
     ".nx/**",
     "dist/**",
