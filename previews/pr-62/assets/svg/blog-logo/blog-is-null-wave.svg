@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Null Wave</title>
+  <desc>Opposite waves fall silent in a central cancellation interval.</desc>
+  <defs><clipPath id="interval"><path d="M0 0h52v128H0Zm76 0h52v128H76Z"/></clipPath></defs>
+  <g fill="none" stroke="#FFFFFF" stroke-width="8" clip-path="url(#interval)">
+    <path d="M8 64C24 12 40 12 64 64s40 52 56 0"/>
+    <path d="M8 64c16 52 32 52 56 0s40-52 56 0"/>
+  </g>
+  <path fill="#FFFFFF" d="M57 60h14v8H57Z"/>
+</svg>
