@@ -65,6 +65,9 @@ jobs:
         env:
           PREVIEW_TEST_BUNDLE: "1"
 
+      - name: Check the i18n catalogs and every page in the en-XA and en-Arab pseudo-locales
+        run: npm run test:i18n
+
       - name: Verify canvas lifecycle and collaborative editing
         run: npm run test:canvas
 

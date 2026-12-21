@@ -1,4 +1,25 @@
 import { Component, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+
+/** Shows the error card's heading, message and reload button. */
+function PreviewFailure({ error }: { error: Error }) {
+  const { t } = useTranslation();
+  return (
+    <main className="preview-content">
+      <section className="card">
+        <div className="card-header">
+          <h3>{t("components.errorBoundary.heading")}</h3>
+        </div>
+        <div className="card-body">
+          <p role="alert">{error.message}</p>
+          <button type="button" className="btn btn-sm" onClick={() => window.location.reload()}>
+            {t("components.errorBoundary.reload")}
+          </button>
+        </div>
+      </section>
+    </main>
+  );
+}
 
 /**
  * Shows its children, or an error card with a reload button if rendering them throws.
@@ -22,20 +43,6 @@ export class PreviewBoundary extends Component<{ children: ReactNode }, { error:
   /** Renders the children, or the error card once an error was caught. */
   render() {
     if (!this.state.error) return this.props.children;
-    return (
-      <main className="preview-content">
-        <section className="card">
-          <div className="card-header">
-            <h3>Preview failed</h3>
-          </div>
-          <div className="card-body">
-            <p role="alert">{this.state.error.message}</p>
-            <button type="button" className="btn btn-sm" onClick={() => window.location.reload()}>
-              Reload preview
-            </button>
-          </div>
-        </section>
-      </main>
-    );
+    return <PreviewFailure error={this.state.error} />;
   }
 }

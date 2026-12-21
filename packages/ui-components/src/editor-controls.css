@@ -131,7 +131,9 @@
   gap: 0.35rem;
   padding: 0.3rem 0.6rem;
   border: 1px solid var(--wm-color-border-strong);
-  border-radius: var(--wm-radius-xs) 0 0 var(--wm-radius-xs);
+  border-radius: 0;
+  border-start-start-radius: var(--wm-radius-xs);
+  border-end-start-radius: var(--wm-radius-xs);
   color: var(--wm-color-text);
   background: var(--wm-color-surface-strong);
   font: inherit;
@@ -155,8 +157,10 @@
   min-height: 1.85rem;
   padding: 0.3rem;
   border: 1px solid var(--wm-color-border-strong);
-  border-left: 0;
-  border-radius: 0 var(--wm-radius-xs) var(--wm-radius-xs) 0;
+  border-inline-start: 0;
+  border-radius: 0;
+  border-start-end-radius: var(--wm-radius-xs);
+  border-end-end-radius: var(--wm-radius-xs);
   color: var(--wm-color-text);
   background: var(--wm-color-surface-strong);
   list-style: none;
@@ -191,7 +195,7 @@
   position: absolute;
   z-index: 10;
   top: calc(100% + 0.25rem);
-  right: 0;
+  inset-inline-end: 0;
   display: grid;
   min-width: 8.5rem;
   padding: 0.25rem;
@@ -212,7 +216,7 @@
   background: transparent;
   font: inherit;
   font-size: 0.75rem;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .wm-split-button-option:hover,

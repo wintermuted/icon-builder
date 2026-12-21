@@ -1,4 +1,5 @@
 import type { DragEventHandler, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { buildProjectAssets, projectRouteHref, primaryProjectAsset } from "../project/model.js";
 import { appState } from "../app-state.js";
 import {
@@ -18,10 +19,11 @@ import type { Asset } from "../types.js";
  * `onNewProject` when the user wants to create a project.
  */
 export function Collection({ onNewProject }: { onNewProject(): void }) {
+  const { t } = useTranslation();
   return (
     <section id="logos">
       <div className="logos-section-header">
-        <h2 className="logos-section-title">Projects</h2>
+        <h2 className="logos-section-title">{t("home.projects")}</h2>
         <button
           id="new-project-btn"
           type="button"
@@ -29,23 +31,25 @@ export function Collection({ onNewProject }: { onNewProject(): void }) {
           onClick={onNewProject}
         >
           <Icon name="Plus" />
-          New Project
+          {t("home.newProject")}
         </button>
       </div>
-      <div id="logo-groups" className="logo-groups logo-groups--project" aria-label="Project list">
+      <div
+        id="logo-groups"
+        className="logo-groups logo-groups--project"
+        aria-label={t("home.projectList")}
+      >
         {Array.from(buildProjectAssets(appState.assetData), ([name, assets]) => {
           const asset = primaryProjectAsset(name, assets);
           return (
             <section key={name} className="logo-group">
               <div className="logo-group-header">
                 <h4>
-                  <a className="project-title-link" href={projectRouteHref(name)}>
+                  <a className="project-title-link" href={projectRouteHref(name)} translate="no">
                     {name}
                   </a>
                 </h4>
-                <p>
-                  {assets.length} item{assets.length === 1 ? "" : "s"}
-                </p>
+                <p>{t("home.itemCount", { count: assets.length })}</p>
               </div>
               {asset ? (
                 <ResponsiveGrid className="asset-grid">
@@ -55,9 +59,9 @@ export function Collection({ onNewProject }: { onNewProject(): void }) {
                         <a
                           className="project-icon-link"
                           href={projectRouteHref(name)}
-                          aria-label={`Open project page for ${name}`}
+                          aria-label={t("home.openProject", { name })}
                         >
-                          <img src={`../${asset.source}`} alt={asset.label} />
+                          <img src={`../${asset.source}`} alt={asset.label} translate="no" />
                         </a>
                       </PreviewSurface>
                     }
@@ -67,7 +71,7 @@ export function Collection({ onNewProject }: { onNewProject(): void }) {
                 <EmptyState className="project-empty-state">
                   <a href={projectRouteHref(name)} className="project-empty-cta">
                     <Icon name="ImagePlus" />
-                    <span>Add first asset</span>
+                    <span>{t("home.addFirstAsset")}</span>
                   </a>
                 </EmptyState>
               )}
@@ -102,15 +106,16 @@ export function AssetCard({
   };
   children?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const href = `#asset/${encodeURIComponent(asset.id)}`;
   const copyLink = async () => {
     const url = new URL(window.location.href);
     url.hash = href;
     try {
       await navigator.clipboard.writeText(url.href);
-      showToast("Asset link copied.");
+      showToast(t("home.assetCard.linkCopied"));
     } catch {
-      showToast("Unable to copy asset link.");
+      showToast(t("home.assetCard.linkCopyFailed"));
     }
   };
   return (
@@ -126,16 +131,17 @@ export function AssetCard({
             <img
               src={`../${asset.source}`}
               alt={asset.label}
+              translate="no"
               draggable={previewDrag ? false : undefined}
             />
           </PreviewSurface>
         </a>
       }
-      title={asset.label}
+      title={<span translate="no">{asset.label}</span>}
       titleHref={href}
       footer={
         <div className="asset-tile-footer">
-          <p>{asset.id}</p>
+          <p translate="no">{asset.id}</p>
           <div className="asset-tile-actions">
             {onFavoriteChange && (
               <IconActionButton
@@ -143,15 +149,19 @@ export function AssetCard({
                 icon="Star"
                 data-favorite-asset={asset.id}
                 aria-pressed={favorite}
-                label={`${favorite ? "Remove" : "Add"} ${asset.label} ${favorite ? "from" : "to"} favorites`}
+                label={
+                  favorite
+                    ? t("home.assetCard.removeFavorite", { label: asset.label })
+                    : t("home.assetCard.addFavorite", { label: asset.label })
+                }
                 onClick={onFavoriteChange}
               />
             )}
             <IconActionButton
               className="asset-copy-link btn btn-sm"
               icon="Copy"
-              label={`Copy ${asset.label} deep link`}
-              title="Copy asset deep link"
+              label={t("home.assetCard.copyLink", { label: asset.label })}
+              title={t("home.assetCard.copyLinkTitle")}
               onClick={copyLink}
             />
           </div>
@@ -159,7 +169,7 @@ export function AssetCard({
       }
     >
       <div className="asset-colors">
-        <span className="asset-colors-label">Colors</span>
+        <span className="asset-colors-label">{t("home.assetCard.colors")}</span>
         <AssetPalette asset={asset} />
       </div>
       {children}

@@ -1,3 +1,4 @@
+import i18n from "./i18n/config.js";
 import { appState } from "./app-state.js";
 import {
   assetModified,
@@ -85,7 +86,10 @@ async function request(path: string, input?: object) {
       : undefined,
   );
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || `Canvas request failed (${response.status}).`);
+  if (!response.ok)
+    throw new Error(
+      result.error || i18n.t("app.copilotCanvas.requestFailed", { status: response.status }),
+    );
   return result;
 }
 
@@ -138,12 +142,11 @@ async function writeDrafts() {
     try {
       await request("/~canvas/draft", input);
       draftFailure = "";
-      if (activeId === input.id && !saving)
-        status("Unsaved changes preserved. Save or discard before agent writes.");
+      if (activeId === input.id && !saving) status(i18n.t("app.copilotCanvas.draftPreserved"));
     } catch (error) {
       lastSnapshot = undefined;
       draftFailure = error.message;
-      status(`Draft could not be preserved: ${error.message}. Keep this panel open.`, true);
+      status(i18n.t("app.copilotCanvas.draftFailed", { message: error.message }), true);
     }
   }
 }
@@ -200,13 +203,13 @@ export async function prepareCanvasAsset(id: string) {
       assetModified.add(id);
       status(
         data.draft.revision === data.revision
-          ? "Recovered unsaved changes. Save or discard before agent writes."
-          : "Recovered draft conflicts with disk changes. Copy the draft before discarding it.",
+          ? i18n.t("app.copilotCanvas.recovered")
+          : i18n.t("app.copilotCanvas.recoveredConflict"),
         true,
       );
     } else {
       assetModified.delete(id);
-      status("Connected to Copilot canvas.");
+      status(i18n.t("app.copilotCanvas.connected"));
     }
     return true;
   });
@@ -243,8 +246,7 @@ export async function saveCanvasAsset(
   serialize: () => string,
   onSaved: (result: { source: string; revision: string }) => void,
 ) {
-  if (saving || preparing || !connected)
-    throw new Error("Wait for the canvas to reconnect or finish writing.");
+  if (saving || preparing || !connected) throw new Error(i18n.t("app.copilotCanvas.waitToSave"));
   freeze(true);
   snapshot();
   saving = true;
@@ -289,18 +291,20 @@ export function initializeCopilotCanvas() {
   recovery = document.createElement("button");
   recovery.type = "button";
   recovery.className = "btn btn-sm";
-  recovery.textContent = "Copy recovery SVG";
+  recovery.textContent = i18n.t("app.copilotCanvas.copyRecovery");
   recovery.onclick = () => {
     const svg = document.querySelector("#asset-primary-svg svg");
-    if (!svg) return status("No SVG is available to copy.", true);
+    if (!svg) return status(i18n.t("app.copilotCanvas.noSvg"), true);
     void navigator.clipboard
       .writeText(new XMLSerializer().serializeToString(svg))
-      .then(() => status("Copied the in-memory SVG. Keep it safe before reopening the canvas."))
-      .catch((error) => status(`Could not copy recovery SVG: ${error.message}`, true));
+      .then(() => status(i18n.t("app.copilotCanvas.recoveryCopied")))
+      .catch((error) =>
+        status(i18n.t("app.copilotCanvas.recoveryCopyFailed", { message: error.message }), true),
+      );
   };
   notice.append(statusText, recovery);
   document.body.append(notice);
-  status("Connecting to Icon Builder...");
+  status(i18n.t("app.copilotCanvas.connecting"));
   freeze(true);
   const nativeFetch = window.fetch.bind(window);
   window.fetch = (input, init) => {
@@ -353,10 +357,7 @@ export function initializeCopilotCanvas() {
   events.onerror = () => {
     connected = false;
     freeze(true);
-    status(
-      "Canvas disconnected. Copy recovery SVG before reopening if edits were not preserved.",
-      true,
-    );
+    status(i18n.t("app.copilotCanvas.disconnected"), true);
   };
   events.onmessage = (event) => {
     const data = JSON.parse(event.data);
@@ -364,7 +365,7 @@ export function initializeCopilotCanvas() {
       connected = true;
       preparing = data.preparing === true;
       syncFreeze();
-      status("Connected to Copilot canvas.");
+      status(i18n.t("app.copilotCanvas.connected"));
     } else if (data.type === "prepare") {
       preparing = true;
       syncFreeze();

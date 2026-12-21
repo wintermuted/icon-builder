@@ -3,12 +3,16 @@
   "sortPackageJson": false,
   "ignorePatterns": [
     ".oxlintrc.a11y.json",
+    ".oxlintrc.i18n.json",
     "node_modules/**",
     ".nx/**",
     "dist/**",
     "outputs/**",
     "package-lock.json",
     "scripts/lockfile-registry.mjs",
+    "packages/preview-app/src/i18n/pseudo-locale.ts",
+    "packages/preview-app/src/i18n/catalog-check.ts",
+    "packages/preview-app/test/pseudo-locale-page.ts",
     "manifests/assets.json",
     "preview/spec-index.json",
     "tools/fixtures/**"

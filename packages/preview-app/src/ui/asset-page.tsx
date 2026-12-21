@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { EditorPortals, EditorPresentation } from "../editor/presentation.js";
 import { appState } from "../app-state.js";
 import { renderAssetDetail } from "../views/asset-detail.js";
@@ -25,6 +26,7 @@ import {
  * draft, and shows an error if the asset can't be prepared.
  */
 export function AssetPage({ assetId }: { assetId: string }) {
+  const { t } = useTranslation();
   const [presentation] = useState(() => new EditorPresentation());
   const [failure, setFailure] = useState("");
   useLayoutEffect(() => {
@@ -50,7 +52,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
     return (
       <section role="alert">
         <p>{failure}</p>
-        <a href="#logos">Back to projects</a>
+        <a href="#logos">{t("asset.backToProjects")}</a>
       </section>
     );
   return (
@@ -59,15 +61,15 @@ export function AssetPage({ assetId }: { assetId: string }) {
       <PageHeader
         className="project-detail-header"
         titleRowClassName="project-detail-title-row"
-        title="Asset Detail"
+        title={t("asset.pageTitle")}
         titleId="asset-detail-title"
         leading={
           <a
             id="asset-project-link"
             href="#logos"
             className="project-title-action"
-            aria-label="Back to all assets"
-            title="Back to all assets"
+            aria-label={t("asset.backToAllAssets")}
+            title={t("asset.backToAllAssets")}
           >
             <Icon name="ArrowLeft" />
           </a>
@@ -84,11 +86,11 @@ export function AssetPage({ assetId }: { assetId: string }) {
                     if (svg)
                       void navigator.clipboard
                         .writeText(new XMLSerializer().serializeToString(svg))
-                        .then(() => showToast("Copied current SVG."))
+                        .then(() => showToast(t("asset.copiedSvg")))
                         .catch((error) => showToast(error.message));
                   }}
                 >
-                  Copy SVG
+                  {t("asset.copySvg")}
                 </button>
                 <button
                   type="button"
@@ -97,7 +99,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
                     void discardCanvasDraft().catch((error) => showToast(error.message));
                   }}
                 >
-                  Discard draft
+                  {t("asset.discardDraft")}
                 </button>
               </>
             )}
@@ -105,8 +107,8 @@ export function AssetPage({ assetId }: { assetId: string }) {
               id="asset-deep-link"
               className="project-deep-link"
               href={`#asset/${encodeURIComponent(assetId)}`}
-              title="Asset deep link"
-              aria-label="Asset deep link"
+              title={t("asset.deepLink")}
+              aria-label={t("asset.deepLink")}
             >
               <Icon name="Link" />
             </a>
@@ -115,10 +117,10 @@ export function AssetPage({ assetId }: { assetId: string }) {
               type="button"
               className="btn btn-sm btn-primary"
               disabled
-              title="Save asset changes"
+              title={t("asset.saveTitle")}
             >
               <Icon name="Save" />
-              Save
+              {t("asset.save")}
             </button>
           </>
         }
@@ -127,25 +129,25 @@ export function AssetPage({ assetId }: { assetId: string }) {
         <AnalysisPanel />
         <div id="asset-primary-preview" className="asset-primary-preview">
           <ActionGroup className="asset-preview-toolbar" justify="center">
-            <label htmlFor="asset-preview-size-select">Canvas size</label>
+            <label htmlFor="asset-preview-size-select">{t("asset.preview.canvasSize")}</label>
             <select
               id="asset-preview-size-select"
               className="wm-input"
-              aria-label="Canvas preview size"
+              aria-label={t("asset.preview.canvasSizeLabel")}
             />
             <ToggleButton id="asset-preview-size-list-toggle" pressed={false} icon="Grid2x2">
-              Compare sizes
+              {t("asset.preview.compareSizes")}
             </ToggleButton>
             <ToggleButton id="asset-grid-visibility-toggle" pressed={false}>
-              Show grid
+              {t("asset.preview.showGrid")}
             </ToggleButton>
             <ToggleButton id="asset-grid-snap-toggle" pressed={false}>
-              Snap to grid
+              {t("asset.preview.snapToGrid")}
             </ToggleButton>
             <FormField
               className="asset-grid-size-control"
               controlId="asset-grid-size-input"
-              label="Grid spacing"
+              label={t("asset.preview.gridSpacing")}
               inline
             >
               <input
@@ -154,7 +156,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
                 min="1"
                 step="1"
                 defaultValue="8"
-                aria-label="Grid spacing in SVG units"
+                aria-label={t("asset.preview.gridSpacingLabel")}
               />
             </FormField>
           </ActionGroup>
@@ -162,7 +164,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
             <figure
               id="asset-primary-svg"
               className="asset-primary-svg"
-              aria-label="Asset preview"
+              aria-label={t("asset.preview.label")}
             />
             <div id="asset-primary-guides" className="asset-primary-guides" hidden />
             <output id="asset-primary-tooltip" className="asset-primary-tooltip" hidden />
@@ -178,7 +180,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
             gap="0.65rem"
             mode="auto-fill"
             hidden
-            aria-label="All preview sizes"
+            aria-label={t("asset.preview.allSizes")}
           />
         </div>
         <LayerPanel />

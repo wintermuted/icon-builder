@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./.oxlintrc.jsdoc.json", "./.oxlintrc.a11y.json"],
+  "extends": ["./.oxlintrc.jsdoc.json", "./.oxlintrc.a11y.json", "./.oxlintrc.i18n.json"],
   "plugins": ["unicorn", "typescript", "oxc", "react"],
   "categories": {
     "correctness": "error"

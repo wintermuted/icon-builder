@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { ActionGroup, Dialog, FormField } from "@wm-asset-workflows/ui-components";
 import { showToast } from "../app-shell.js";
 import type { Asset } from "../types.js";
@@ -16,13 +17,14 @@ export function NewCollectionDialog({
   save,
   onClose,
 }: Pick<OrganizationProps, "busy" | "save"> & { asset: Asset; error: string; onClose(): void }) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [showError, setShowError] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
   const submittedName = name.trim();
   return (
     <Dialog
-      title="New collection"
+      title={t("newProject.collection.title")}
       initialFocus={nameInput}
       onClose={() => {
         if (!busy) onClose();
@@ -46,15 +48,18 @@ export function NewCollectionDialog({
             return;
           }
           onClose();
-          showToast(`${asset.label} added to ${submittedName}.`);
+          showToast(t("newProject.collection.added", { label: asset.label, name: submittedName }));
         }}
       >
         <FormField
-          label="Collection name"
+          label={t("newProject.collection.nameLabel")}
           hint={
-            <>
-              Add <strong>{asset.label}</strong> to the new collection.
-            </>
+            <Trans
+              t={t}
+              i18nKey="newProject.collection.hint"
+              values={{ label: asset.label }}
+              components={{ asset: <strong translate="no" /> }}
+            />
           }
           error={showError ? error : undefined}
           required
@@ -74,14 +79,14 @@ export function NewCollectionDialog({
         </FormField>
         <ActionGroup justify="flex-end">
           <button type="button" className="btn btn-sm" disabled={busy} onClick={onClose}>
-            Cancel
+            {t("newProject.collection.cancel")}
           </button>
           <button
             type="submit"
             className="btn btn-sm btn-primary"
             disabled={busy || !submittedName}
           >
-            {busy ? "Creating..." : "Create collection"}
+            {busy ? t("newProject.collection.creating") : t("newProject.collection.create")}
           </button>
         </ActionGroup>
       </form>

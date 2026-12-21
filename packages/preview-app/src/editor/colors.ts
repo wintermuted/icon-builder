@@ -1,4 +1,5 @@
 import { loadAssetColors } from "../svg/analysis.js";
+import i18n from "../i18n/config.js";
 
 /**
  * Shows a swatch for each explicit color in an asset's SVG, loading the colors asynchronously.
@@ -12,7 +13,7 @@ import { loadAssetColors } from "../svg/analysis.js";
  * whether it is now highlighted. When left out, swatches are not focusable or interactive.
  */
 export function renderAssetColorList(root, asset, onHighlight) {
-  root.textContent = "Loading...";
+  root.textContent = i18n.t("editor.loading");
   root.dataset.assetId = asset.id;
 
   loadAssetColors(asset.source)
@@ -20,7 +21,7 @@ export function renderAssetColorList(root, asset, onHighlight) {
       if (!root.isConnected || root.dataset.assetId !== asset.id) return;
       root.textContent = "";
       if (!colors.length) {
-        root.textContent = "No explicit colors";
+        root.textContent = i18n.t("editor.colors.none");
         return;
       }
       for (const color of colors) {
@@ -56,7 +57,7 @@ export function renderAssetColorList(root, asset, onHighlight) {
     })
     .catch(() => {
       if (root.isConnected && root.dataset.assetId === asset.id)
-        root.textContent = "Colors unavailable";
+        root.textContent = i18n.t("editor.colors.unavailable");
     });
 }
 
@@ -87,6 +88,7 @@ function createColorItem(color: string) {
   swatch.setAttribute("aria-hidden", "true");
   const name = document.createElement("span");
   name.className = "wm-sr-only";
+  name.translate = false;
   name.textContent = color;
   item.append(swatch, name);
   return item;

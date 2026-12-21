@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "./icon.js";
 
 /** Props for {@link FileDropzone}. */
@@ -35,10 +36,11 @@ export function FileDropzone({
   accept,
   multiple = false,
   disabled = false,
-  label = "Drop files here or choose files",
+  label,
   hint,
   onFilesSelected,
 }: FileDropzoneProps) {
+  const { t } = useTranslation();
   const generatedId = useId();
   const [dragging, setDragging] = useState(false);
   const depth = useRef(0);
@@ -79,7 +81,7 @@ export function FileDropzone({
         }}
       />
       <Icon name="ImageUp" />
-      <span>{label}</span>
+      <span>{label ?? t("components.fileDropzone.label")}</span>
       {hint && <small>{hint}</small>}
     </label>
   );

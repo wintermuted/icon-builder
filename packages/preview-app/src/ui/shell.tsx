@@ -8,6 +8,10 @@ import { ProjectPage } from "./project-page.js";
 import { SourcePage } from "./source-page.js";
 import { NewProject } from "./new-project.js";
 import { isCopilotCanvas } from "../copilot-canvas.js";
+import { useTranslation } from "react-i18next";
+
+/** The GitHub repository the footer links to, as `owner/name`. */
+const repoSlug = "wintermuted/icon-builder";
 
 /** Shows toast messages dispatched as `preview-toast` window events. */
 function AppToast() {
@@ -34,6 +38,7 @@ function AppToast() {
  * Copilot canvas shows a footer with the theme toggle.
  */
 export function PreviewApp() {
+  const { t } = useTranslation();
   const [route, setRoute] = useState(getRouteFromHash);
   const [theme, setTheme] = useState(() => {
     applyThemeFromQuery();
@@ -109,17 +114,20 @@ export function PreviewApp() {
                   <img
                     className="preview-brand-icon"
                     src="../assets/svg/wintermuted-brand/wm-wintermuted-mark-cube-outline-white.svg"
-                    alt="Wintermuted mark"
+                    alt={t("app.brandMarkAlt")}
                   />
                 )}
-                <span>Icon Builder</span>
+                <span translate="no">{t("app.productName")}</span>
               </h1>
             </div>
-            <nav className="docs-topbar-nav wm-app-nav-nowrap" aria-label="Primary navigation">
+            <nav
+              className="docs-topbar-nav wm-app-nav-nowrap"
+              aria-label={t("app.primaryNavigation")}
+            >
               {(
                 [
-                  ["logos", "Home"],
-                  ["diagrams", "About"],
+                  ["logos", t("app.nav.home")],
+                  ["diagrams", t("app.nav.about")],
                 ] as const
               ).map(([tab, label]) => (
                 <a
@@ -148,24 +156,26 @@ export function PreviewApp() {
             <div className="app-footer-inner">
               <a
                 className="docs-topbar-github app-footer-github"
-                href="https://github.com/wintermuted/icon-builder"
+                href={`https://github.com/${repoSlug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="View source on GitHub"
+                title={t("app.viewSource")}
               >
                 <Icon name="Github" />
-                <span>wintermuted/icon-builder</span>
+                <span translate="no">{repoSlug}</span>
               </a>
               <div className="docs-topbar-actions app-footer-actions">
                 <button
                   id="theme-toggle"
                   type="button"
                   className="docs-topbar-toggle"
-                  aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+                  aria-label={
+                    theme === "dark" ? t("app.theme.switchToLight") : t("app.theme.switchToDark")
+                  }
                   onClick={toggleTheme}
                 >
                   <Icon name={theme === "dark" ? "Sun" : "Moon"} />
-                  <span>{theme === "dark" ? "Light" : "Dark"}</span>
+                  <span>{theme === "dark" ? t("app.theme.light") : t("app.theme.dark")}</span>
                 </button>
               </div>
             </div>

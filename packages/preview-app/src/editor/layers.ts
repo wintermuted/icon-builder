@@ -12,6 +12,7 @@ import type { Asset, LayerController } from "../types.js";
 import { createLayerRow } from "./layer-row.js";
 import { createGroupTree } from "./group-tree.js";
 import type { EditorPresentation } from "./presentation.js";
+import i18n from "../i18n/config.js";
 
 /**
  * Shows an asset's elements panel, with its element tree, action bar and element editor, once
@@ -48,7 +49,7 @@ export function renderAssetLayers(
   presentation: EditorPresentation,
 ) {
   const revision = presentation.revision;
-  root.textContent = "Loading...";
+  root.textContent = i18n.t("editor.loading");
   root.dataset.assetId = asset.id;
   editorPanel.hidden = true;
   editorPanel.replaceChildren();
@@ -105,7 +106,7 @@ export function renderAssetLayers(
           createAssetElement(asset, shape, container, (newNumber) => {
             if (newNumber) assetPendingElementSelection.set(asset.id, newNumber);
             assetModified.add(asset.id);
-            showToast(`Added a new ${shape} element.`);
+            showToast(i18n.t("editor.actions.added", { shape }));
             onRefresh();
           });
         };
@@ -124,7 +125,9 @@ export function renderAssetLayers(
               if (combinedNumbers?.length)
                 assetPendingGroupFocus.set(asset.id, new Set(combinedNumbers));
               showToast(
-                `Combined ${combinedNumbers.length || combining.length} elements into a group.`,
+                i18n.t("editor.actions.combined", {
+                  count: combinedNumbers.length || combining.length,
+                }),
               );
               onRefresh();
             });
@@ -147,10 +150,10 @@ export function renderAssetLayers(
           clearButton.hidden = selection.size === 0;
           combineStatus.textContent =
             selection.size === 0
-              ? "Select 2 elements to combine."
+              ? i18n.t("editor.actions.selectTwo")
               : selection.size === 1
-                ? "Select one more element to combine."
-                : `${selection.size} selected. Ready to combine.`;
+                ? i18n.t("editor.actions.selectOneMore")
+                : i18n.t("editor.actions.readyToCombine", { count: selection.size });
         }
         const syncHighlight = () => {
           const highlightedLayerNumber =
@@ -277,7 +280,7 @@ export function renderAssetLayers(
         root.dataset.assetId === asset.id &&
         revision === presentation.revision
       )
-        root.textContent = "Element information unavailable";
+        root.textContent = i18n.t("editor.actions.unavailable");
     });
 
   return controller;

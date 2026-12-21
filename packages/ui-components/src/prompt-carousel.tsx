@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Ref } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "./icon.js";
 import { IconActionButton } from "./icon-action-button.js";
 import { CodeBlock } from "./code-block.js";
@@ -16,6 +17,7 @@ export interface PromptCarouselProps {
 
 /** Shows sample prompts one at a time, with buttons to move between them and copy one. */
 export function PromptCarousel({ prompts, idPrefix, copyButtonRef }: PromptCarouselProps) {
+  const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const [status, setStatus] = useState("");
   const activeIndex = Math.min(index, Math.max(0, prompts.length - 1));
@@ -27,15 +29,19 @@ export function PromptCarousel({ prompts, idPrefix, copyButtonRef }: PromptCarou
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(prompts[activeIndex]);
-      setStatus("Prompt copied.");
+      setStatus(t("components.promptCarousel.copied"));
     } catch {
-      setStatus("Copy failed. Select the prompt and copy it manually.");
+      setStatus(t("components.promptCarousel.copyFailed"));
     }
   };
   return (
     <div id={id("sample-prompts")} className="project-sample-prompts">
-      <CodeBlock id={id("sample-prompt")} className="project-prompt-sample">
-        {prompts[activeIndex] ?? "No prompts available."}
+      <CodeBlock
+        id={id("sample-prompt")}
+        className="project-prompt-sample"
+        translate={prompts[activeIndex] === undefined ? undefined : "no"}
+      >
+        {prompts[activeIndex] ?? t("components.promptCarousel.empty")}
       </CodeBlock>
       <div className="project-prompt-controls">
         <div className="project-prompt-navigation">
@@ -43,18 +49,21 @@ export function PromptCarousel({ prompts, idPrefix, copyButtonRef }: PromptCarou
             id={id("prompt-previous")}
             className="btn btn-sm"
             icon="ArrowLeft"
-            label="Previous sample prompt"
+            label={t("components.promptCarousel.previous")}
             disabled={prompts.length < 2}
             onClick={() => move(-1)}
           />
           <span id={id("prompt-count")} className="project-prompt-count" aria-live="polite">
-            {prompts.length ? activeIndex + 1 : 0} of {prompts.length}
+            {t("components.promptCarousel.position", {
+              position: prompts.length ? activeIndex + 1 : 0,
+              total: prompts.length,
+            })}
           </span>
           <IconActionButton
             id={id("prompt-next")}
             className="btn btn-sm"
             icon="ArrowRight"
-            label="Next sample prompt"
+            label={t("components.promptCarousel.next")}
             disabled={prompts.length < 2}
             onClick={() => move(1)}
           />
@@ -68,7 +77,7 @@ export function PromptCarousel({ prompts, idPrefix, copyButtonRef }: PromptCarou
           onClick={copy}
         >
           <Icon name="Copy" />
-          Copy Prompt
+          {t("components.promptCarousel.copy")}
         </button>
       </div>
       <p id={id("prompt-copy-status")} className="project-prompt-copy-status" aria-live="polite">

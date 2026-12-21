@@ -1,6 +1,13 @@
-import { SVG_PAINT_PROPERTIES, normalizeSvgColor, loadAssetSvgData } from "./analysis.js";
+import {
+  SVG_PAINT_PROPERTIES,
+  normalizeSvgColor,
+  loadAssetSvgData,
+  formatList,
+} from "./analysis.js";
 import { assetViewBoxEdits, assetSourceSizeEdits } from "./editor-state.js";
 import { applyAssetAccessibility, applyAssetLayerEdits } from "./apply-edits.js";
+import i18n from "../i18n/config.js";
+import { activeLanguage } from "../i18n/format.js";
 
 /** Returns whether any of an element's own paint properties is a color, given as normalized hex. */
 export function elementUsesSvgColor(element, color) {
@@ -95,20 +102,33 @@ export function setPrimarySvgMultiSelectHighlight(root, layerNumbers) {
 
 /** Returns a count of elements by shape, such as `2 paths, 1 rectangle`. */
 export function describeSvgRegions(elements) {
-  const labels = {
-    rect: "rectangle",
-    ellipse: "ellipse",
-    polyline: "polyline",
-    polygon: "polygon",
-  };
   const counts = new Map();
   for (const element of elements) {
-    const name = labels[element.localName] || element.localName;
-    counts.set(name, (counts.get(name) || 0) + 1);
+    counts.set(element.localName, (counts.get(element.localName) || 0) + 1);
   }
-  return Array.from(counts, ([name, count]) => `${count} ${name}${count === 1 ? "" : "s"}`).join(
-    ", ",
-  );
+  return formatList(Array.from(counts, ([name, count]) => describeRegion(name, count)));
+}
+
+/** Returns a count of one kind of shape element, such as `2 paths`. */
+function describeRegion(name: string, count: number) {
+  switch (name) {
+    case "path":
+      return i18n.t("asset.regions.path", { count });
+    case "rect":
+      return i18n.t("asset.regions.rect", { count });
+    case "circle":
+      return i18n.t("asset.regions.circle", { count });
+    case "ellipse":
+      return i18n.t("asset.regions.ellipse", { count });
+    case "line":
+      return i18n.t("asset.regions.line", { count });
+    case "polyline":
+      return i18n.t("asset.regions.polyline", { count });
+    case "polygon":
+      return i18n.t("asset.regions.polygon", { count });
+    default:
+      return i18n.t("asset.regions.element", { count, name });
+  }
 }
 
 /**
@@ -130,22 +150,34 @@ export function describeSvgLayers(elements) {
       ranges.push([layer, layer]);
     }
   }
-  const summary = ranges
-    .map(([start, end]) => (start === end ? String(start) : `${start}-${end}`))
-    .join(", ");
-  return `${layers.length === 1 ? "element" : "elements"} ${summary}`;
+  const summary = formatList(
+    ranges.map(([start, end]) =>
+      start === end ? String(start) : i18n.t("asset.regions.range", { start, end }),
+    ),
+  );
+  return i18n.t("asset.regions.layers", { count: layers.length, list: summary });
+}
+
+/** Returns a preview size in pixels as the number the reader sees, without digit grouping. */
+export function formatPreviewPixels(size: number) {
+  return new Intl.NumberFormat(activeLanguage(), { useGrouping: false }).format(size);
 }
 
 /** Returns the label for a preview size: `Fit width` or a pixel size such as `64px`. */
 export function previewSizeLabel(size) {
-  return size === "fit" ? "Fit width" : `${size}px`;
+  return size === "fit"
+    ? i18n.t("asset.preview.fitWidth")
+    : i18n.t("asset.preview.pixels", { size: formatPreviewPixels(size) });
 }
 
 /** Sets the preview's display size, in pixels or `fit` for the full width, and its label. */
 export function setAssetPrimarySvgSize(root, asset, size) {
   const cssSize = size === "fit" ? "100%" : `${size}px`;
   root.style.setProperty("--asset-preview-size", cssSize);
-  root.setAttribute("aria-label", `${asset.label} at ${previewSizeLabel(size)}`);
+  root.setAttribute(
+    "aria-label",
+    i18n.t("asset.preview.assetAtSize", { label: asset.label, size: previewSizeLabel(size) }),
+  );
 }
 
 /**
@@ -184,6 +216,6 @@ export function renderAssetPrimarySvg(root, asset, size = "fit") {
     })
     .catch(() => {
       if (root.isConnected && root.dataset.assetId === asset.id)
-        root.textContent = "Preview unavailable";
+        root.textContent = i18n.t("asset.preview.unavailable");
     });
 }

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { ReactNode, RefObject } from "react";
 import { Dialog as SharedDialog } from "@wintermuted/ui-react";
+import { useTranslation } from "react-i18next";
 import { IconActionButton } from "./icon-action-button.js";
 
 /** Props for {@link Dialog}. */
@@ -26,6 +27,7 @@ export interface DialogProps {
  * focused element when it unmounts.
  */
 export function Dialog({ id, title, titleId, children, initialFocus, onClose }: DialogProps) {
+  const { t } = useTranslation();
   useEffect(() => {
     initialFocus?.current?.focus();
   }, [initialFocus]);
@@ -38,7 +40,12 @@ export function Dialog({ id, title, titleId, children, initialFocus, onClose }: 
         titleId={titleId}
         onClose={onClose}
         closeAction={
-          <IconActionButton className="np-close" icon="X" label="Close" onClick={onClose} />
+          <IconActionButton
+            className="np-close"
+            icon="X"
+            label={t("components.dialog.close")}
+            onClick={onClose}
+          />
         }
         className="np-modal wm-card card"
         aria-modal="true"

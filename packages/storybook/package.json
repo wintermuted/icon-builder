@@ -9,9 +9,11 @@
   "dependencies": {
     "@wintermuted/ui-theme": "https://github.com/wintermuted/wintermuted-ui/releases/download/ui-theme%402.3.0/wintermuted-ui-theme-2.3.0.tgz",
     "@wm-asset-workflows/ui-components": "*",
+    "i18next": "^27.2.12",
     "mermaid": "12.3.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "10.6.7",

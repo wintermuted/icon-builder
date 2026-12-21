@@ -1,5 +1,5 @@
 import { reorderAssetLayer } from "../svg/mutations.js";
-import { createLayerPaintControls, opacityButtonLabel } from "./paint-controls.js";
+import { createLayerPaintControls, opacityButtonLabel, paintColorLabel } from "./paint-controls.js";
 import { normalizeSvgColor, resolveSvgPaint, enumerateElementAttributes } from "../svg/analysis.js";
 import { createSteppedNumberField, createGeometryField } from "./fields.js";
 import { updateAssetLayerEdits } from "../svg/apply-edits.js";
@@ -14,6 +14,12 @@ import {
   type PropertyListItem,
 } from "@wm-asset-workflows/ui-components";
 import { nativeControl } from "./presentation.js";
+import i18n from "../i18n/config.js";
+
+/** Returns an SVG attribute name as a label, marked as code so it isn't translated. */
+function attributeLabel(name: string) {
+  return createElement("span", { translate: "no" }, name);
+}
 
 /**
  * Creates the renderer for element rows in the elements panel. Each row has selection,
@@ -73,7 +79,7 @@ export function createLayerRow(
     number.textContent = String(layer.number);
     if (context.onHighlight) {
       number.type = "button";
-      number.setAttribute("aria-label", `Select element ${layer.number}`);
+      number.setAttribute("aria-label", i18n.t("editor.element.select", { number: layer.number }));
       number.setAttribute("aria-pressed", "false");
       number.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -94,8 +100,11 @@ export function createLayerRow(
     selectCheckbox.type = "checkbox";
     selectCheckbox.className = "asset-layer-select-input";
     selectCheckbox.checked = context.selection.has(layer.number);
-    selectCheckbox.setAttribute("aria-label", `Select element ${layer.number} for combining`);
-    selectLabel.title = `Select element ${layer.number} for combining`;
+    const selectForCombining = i18n.t("editor.element.selectForCombining", {
+      number: layer.number,
+    });
+    selectCheckbox.setAttribute("aria-label", selectForCombining);
+    selectLabel.title = selectForCombining;
     selectLabel.addEventListener("click", (event) => event.stopPropagation());
     selectCheckbox.addEventListener("click", (event) => event.stopPropagation());
     selectCheckbox.addEventListener("change", () => {
@@ -108,10 +117,12 @@ export function createLayerRow(
     const identity = document.createElement("div");
     identity.className = "asset-layer-identity";
     const elementName = document.createElement("code");
+    elementName.translate = false;
     elementName.textContent = layer.element;
     identity.appendChild(elementName);
     if (layer.id) {
       const id = document.createElement("code");
+      id.translate = false;
       id.textContent = `#${layer.id}`;
       identity.appendChild(id);
     }
@@ -121,7 +132,7 @@ export function createLayerRow(
     context.presentation.mount(
       reorder,
       createElement(ReorderControls, {
-        label: `element ${layer.number}`,
+        label: i18n.t("editor.element.reorderName", { number: layer.number }),
         className: "asset-layer-reorder",
         buttonClassName: "asset-layer-reorder-button",
         upDisabled: layer.number >= context.data.paintLayerCount,
@@ -156,7 +167,7 @@ export function createLayerRow(
       layerPaintControlsController.opacityEditorId,
     );
     layerPaintControlsController.opacityValue.setAttribute("aria-expanded", "false");
-    layerPaintControlsController.opacityValue.title = "Edit opacity";
+    layerPaintControlsController.opacityValue.title = i18n.t("editor.element.editOpacityTitle");
     layerPaintControlsController.opacityValue.innerHTML = `<i data-lucide="circle-gauge" aria-hidden="true"></i><span>${layerPaintControlsController.initialOpacity}</span>`;
     layerPaintControlsController.opacityValue.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -169,12 +180,12 @@ export function createLayerRow(
     const editorHeader = document.createElement("div");
     editorHeader.className = "asset-layer-edit-mode-header";
     const editorTitle = document.createElement("strong");
-    editorTitle.textContent = `Element ${layer.number}`;
+    editorTitle.textContent = i18n.t("editor.element.title", { number: layer.number });
     const closeButton = document.createElement("button");
     closeButton.type = "button";
     closeButton.className = "asset-layer-editor-close";
-    closeButton.setAttribute("aria-label", "Close element editor");
-    closeButton.title = "Close element editor";
+    closeButton.setAttribute("aria-label", i18n.t("editor.element.close"));
+    closeButton.title = i18n.t("editor.element.close");
     closeButton.innerHTML = '<i data-lucide="x" aria-hidden="true"></i>';
     editorHeader.append(editorTitle, closeButton);
     const strokeControls = document.createElement("div");
@@ -188,12 +199,12 @@ export function createLayerRow(
         layerPaintControlsController.currentEdits.paints.stroke ??
           resolveSvgPaint(layer.elementNode, "stroke", context.data.svg),
       ) || "#000000";
-    strokeInput.setAttribute("aria-label", `Element ${layer.number} stroke color`);
+    strokeInput.setAttribute("aria-label", paintColorLabel(layer.number, "stroke"));
     const { field: strokeWidthField } = createSteppedNumberField({
       presentation: context.presentation,
       value: currentAttrs["stroke-width"] ?? layer.elementNode.getAttribute("stroke-width") ?? "1",
       step: "0.01",
-      ariaLabel: `Element ${layer.number} stroke width`,
+      ariaLabel: i18n.t("editor.element.strokeWidth", { number: layer.number }),
       onChange: (next) => {
         if (next < 0) return;
         updateAssetLayerEdits(context.asset.id, layer.number, {
@@ -217,7 +228,7 @@ export function createLayerRow(
     const dimensions = document.createElement("div");
     dimensions.className = "asset-layer-dimensions";
     const dimensionsTitle = document.createElement("strong");
-    dimensionsTitle.textContent = "Dimensions";
+    dimensionsTitle.textContent = i18n.t("editor.element.dimensions");
     const dimensionAttributes = document.createElement("div");
     dimensionAttributes.style.display = "contents";
     const dimensionItems: PropertyListItem[] = [];
@@ -229,7 +240,7 @@ export function createLayerRow(
       if (GEOMETRY_ATTRIBUTES.has(name)) {
         const { field, input } = createGeometryField({
           value: currentAttrs[name] ?? value,
-          ariaLabel: `Element ${layer.number} ${name}`,
+          ariaLabel: i18n.t("editor.element.attribute", { number: layer.number, attribute: name }),
           onChange: (next) => {
             updateAssetLayerEdits(context.asset.id, layer.number, { attrs: { [name]: next } });
             context.onEdit?.(layer.number, assetLayerEdits.get(context.asset.id).get(layer.number));
@@ -243,7 +254,7 @@ export function createLayerRow(
           presentation: context.presentation,
           value: currentAttrs[name] ?? value,
           step,
-          ariaLabel: `Element ${layer.number} ${name}`,
+          ariaLabel: i18n.t("editor.element.attribute", { number: layer.number, attribute: name }),
           onChange: (next) => {
             updateAssetLayerEdits(context.asset.id, layer.number, {
               attrs: { [name]: String(next) },
@@ -253,7 +264,11 @@ export function createLayerRow(
         });
         description.appendChild(field);
       }
-      dimensionItems.push({ key: name, label: name, value: nativeControl(description) });
+      dimensionItems.push({
+        key: name,
+        label: attributeLabel(name),
+        value: nativeControl(description),
+      });
     };
     for (const [name, value] of enumerateElementAttributes(layer.element, layer.attributes)) {
       if (elementGeometryNames.has(name)) {
@@ -264,7 +279,11 @@ export function createLayerRow(
       description.style.display = "contents";
       if (name === "stroke") {
         description.appendChild(strokeControls);
-        attributeItems.push({ key: name, label: name, value: nativeControl(description) });
+        attributeItems.push({
+          key: name,
+          label: attributeLabel(name),
+          value: nativeControl(description),
+        });
         continue;
       }
       const isColorAttr = name === "fill" || name === "stroke";
@@ -278,10 +297,11 @@ export function createLayerRow(
         colorInput.type = "color";
         colorInput.className = "asset-layer-color-input";
         colorInput.value = normalizedColor;
-        colorInput.setAttribute("aria-label", `Element ${layer.number} ${name} color`);
+        colorInput.setAttribute("aria-label", paintColorLabel(layer.number, name));
         colorInput.addEventListener("click", (event) => event.stopPropagation());
         colorInput.addEventListener("keydown", (event) => event.stopPropagation());
         const valueText = document.createElement("code");
+        valueText.translate = false;
         valueText.textContent = normalizedColor;
         colorInput.addEventListener("input", () => {
           const nextValue = colorInput.value.toUpperCase();
@@ -302,7 +322,7 @@ export function createLayerRow(
           presentation: context.presentation,
           value: String(initialOpacity),
           step: "0.01",
-          ariaLabel: `Element ${layer.number} opacity`,
+          ariaLabel: i18n.t("editor.element.opacity", { number: layer.number }),
           onChange: (next) =>
             layerPaintControlsController.setOpacity(Math.min(1, Math.max(0, next))),
           onMount: (input) => {
@@ -316,7 +336,7 @@ export function createLayerRow(
           presentation: context.presentation,
           value: currentAttrs[name] ?? value,
           step,
-          ariaLabel: `Element ${layer.number} ${name}`,
+          ariaLabel: i18n.t("editor.element.attribute", { number: layer.number, attribute: name }),
           onChange: (next) => {
             updateAssetLayerEdits(context.asset.id, layer.number, {
               attrs: { [name]: String(next) },
@@ -326,9 +346,14 @@ export function createLayerRow(
         });
         description.appendChild(field);
       } else {
+        description.translate = false;
         description.textContent = value;
       }
-      attributeItems.push({ key: name, label: name, value: nativeControl(description) });
+      attributeItems.push({
+        key: name,
+        label: attributeLabel(name),
+        value: nativeControl(description),
+      });
     }
     context.presentation.mount(
       attributes,
@@ -348,10 +373,11 @@ export function createLayerRow(
     const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.className = "asset-layer-edit-button";
-    editButton.setAttribute("aria-label", `Edit element ${layer.number}`);
+    const editLabel = i18n.t("editor.element.edit", { number: layer.number });
+    editButton.setAttribute("aria-label", editLabel);
     editButton.setAttribute("aria-controls", layerEditor.id);
     editButton.setAttribute("aria-expanded", "false");
-    editButton.title = `Edit element ${layer.number}`;
+    editButton.title = editLabel;
     editButton.innerHTML = '<i data-lucide="pencil" aria-hidden="true"></i>';
     editButton.addEventListener("click", (event) => {
       event.stopPropagation();

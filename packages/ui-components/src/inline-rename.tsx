@@ -6,6 +6,7 @@ import type {
   HTMLAttributes,
   InputHTMLAttributes,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { StatusMessage } from "./status-message.js";
 
 /** Props for {@link InlineRename}. Other props are passed to the `form`. */
@@ -53,6 +54,7 @@ export function InlineRename({
   className = "wm-inline-rename",
   ...props
 }: InlineRenameProps) {
+  const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (open) {
@@ -72,10 +74,10 @@ export function InlineRename({
         onChange={(event) => onValueChange(event.target.value)}
       />
       <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
-        Save
+        {t("components.inlineRename.save")}
       </button>
       <button type="button" className="btn btn-sm" {...cancelButtonProps} onClick={onCancel}>
-        Cancel
+        {t("components.inlineRename.cancel")}
       </button>
       {status !== undefined && <StatusMessage {...statusProps}>{status}</StatusMessage>}
     </form>

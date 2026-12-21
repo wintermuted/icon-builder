@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { appState } from "../app-state.js";
 import {
   projectForAsset,
@@ -8,6 +9,7 @@ import {
   resolveSlotPreview,
 } from "../project/model.js";
 import { showToast } from "../app-shell.js";
+import { compareText } from "../i18n/format.js";
 import {
   EmptyState,
   EditorSidebar,
@@ -27,10 +29,11 @@ import { ProjectAssets } from "./project-prompts.js";
  * header is shown.
  */
 export function ProjectPage({ projectName }: { projectName: string }) {
+  const { t } = useTranslation();
   const meta = appState.projectMetaByName.get(projectName);
   const assets = appState.assetData
     .filter((asset) => projectForAsset(asset) === projectName)
-    .sort((a, b) => a.label.localeCompare(b.label));
+    .sort((a, b) => compareText(a.label, b.label));
   const found = !!meta || !!assets.length;
   const [steer, setSteer] = useState(() => normalizeProjectSteer(projectName));
   const [customColor, setCustomColor] = useState("#257375");
@@ -55,7 +58,7 @@ export function ProjectPage({ projectName }: { projectName: string }) {
           <div className="project-workspace-assets">
             <details className="project-slots-section project-collapsible-card" open>
               <summary>
-                <h4 id="project-slots-heading">Web and App Icon Slots</h4>
+                <h4 id="project-slots-heading">{t("project.slotsHeading")}</h4>
                 <Icon name="ChevronDown" />
               </summary>
               <div className="project-collapsible-body" aria-labelledby="project-slots-heading">
@@ -66,13 +69,13 @@ export function ProjectPage({ projectName }: { projectName: string }) {
                       <img
                         className="icon-slot-image"
                         src={preview.src}
-                        alt={`${slot.title} preview`}
+                        alt={t("project.slotPreviewAlt", { title: slot.title })}
                       />
                     );
                     return (
                       <article key={slot.id} className="icon-slot-card">
                         <div className="icon-slot-header">
-                          <h5>{slot.title}</h5>
+                          <h5 translate={slot.customTitle ? "no" : undefined}>{slot.title}</h5>
                           <p className="icon-slot-usage">{slot.usage}</p>
                         </div>
                         <div className="icon-slot-body">
@@ -85,15 +88,24 @@ export function ProjectPage({ projectName }: { projectName: string }) {
                               image
                             )
                           ) : preview.sourceType === "url" ? (
-                            <a href={preview.href} target="_blank" rel="noopener noreferrer">
+                            <a
+                              href={preview.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              translate="no"
+                            >
                               {preview.label}
                             </a>
                           ) : (
                             <EmptyState className="icon-slot-empty" compact>
-                              No source assigned
+                              {t("project.noSlotSource")}
                             </EmptyState>
                           )}
-                          {slot.note && <p className="icon-slot-note">{slot.note}</p>}
+                          {slot.note && (
+                            <p className="icon-slot-note" translate="no">
+                              {slot.note}
+                            </p>
+                          )}
                         </div>
                       </article>
                     );
@@ -104,31 +116,33 @@ export function ProjectPage({ projectName }: { projectName: string }) {
           </div>
           <EditorSidebar
             side="right"
-            label="Project guidance"
+            label={t("project.guidance")}
             storageKey="wm-assets-project-guidance-sidebar-collapsed"
           >
             <div className="project-workspace-guidance">
               <details className="project-grounding-section project-collapsible-card" open>
                 <summary>
-                  <h4 id="project-grounding-heading">Steering Source Material</h4>
+                  <h4 id="project-grounding-heading">{t("project.groundingHeading")}</h4>
                   <Icon name="ChevronDown" />
                 </summary>
                 <div
                   className="project-collapsible-body"
                   aria-labelledby="project-grounding-heading"
                 >
-                  <p>Upload reference images that should steer the design of generated assets.</p>
+                  <p>{t("project.groundingDescription")}</p>
                   <GroundingUpload projectName={projectName} />
                   <EmptyState
                     id="project-steer-empty"
                     compact
                     className={`project-steer-empty${steer.notes.length || steer.sources.length ? " is-hidden" : ""}`}
                   >
-                    No steering source material has been added for this project yet.
+                    {t("project.noSteering")}
                   </EmptyState>
                   <ul id="project-steer-notes" className="project-steer-notes">
                     {steer.notes.map((note, index) => (
-                      <li key={index}>{note}</li>
+                      <li key={index} translate="no">
+                        {note}
+                      </li>
                     ))}
                   </ul>
                   <ResponsiveGrid
@@ -150,7 +164,7 @@ export function ProjectPage({ projectName }: { projectName: string }) {
               </details>
               <details className="project-colors-section project-collapsible-card" open>
                 <summary>
-                  <h4 id="project-colors-heading">Colors</h4>
+                  <h4 id="project-colors-heading">{t("project.colorsHeading")}</h4>
                   <Icon name="ChevronDown" />
                 </summary>
                 <div className="project-collapsible-body" aria-labelledby="project-colors-heading">
@@ -161,11 +175,11 @@ export function ProjectPage({ projectName }: { projectName: string }) {
                       onSubmit={async (event) => {
                         event.preventDefault();
                         setBusy(true);
-                        setStatus("Adding color...");
+                        setStatus(t("project.addingColor"));
                         try {
                           await updateColor(customColor.toUpperCase(), true, true);
                           setStatus("");
-                          showToast(`${customColor.toUpperCase()} added to project favorites.`);
+                          showToast(t("project.colorAdded", { color: customColor.toUpperCase() }));
                         } catch (error) {
                           setStatus(error instanceof Error ? error.message : String(error));
                         } finally {
@@ -177,20 +191,24 @@ export function ProjectPage({ projectName }: { projectName: string }) {
                         id="project-custom-color-input"
                         type="color"
                         value={customColor}
-                        aria-label="Custom project color"
+                        aria-label={t("project.customColor")}
                         onChange={(event) => setCustomColor(event.target.value)}
                       />
-                      <output id="project-custom-color-value" htmlFor="project-custom-color-input">
+                      <output
+                        id="project-custom-color-value"
+                        htmlFor="project-custom-color-input"
+                        translate="no"
+                      >
                         {customColor.toUpperCase()}
                       </output>
                       <button
                         type="submit"
                         className="btn btn-sm"
-                        title="Add custom color"
+                        title={t("project.addCustomColor")}
                         disabled={busy}
                       >
                         <Icon name="Plus" />
-                        Add color
+                        {t("project.addColor")}
                       </button>
                     </form>
                   </div>

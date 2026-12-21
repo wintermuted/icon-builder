@@ -26,6 +26,8 @@ import {
   describeSvgRegions,
   describeSvgLayers,
   setAssetPrimarySvgSize,
+  formatPreviewPixels,
+  previewSizeLabel,
 } from "../svg/preview.js";
 import { renderAssetLayers } from "../editor/layers.js";
 import { applyAssetLayerEdits, applyAssetAccessibility } from "../svg/apply-edits.js";
@@ -34,6 +36,16 @@ import { renderAssetColorList, renderStaticAssetColorList } from "../editor/colo
 import { renderAssetDiagnostics } from "../editor/diagnostics.js";
 import type { EditorPresentation } from "../editor/presentation.js";
 import { isCopilotCanvas, saveCanvasAsset } from "../copilot-canvas.js";
+import i18n from "../i18n/config.js";
+
+/** Replaces a toggle button's content with a Lucide icon followed by text. */
+function setIconLabel(button: HTMLElement, icon: string, label: string) {
+  const iconElement = document.createElement("i");
+  iconElement.dataset.lucide = icon;
+  iconElement.setAttribute("aria-hidden", "true");
+  button.replaceChildren(iconElement, label);
+  if (typeof lucide !== "undefined") lucide.createIcons();
+}
 
 /**
  * Fills the asset detail page's DOM for an asset and wires up its editors, preview, palette,
@@ -143,11 +155,12 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
   if (!asset) {
     appState.activePrimaryLayerInteractionCleanup?.();
     appState.activePrimaryLayerInteractionCleanup = null;
-    title.textContent = "Asset not found";
+    title.textContent = i18n.t("asset.notFound");
+    title.removeAttribute("translate");
     deepLink.href = window.location.href;
     projectLink.href = "#logos";
-    projectLink.setAttribute("aria-label", "Back to all assets");
-    projectLink.title = "Back to all assets";
+    projectLink.setAttribute("aria-label", i18n.t("asset.backToAllAssets"));
+    projectLink.title = i18n.t("asset.backToAllAssets");
     overview.hidden = true;
     layersSection.hidden = true;
     layerActions.hidden = true;
@@ -165,7 +178,8 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     saveButton.disabled = true;
     try {
       const onSaved = (result) => {
-        if (result.failure || result.error) throw new Error(result.error || "Asset save failed");
+        if (result.failure || result.error)
+          throw new Error(result.error || i18n.t("asset.saveFailed"));
         assetSvgDataCache.delete(asset.source);
         assetLayerEdits.delete(asset.id);
         assetViewBoxEdits.delete(asset.id);
@@ -173,7 +187,7 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
         assetSourceSizeEdits.delete(asset.id);
         assetGroupEdits.delete(asset.id);
         assetModified.delete(asset.id);
-        showToast(`Saved ${result.source}.`);
+        showToast(i18n.t("asset.saved", { source: result.source }));
       };
       const serialize = () => new XMLSerializer().serializeToString(svg);
       if (isCopilotCanvas) await saveCanvasAsset(asset.id, serialize, onSaved);
@@ -189,7 +203,7 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
         onSaved(result);
       }
     } catch (error) {
-      showToast(error instanceof Error ? error.message : "Asset save failed");
+      showToast(error instanceof Error ? error.message : i18n.t("asset.saveFailed"));
     } finally {
       syncSaveButton();
     }
@@ -203,6 +217,7 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
       input.value = String(viewBox[index]);
     });
     viewBoxValue.textContent = viewBox.join(" ");
+    viewBoxValue.setAttribute("translate", "no");
   });
   const updateViewBox = () => {
     const viewBox = viewBoxInputs.map((input) => Number(input.value));
@@ -234,25 +249,26 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     viewBoxEditor.hidden = false;
   };
   title.textContent = asset.label;
+  title.setAttribute("translate", "no");
   deepLink.href = window.location.href;
-  deepLink.setAttribute("aria-label", `${asset.label} deep link`);
+  deepLink.setAttribute("aria-label", i18n.t("asset.labelDeepLink", { label: asset.label }));
   projectLink.href = projectRouteHref(projectName);
-  projectLink.setAttribute("aria-label", `Back to ${projectName}`);
-  projectLink.title = `Back to ${projectName}`;
+  projectLink.setAttribute("aria-label", i18n.t("asset.backTo", { name: projectName }));
+  projectLink.title = i18n.t("asset.backTo", { name: projectName });
   overview.hidden = false;
   layersSection.hidden = false;
   const previewSizes = uniqueSortedSizes(asset);
   const defaultPreviewSize = "fit";
   const fitOption = document.createElement("option");
   fitOption.value = "fit";
-  fitOption.textContent = "Fit width";
+  fitOption.textContent = previewSizeLabel("fit");
   fitOption.selected = true;
   previewSizeSelect.replaceChildren(
     fitOption,
     ...previewSizes.map((size) => {
       const option = document.createElement("option");
       option.value = String(size);
-      option.textContent = `${size}px`;
+      option.textContent = previewSizeLabel(size);
       return option;
     }),
   );
@@ -298,11 +314,19 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     const regions = setPrimarySvgColorHighlight(primarySvg, color, highlighted);
     highlightStatus.textContent =
       highlighted && regions.length
-        ? `${describeSvgRegions(regions)} highlighted for ${color}; ${describeSvgLayers(regions)}.`
+        ? i18n.t("asset.analysis.colorHighlight", {
+            regions: describeSvgRegions(regions),
+            color,
+            layers: describeSvgLayers(regions),
+          })
         : "";
   });
   const projectPalette = normalizeProjectSteer(projectName).favoriteColors;
-  renderStaticAssetColorList(projectColorsList, projectPalette, "No project favorites");
+  renderStaticAssetColorList(
+    projectColorsList,
+    projectPalette,
+    i18n.t("asset.analysis.noProjectFavorites"),
+  );
   const renderCustomColors = () => {
     renderStaticAssetColorList(customColorsList, assetCustomColors.get(asset.id) || []);
   };
@@ -350,9 +374,7 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     primaryCanvas.hidden = false;
     sizeGrid.hidden = true;
     previewSizeListToggle.setAttribute("aria-pressed", "false");
-    previewSizeListToggle.innerHTML =
-      '<i data-lucide="grid-2x2" aria-hidden="true"></i>Compare sizes';
-    if (typeof lucide !== "undefined") lucide.createIcons();
+    setIconLabel(previewSizeListToggle, "grid-2x2", i18n.t("asset.preview.compareSizes"));
   };
 
   previewSizeSelect.onchange = () =>
@@ -362,17 +384,20 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     primaryCanvas.hidden = !showingList;
     sizeGrid.hidden = showingList;
     previewSizeListToggle.setAttribute("aria-pressed", String(!showingList));
-    previewSizeListToggle.innerHTML = showingList
-      ? '<i data-lucide="grid-2x2" aria-hidden="true"></i>Compare sizes'
-      : '<i data-lucide="square" aria-hidden="true"></i>Back to canvas';
-    if (typeof lucide !== "undefined") lucide.createIcons();
+    if (showingList)
+      setIconLabel(previewSizeListToggle, "grid-2x2", i18n.t("asset.preview.compareSizes"));
+    else setIconLabel(previewSizeListToggle, "square", i18n.t("asset.preview.backToCanvas"));
   };
 
   for (const size of previewSizes) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "size-preview-card";
-    card.setAttribute("aria-label", `Show ${asset.label} at ${size}px on the canvas`);
+    const pixels = formatPreviewPixels(size);
+    card.setAttribute(
+      "aria-label",
+      i18n.t("asset.preview.showAtPixels", { label: asset.label, size: pixels }),
+    );
 
     const displaySize = Math.min(size, 220);
     const frameSize = Math.max(displaySize + 32, 120);
@@ -383,11 +408,11 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
 
     const img = document.createElement("img");
     img.src = `../${asset.source}`;
-    img.alt = `${asset.label} at ${size}px`;
+    img.alt = i18n.t("asset.preview.assetAtPixels", { label: asset.label, size: pixels });
 
     const caption = document.createElement("p");
     caption.className = "size-preview-caption";
-    caption.textContent = `${size}px`;
+    caption.textContent = previewSizeLabel(size);
 
     frame.appendChild(img);
     card.appendChild(frame);

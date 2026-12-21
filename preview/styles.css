@@ -47,7 +47,7 @@ html {
 }
 
 .app-footer-actions {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 .preview-shell:has(#asset-detail:not(.is-hidden)) {
@@ -289,6 +289,7 @@ html {
   position: absolute;
   z-index: 2;
   bottom: calc(100% + 0.35rem);
+  /* Physical so the translate below centers the tooltip in both directions. */
   left: 50%;
   padding: 0.2rem 0.35rem;
   border: 1px solid var(--wm-color-border-strong);
@@ -411,7 +412,7 @@ html {
 }
 
 #asset-save-button {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .project-detail-title-row {
@@ -443,6 +444,10 @@ html {
 .project-title-action svg {
   width: 1rem;
   height: 1rem;
+}
+
+:dir(rtl) .project-title-action .lucide-arrow-left {
+  transform: scaleX(-1);
 }
 
 .asset-back-link {
@@ -499,7 +504,7 @@ html {
 .asset-detail-sidebar-content {
   flex: 1 1 auto;
   min-height: 0;
-  padding-right: 0.35rem;
+  padding-inline-end: 0.35rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   transition:
@@ -536,6 +541,18 @@ html {
 .asset-detail-sidebar-toggle svg {
   width: 0.95rem;
   height: 0.95rem;
+}
+
+/* The sidebars swap sides in right-to-left layouts, so their panel icons mirror too. */
+:dir(rtl)
+  .asset-detail-sidebar-toggle
+  :is(
+    .lucide-panel-left-open,
+    .lucide-panel-left-close,
+    .lucide-panel-right-open,
+    .lucide-panel-right-close
+  ) {
+  transform: scaleX(-1);
 }
 
 .asset-detail-sidebar.is-collapsed {
@@ -681,6 +698,8 @@ html {
   display: none;
 }
 
+/* Canvas guides and handles stay physical: script places them with `left` and `top` in the
+   SVG's screen coordinates, which don't mirror in right-to-left layouts. */
 .asset-alignment-guide {
   position: absolute;
   background: #00e5ff;
@@ -811,6 +830,7 @@ html {
 .asset-primary-shape-mode {
   position: absolute;
   top: 0.5rem;
+  /* Physical so the translate below centers the badge in both directions. */
   left: 50%;
   z-index: 8;
   display: flex;
@@ -1189,7 +1209,7 @@ html {
 }
 
 .asset-detail-layers > summary span {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--wm-color-text-muted);
   font-size: 0.75rem;
 }
@@ -1307,6 +1327,10 @@ html {
   height: 0.85rem;
 }
 
+:dir(rtl) .asset-element-group-collapse-button .lucide-chevron-right {
+  transform: scaleX(-1);
+}
+
 .asset-element-group-collapse-button:hover,
 .asset-element-group-collapse-button:focus-visible {
   color: var(--wm-color-accent);
@@ -1323,8 +1347,8 @@ html {
 }
 
 .asset-element-group-children {
-  padding-left: 0.7rem;
-  border-left: 1px solid var(--wm-color-border-strong);
+  padding-inline-start: 0.7rem;
+  border-inline-start: 1px solid var(--wm-color-border-strong);
 }
 
 .asset-detail-layers li {
@@ -1472,7 +1496,7 @@ html {
   background: transparent;
   font: inherit;
   font-variant-numeric: tabular-nums;
-  text-align: left;
+  text-align: start;
 }
 
 button.asset-layer-number {
@@ -1566,7 +1590,7 @@ button.asset-layer-number {
   color: var(--wm-color-text-muted);
   background: var(--wm-color-surface-solid);
   cursor: pointer;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .asset-layer-edit-button:hover,
@@ -1613,7 +1637,7 @@ button.asset-layer-number {
 
 .asset-element-group-opacity {
   width: 3.5rem;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .asset-layer-editor-panel {
@@ -1780,7 +1804,7 @@ button.asset-layer-number {
   .asset-detail-sidebar-content {
     flex: initial;
     min-height: initial;
-    padding-right: 0;
+    padding-inline-end: 0;
     overflow-y: visible;
   }
 
@@ -1914,7 +1938,7 @@ button.asset-layer-number {
   display: block;
   width: 100%;
   min-height: 44px;
-  text-align: left;
+  text-align: start;
 }
 
 .project-asset-grouping-menu button[aria-checked="true"] {
@@ -2340,6 +2364,10 @@ button.asset-layer-number {
   transform: rotate(-90deg);
 }
 
+:dir(rtl) .project-collapsible-card:not([open]) > summary > svg {
+  transform: rotate(90deg);
+}
+
 .project-collapsible-card > summary:focus-visible {
   outline: 2px solid var(--wm-color-accent);
   outline-offset: 0.3rem;
@@ -2359,13 +2387,13 @@ button.asset-layer-number {
 }
 
 .project-assets-section > summary {
-  padding-right: 8.75rem;
+  padding-inline-end: 8.75rem;
 }
 
 .project-assets-header-action {
   position: absolute;
   top: -0.35rem;
-  right: 1.75rem;
+  inset-inline-end: 1.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -2397,7 +2425,7 @@ button.asset-layer-number {
 
 .project-documentation-links {
   margin: 0;
-  padding-left: 1.1rem;
+  padding-inline-start: 1.1rem;
   display: grid;
   gap: 0.35rem;
   font-size: 0.84rem;
@@ -2465,7 +2493,8 @@ button.asset-layer-number {
 .project-favorite-color {
   gap: 0.35rem;
   min-height: 2rem;
-  padding: 0.25rem 0.3rem 0.25rem 0.25rem;
+  padding-block: 0.25rem;
+  padding-inline: 0.25rem 0.3rem;
   border: 1px solid var(--wm-color-border);
   border-radius: var(--wm-radius-xs);
   background: var(--wm-color-surface-strong);
@@ -2547,7 +2576,8 @@ button.asset-layer-number {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.45rem 0.2rem 0.25rem;
+  padding-block: 0.2rem;
+  padding-inline: 0.25rem 0.45rem;
   border: 1px solid var(--wm-color-border);
   border-radius: var(--wm-radius-xs);
   background: var(--wm-color-surface);
@@ -2580,7 +2610,7 @@ button.asset-layer-number {
   position: absolute;
   z-index: 5;
   bottom: calc(100% + 0.4rem);
-  left: 0;
+  inset-inline-start: 0;
   min-width: 12rem;
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--wm-color-border-strong);
@@ -2600,8 +2630,7 @@ button.asset-layer-number {
 .project-icon-color-tooltip::before {
   position: absolute;
   top: 100%;
-  right: 0;
-  left: 0;
+  inset-inline: 0;
   height: 0.5rem;
   content: "";
 }
@@ -2658,7 +2687,7 @@ button.asset-layer-number {
   }
 
   .project-custom-color-form .btn {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 }
 
@@ -2731,7 +2760,8 @@ button.asset-layer-number {
 }
 
 .project-steer-notes {
-  margin: 0 0 0.75rem 1rem;
+  margin-block: 0 0.75rem;
+  margin-inline: 1rem 0;
   padding: 0;
 }
 
@@ -2953,7 +2983,8 @@ button.asset-layer-number {
   margin-bottom: 0;
 }
 .np-instructions ul {
-  margin: 0.25rem 0 0.5rem 1.1rem;
+  margin-block: 0.25rem 0.5rem;
+  margin-inline: 1.1rem 0;
   padding: 0;
 }
 
@@ -2988,7 +3019,8 @@ button.asset-layer-number {
 }
 
 .np-created-items {
-  margin: 0.25rem 0 0 1.1rem;
+  margin-block: 0.25rem 0;
+  margin-inline: 1.1rem 0;
   padding: 0;
   font-size: 0.875rem;
   display: flex;
@@ -3029,7 +3061,8 @@ button.asset-layer-number {
 }
 
 .np-resource-links ul {
-  margin: 0.25rem 0 0 1.1rem;
+  margin-block: 0.25rem 0;
+  margin-inline: 1.1rem 0;
   padding: 0;
   display: flex;
   flex-direction: column;

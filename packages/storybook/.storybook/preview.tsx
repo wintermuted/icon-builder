@@ -1,5 +1,6 @@
 import { useLayoutEffect } from "react";
 import type { Preview } from "@storybook/react-vite";
+import "./i18n";
 import "@wintermuted/ui-theme/index.css";
 import "@wm-asset-workflows/ui-components/styles.css";
 import "../../../preview/styles.css";

@@ -1,3 +1,4 @@
+import "../src/i18n/config.ts";
 import { useCallback, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@wintermuted/ui-theme/index.css";

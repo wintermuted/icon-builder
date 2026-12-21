@@ -1,9 +1,38 @@
 import { parseSvgViewBox } from "../svg/geometry.js";
 import { assetSourceSizeEdits, assetAccessibilityEdits } from "../svg/editor-state.js";
 import { loadAssetSvgData } from "../svg/analysis.js";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { EditableValue, PropertyList } from "@wm-asset-workflows/ui-components";
 import type { EditorPresentation } from "./presentation.js";
+import i18n from "../i18n/config.js";
+import { activeLanguage } from "../i18n/format.js";
+
+/**
+ * Formats a number in the active language without digit grouping, keeping at least
+ * `minimumFractionDigits` and up to `maximumFractionDigits` decimal places (all by default).
+ */
+function formatNumber(value: number, minimumFractionDigits = 0, maximumFractionDigits = 20) {
+  return new Intl.NumberFormat(activeLanguage(), {
+    useGrouping: false,
+    minimumFractionDigits,
+    maximumFractionDigits,
+  }).format(value);
+}
+
+/** Returns a source width and height as text, such as `24 × 24`. */
+function formatSourceSize(width: number, height: number) {
+  return i18n.t("editor.sourceSize.value", {
+    width: formatNumber(width),
+    height: formatNumber(height),
+  });
+}
+
+/** Returns a file size as text: in bytes below 1 KB, otherwise in kilobytes to 1 decimal place. */
+function formatByteSize(bytes: number) {
+  return bytes < 1024
+    ? i18n.t("editor.diagnostics.bytes", { size: formatNumber(bytes) })
+    : i18n.t("editor.diagnostics.kilobytes", { size: formatNumber(bytes / 1024, 1, 1) });
+}
 
 /**
  * Shows the asset's source size with an inline editor for its width and height, inserted into
@@ -39,8 +68,8 @@ export function renderAssetSourceSizeEditor(
   summary.dataset.sourceSizeSummary = "";
   const formattedValue =
     Number.isFinite(sourceSize.width) && Number.isFinite(sourceSize.height)
-      ? `${sourceSize.width} × ${sourceSize.height}`
-      : "Not defined";
+      ? formatSourceSize(sourceSize.width, sourceSize.height)
+      : i18n.t("editor.notDefined");
 
   const editor = document.createElement("div");
   editor.className = "asset-accessibility-editor";
@@ -48,12 +77,12 @@ export function renderAssetSourceSizeEditor(
   editor.hidden = true;
   const form = document.createElement("form");
   const heading = document.createElement("strong");
-  heading.textContent = "Edit source size";
+  heading.textContent = i18n.t("editor.sourceSize.edit");
   const widthInput = document.createElement("input");
   const heightInput = document.createElement("input");
   for (const [input, name] of [
-    [widthInput, "Source width"],
-    [heightInput, "Source height"],
+    [widthInput, i18n.t("editor.sourceSize.widthInput")],
+    [heightInput, i18n.t("editor.sourceSize.heightInput")],
   ]) {
     input.type = "number";
     input.min = "0.01";
@@ -62,28 +91,28 @@ export function renderAssetSourceSizeEditor(
     input.setAttribute("aria-label", name);
   }
   const widthLabel = document.createElement("label");
-  widthLabel.textContent = "Width";
+  widthLabel.textContent = i18n.t("editor.sourceSize.width");
   widthLabel.appendChild(widthInput);
   const heightLabel = document.createElement("label");
-  heightLabel.textContent = "Height";
+  heightLabel.textContent = i18n.t("editor.sourceSize.height");
   heightLabel.appendChild(heightInput);
   const actions = document.createElement("div");
   actions.className = "asset-accessibility-actions";
   const cancel = document.createElement("button");
   cancel.type = "button";
-  cancel.textContent = "Cancel";
+  cancel.textContent = i18n.t("editor.cancel");
   const apply = document.createElement("button");
   apply.type = "submit";
-  apply.textContent = "Apply";
+  apply.textContent = i18n.t("editor.apply");
   actions.append(cancel, apply);
   form.append(heading, widthLabel, heightLabel, actions);
   editor.appendChild(form);
   presentation.mount(
     summary,
     createElement(EditableValue, {
-      label: "Source size",
+      label: i18n.t("editor.sourceSize.label"),
       value: formattedValue,
-      editLabel: "Edit source size",
+      editLabel: i18n.t("editor.sourceSize.edit"),
       className: "asset-accessibility-summary",
       editButtonProps: { className: "asset-accessibility-edit" },
       onEdit: () => {
@@ -110,7 +139,7 @@ export function renderAssetSourceSizeEditor(
     if (!form.reportValidity()) return;
     const next = { width: Number(widthInput.value), height: Number(heightInput.value) };
     assetSourceSizeEdits.set(asset.id, next);
-    value.textContent = `${next.width} × ${next.height}`;
+    value.textContent = formatSourceSize(next.width, next.height);
     onChange?.(next);
     editor.hidden = true;
   });
@@ -139,7 +168,7 @@ export function renderAssetDiagnostics(
   presentation: EditorPresentation,
 ) {
   const revision = presentation.revision;
-  root.textContent = "Loading...";
+  root.textContent = i18n.t("editor.loading");
   root.dataset.assetId = asset.id;
 
   loadAssetSvgData(asset.source)
@@ -176,36 +205,40 @@ export function renderAssetDiagnostics(
         editor.hidden = true;
         const form = document.createElement("form");
         const heading = document.createElement("strong");
-        heading.textContent = "Edit accessibility";
+        heading.textContent = i18n.t("editor.accessibility.heading");
         const titleLabel = document.createElement("label");
-        titleLabel.textContent = "Accessible title";
+        titleLabel.textContent = i18n.t("editor.accessibility.title");
         const titleInput = document.createElement("input");
         titleInput.type = "text";
-        titleInput.setAttribute("aria-label", "Accessible title");
+        titleInput.setAttribute("aria-label", i18n.t("editor.accessibility.title"));
         titleLabel.appendChild(titleInput);
         const descriptionLabel = document.createElement("label");
-        descriptionLabel.textContent = "Description";
+        descriptionLabel.textContent = i18n.t("editor.accessibility.description");
         const descriptionInput = document.createElement("textarea");
         descriptionInput.rows = 2;
-        descriptionInput.setAttribute("aria-label", "Accessible description");
+        descriptionInput.setAttribute(
+          "aria-label",
+          i18n.t("editor.accessibility.descriptionInput"),
+        );
         descriptionLabel.appendChild(descriptionInput);
         const actions = document.createElement("div");
         actions.className = "asset-accessibility-actions";
         const cancelButton = document.createElement("button");
         cancelButton.type = "button";
-        cancelButton.textContent = "Cancel";
+        cancelButton.textContent = i18n.t("editor.cancel");
         const applyButton = document.createElement("button");
         applyButton.type = "submit";
-        applyButton.textContent = "Apply";
+        applyButton.textContent = i18n.t("editor.apply");
         actions.append(cancelButton, applyButton);
         form.append(heading, titleLabel, descriptionLabel, actions);
         editor.appendChild(form);
         presentation.mount(
           summary,
           createElement(EditableValue, {
-            label: "Accessibility",
-            value: accessibility.title || "No title or description",
-            editLabel: "Edit accessible title and description",
+            label: i18n.t("editor.accessibility.label"),
+            value: accessibility.title || i18n.t("editor.accessibility.empty"),
+            valueProps: accessibility.title ? { translate: "no" } : undefined,
+            editLabel: i18n.t("editor.accessibility.edit"),
             className: "asset-accessibility-summary",
             editButtonProps: { className: "asset-accessibility-edit" },
             onEdit: () => {
@@ -236,29 +269,48 @@ export function renderAssetDiagnostics(
             description: descriptionInput.value.trim(),
           };
           assetAccessibilityEdits.set(asset.id, next);
-          summaryValue.textContent = next.title || "No title or description";
+          summaryValue.textContent = next.title || i18n.t("editor.accessibility.empty");
+          if (next.title) summaryValue.setAttribute("translate", "no");
+          else summaryValue.removeAttribute("translate");
           onAccessibilityChange?.(next);
           closeEditor();
         });
-        const diagnostics = [
-          ["Elements", `${data.paintLayerCount} primitives`],
-          ["Element order", "DOM order, bottom → top"],
-          ["Topmost element", data.topmostLayer],
+        const diagnostics: [string, ReactNode][] = [
           [
-            "Paths",
-            `${data.pathCount} (${data.closedPathCount} closed, ${data.pathCount - data.closedPathCount} open)`,
+            i18n.t("editor.diagnostics.elements"),
+            i18n.t("editor.diagnostics.elementCount", { count: data.paintLayerCount }),
           ],
-          ["Path subpaths", String(data.pathSubpathCount)],
-          ["Path commands", String(data.pathCommandCount)],
           [
-            "Groups",
-            data.groupCount ? `${data.groupCount} (max depth ${data.maxGroupDepth})` : "None",
+            i18n.t("editor.diagnostics.elementOrder"),
+            i18n.t("editor.diagnostics.elementOrderValue"),
           ],
-          ["Effects", data.effects],
           [
-            "File size",
-            data.byteSize < 1024 ? `${data.byteSize} B` : `${(data.byteSize / 1024).toFixed(1)} KB`,
+            i18n.t("editor.diagnostics.topmostElement"),
+            data.paintLayerCount
+              ? createElement("span", { translate: "no" }, data.topmostLayer)
+              : i18n.t("editor.none"),
           ],
+          [
+            i18n.t("editor.diagnostics.paths"),
+            i18n.t("editor.diagnostics.pathCount", {
+              total: data.pathCount,
+              closed: data.closedPathCount,
+              open: data.pathCount - data.closedPathCount,
+            }),
+          ],
+          [i18n.t("editor.diagnostics.pathSubpaths"), formatNumber(data.pathSubpathCount)],
+          [i18n.t("editor.diagnostics.pathCommands"), formatNumber(data.pathCommandCount)],
+          [
+            i18n.t("editor.diagnostics.groups"),
+            data.groupCount
+              ? i18n.t("editor.diagnostics.groupCount", {
+                  count: data.groupCount,
+                  depth: data.maxGroupDepth,
+                })
+              : i18n.t("editor.none"),
+          ],
+          [i18n.t("editor.diagnostics.effects"), data.effects],
+          [i18n.t("editor.diagnostics.fileSize"), formatByteSize(data.byteSize)],
         ];
         presentation.mount(
           root,
@@ -279,6 +331,6 @@ export function renderAssetDiagnostics(
         root.dataset.assetId === asset.id &&
         revision === presentation.revision
       )
-        root.textContent = "Diagnostics unavailable";
+        root.textContent = i18n.t("editor.diagnostics.unavailable");
     });
 }

@@ -1,0 +1,130 @@
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { after, before, test } from "node:test";
+import { chromium } from "playwright";
+import { startPreviewTestServer } from "./preview-test-server.mjs";
+import { expectPseudoLocalized, findPseudoLocaleProblems } from "./pseudo-locale-page.ts";
+
+// Every page the preview app has, relative to the preview's base path. There's no sign-in, so the
+// pseudo-locale check visits all of them. Add each new page here.
+const projectHash = "project/Fixture%20Project";
+const routes = [
+  { name: "home", path: "./#logos", ready: "#new-project-btn" },
+  { name: "about", path: "./#diagrams", ready: "#diagram-grid .mermaid svg" },
+  { name: "project", path: `./#${projectHash}`, ready: "#project-asset-grid article" },
+  {
+    name: "asset editor",
+    path: "./#asset/fixture",
+    ready: "#asset-detail-layers .asset-layer-number",
+  },
+  {
+    name: "steering source",
+    path: `./#source/Fixture%20Project/${encodeURIComponent("assets/svg/steering.svg")}`,
+    ready: "#source-detail-image",
+  },
+];
+// States reached from a page that change what it shows, checked again once they're open.
+const states = [
+  {
+    name: "new project dialog",
+    route: "home",
+    async open(page) {
+      await page.locator("#new-project-btn").click();
+      await page.getByRole("dialog").waitFor();
+    },
+  },
+  {
+    name: "asset organization dialog",
+    route: "project",
+    async open(page) {
+      await page
+        .locator("#project-asset-grid article .asset-organization > button")
+        .first()
+        .click();
+      await page.getByRole("dialog").waitFor();
+    },
+  },
+];
+// The fixture's asset labels, project name and steering source title are user data. Text nodes that
+// show them are marked translate="no"; these strings cover the attributes, such as an aria-label,
+// that interpolate them.
+const allow = ["Fixture Project", "Editor fixture", "Other asset", "Reference"];
+const locales = ["en-XA", "en-Arab"];
+
+const file = (path) => fileURLToPath(new URL(path, import.meta.url));
+const mermaid = file("../../../node_modules/mermaid/dist/mermaid.min.js");
+
+let server;
+let browser;
+before(async () => {
+  // The development server, since production builds leave the pseudo-locales out.
+  server = await startPreviewTestServer();
+  try {
+    browser = await chromium.launch();
+    const page = await browser.newPage();
+    await page.goto(`${server.url}/preview/index.html#logos`, { timeout: 180000 });
+    await page.locator("#new-project-btn").waitFor({ timeout: 180000 });
+    await page.close();
+  } catch (error) {
+    await browser?.close();
+    await server.close();
+    throw error;
+  }
+});
+after(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+/** Opens a page in the preview with Mermaid served locally and a trailing-slash base URL. */
+async function openPage() {
+  const context = await browser.newContext({
+    baseURL: `${server.url}/preview/`,
+    viewport: { width: 1440, height: 1024 },
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(30000);
+  await page.route("https://cdn.jsdelivr.net/**", (route) =>
+    route.fulfill({ path: mermaid, contentType: "text/javascript" }),
+  );
+  return { context, page };
+}
+
+for (const locale of locales) {
+  for (const route of routes) {
+    test(`${route.name} is fully localized and fits in ${locale}`, async () => {
+      const { context, page } = await openPage();
+      try {
+        await expectPseudoLocalized(page, route.path, {
+          locale,
+          allow,
+          ready: async () => {
+            await page.locator(route.ready).first().waitFor({ state: "attached" });
+            await page.waitForLoadState("networkidle");
+          },
+        });
+      } finally {
+        await context.close();
+      }
+    });
+  }
+
+  for (const state of states) {
+    test(`${state.name} is fully localized and fits in ${locale}`, async () => {
+      const route = routes.find(({ name }) => name === state.route);
+      const { context, page } = await openPage();
+      try {
+        await expectPseudoLocalized(page, route.path, {
+          locale,
+          allow,
+          ready: () => page.locator(route.ready).first().waitFor({ state: "attached" }),
+        });
+        await state.open(page);
+        await page.waitForLoadState("networkidle");
+        assert.deepEqual(await findPseudoLocaleProblems(page, { locale, allow }), []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+}

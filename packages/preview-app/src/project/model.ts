@@ -1,4 +1,6 @@
 import { appState } from "../app-state.js";
+import i18n from "../i18n/config.js";
+import { compareText } from "../i18n/format.js";
 import type { Asset } from "../types.js";
 
 /** Returns whether an asset's label or ID contains a search query, ignoring case and padding. */
@@ -7,14 +9,48 @@ export function matchesAssetSearch(asset: Asset, query: string) {
   return asset.label.toLowerCase().includes(term) || asset.id.toLowerCase().includes(term);
 }
 
-/** The brand icon slots each project page shows, with their labels and where each is used. */
+/** The brand icon slots each project page shows, in order. {@link iconSlotText} has their text. */
 export const PROJECT_ICON_SLOTS = [
-  { id: "favicon", label: "Favicon", usage: "Browser tabs and bookmarks" },
-  { id: "appIcon", label: "App Icon", usage: "PWA launcher and app switchers" },
-  { id: "logoMark", label: "Logo Mark", usage: "Compact nav and small brand surfaces" },
-  { id: "wordmark", label: "Wordmark", usage: "Headers, login, and marketing bars" },
-  { id: "socialPreview", label: "Social Preview", usage: "Open Graph and shared links" },
-];
+  { id: "favicon" },
+  { id: "appIcon" },
+  { id: "logoMark" },
+  { id: "wordmark" },
+  { id: "socialPreview" },
+] as const;
+
+/** The ID of one of the {@link PROJECT_ICON_SLOTS}. */
+export type ProjectIconSlotId = (typeof PROJECT_ICON_SLOTS)[number]["id"];
+
+/** Returns an icon slot's label and where it's used, in the active language. */
+export function iconSlotText(id: ProjectIconSlotId): { label: string; usage: string } {
+  switch (id) {
+    case "favicon":
+      return {
+        label: i18n.t("project.slots.favicon.label"),
+        usage: i18n.t("project.slots.favicon.usage"),
+      };
+    case "appIcon":
+      return {
+        label: i18n.t("project.slots.appIcon.label"),
+        usage: i18n.t("project.slots.appIcon.usage"),
+      };
+    case "logoMark":
+      return {
+        label: i18n.t("project.slots.logoMark.label"),
+        usage: i18n.t("project.slots.logoMark.usage"),
+      };
+    case "wordmark":
+      return {
+        label: i18n.t("project.slots.wordmark.label"),
+        usage: i18n.t("project.slots.wordmark.usage"),
+      };
+    case "socialPreview":
+      return {
+        label: i18n.t("project.slots.socialPreview.label"),
+        usage: i18n.t("project.slots.socialPreview.usage"),
+      };
+  }
+}
 
 /** Common icon sizes offered for previews, in pixels, in ascending order. */
 export const COMMON_PREVIEW_SIZES = [
@@ -95,7 +131,8 @@ export async function updateProjectFavoriteColor(project, color, selected, custo
     body: JSON.stringify({ project, color, selected, custom }),
   });
   const result = await response.json();
-  if (!response.ok || result.error) throw new Error(result.error || "Favorite color update failed");
+  if (!response.ok || result.error)
+    throw new Error(result.error || i18n.t("project.favoriteColorFailed"));
   const projectMeta = appState.projectMetaByName.get(project);
   if (projectMeta) {
     projectMeta.agentSteer = {
@@ -109,8 +146,9 @@ export async function updateProjectFavoriteColor(project, color, selected, custo
 
 /**
  * Returns each of the {@link PROJECT_ICON_SLOTS} merged with the project's manifest
- * configuration for it. Unconfigured fields are empty strings, and the title defaults to the
- * slot's label.
+ * configuration for it, with its label and usage in the active language. Unconfigured fields are
+ * empty strings, and the title defaults to the slot's label; `customTitle` says whether the
+ * manifest set it.
  */
 export function normalizeProjectSlots(projectName) {
   const projectMeta = appState.projectMetaByName.get(projectName);
@@ -121,9 +159,12 @@ export function normalizeProjectSlots(projectName) {
 
   return PROJECT_ICON_SLOTS.map((slot) => {
     const configured = slotMap[slot.id] || {};
+    const text = iconSlotText(slot.id);
     return {
       ...slot,
-      title: String(configured.title || slot.label),
+      ...text,
+      title: String(configured.title || text.label),
+      customTitle: !!configured.title,
       note: String(configured.note || "").trim(),
       assetId: String(configured.assetId || "").trim(),
       src: String(configured.src || "").trim(),
@@ -221,8 +262,8 @@ export function buildProjectAssets(assets) {
   }
 
   return Array.from(byProject.entries())
-    .map(([project, grouped]) => [project, grouped.sort((a, b) => a.label.localeCompare(b.label))])
-    .sort((a, b) => a[0].localeCompare(b[0]));
+    .map(([project, grouped]) => [project, grouped.sort((a, b) => compareText(a.label, b.label))])
+    .sort((a, b) => compareText(a[0], b[0]));
 }
 
 /**

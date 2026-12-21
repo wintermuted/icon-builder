@@ -4,6 +4,12 @@ import { applyAssetLayerEdits } from "../svg/apply-edits.js";
 import { sanitizeSvgId } from "../svg/geometry.js";
 import { collectElementNumbers } from "../svg/analysis.js";
 import type { LayerBindings } from "../controller-types.js";
+import i18n from "../i18n/config.js";
+
+/** Returns the collapse button's label for a group, in the active language. */
+function collapseLabel(collapsed: boolean) {
+  return collapsed ? i18n.t("editor.group.expand") : i18n.t("editor.group.collapse");
+}
 
 /**
  * Creates the renderer for an asset's element tree, which shows `<g>` groups as collapsible rows
@@ -30,12 +36,13 @@ export function createGroupTree(
         collapseButton.type = "button";
         collapseButton.className = "asset-element-group-collapse-button";
         collapseButton.setAttribute("aria-expanded", String(!isCollapsed));
-        collapseButton.title = isCollapsed ? "Expand group" : "Collapse group";
-        collapseButton.setAttribute("aria-label", isCollapsed ? "Expand group" : "Collapse group");
+        collapseButton.title = collapseLabel(isCollapsed);
+        collapseButton.setAttribute("aria-label", collapseLabel(isCollapsed));
         collapseButton.innerHTML = `<i data-lucide="${isCollapsed ? "chevron-right" : "chevron-down"}" aria-hidden="true"></i>`;
         header.appendChild(collapseButton);
         const tag = document.createElement("code");
         tag.textContent = "<g>";
+        tag.translate = false;
         header.appendChild(tag);
         const allGroups = Array.from(context.data.svg.querySelectorAll("g"));
         const groupKey = allGroups.indexOf(node.element) + 1;
@@ -49,8 +56,8 @@ export function createGroupTree(
         groupOpacity.step = "0.01";
         groupOpacity.value = String(groupEdit.opacity ?? node.element.getAttribute("opacity") ?? 1);
         groupOpacity.className = "asset-element-group-opacity";
-        groupOpacity.setAttribute("aria-label", "Group opacity");
-        groupOpacity.title = "Group opacity";
+        groupOpacity.setAttribute("aria-label", i18n.t("editor.group.opacity"));
+        groupOpacity.title = i18n.t("editor.group.opacity");
         groupOpacity.addEventListener("pointerdown", (event) => event.stopPropagation());
         groupOpacity.addEventListener("input", () => {
           const next = Number(groupOpacity.value);
@@ -69,9 +76,9 @@ export function createGroupTree(
         nameInput.type = "text";
         nameInput.className = "asset-element-group-name";
         nameInput.value = node.element.getAttribute("id") || "";
-        nameInput.placeholder = "Unnamed group";
-        nameInput.setAttribute("aria-label", "Group name");
-        nameInput.title = "Group name (stored as this <g>'s id attribute)";
+        nameInput.placeholder = i18n.t("editor.group.unnamed");
+        nameInput.setAttribute("aria-label", i18n.t("editor.group.name"));
+        nameInput.title = i18n.t("editor.group.nameTitle");
         nameInput.addEventListener("pointerdown", (event) => event.stopPropagation());
         nameInput.addEventListener("keydown", (event) => event.stopPropagation());
         nameInput.addEventListener("change", () => {
@@ -84,8 +91,8 @@ export function createGroupTree(
         const addToGroupButton = document.createElement("button");
         addToGroupButton.type = "button";
         addToGroupButton.className = "asset-element-group-add-button";
-        addToGroupButton.title = "Add a new element inside this group";
-        addToGroupButton.setAttribute("aria-label", "Add element to this group");
+        addToGroupButton.title = i18n.t("editor.group.addTitle");
+        addToGroupButton.setAttribute("aria-label", i18n.t("editor.group.add"));
         addToGroupButton.innerHTML = '<i data-lucide="plus" aria-hidden="true"></i>';
         addToGroupButton.addEventListener("click", (event) => {
           event.stopPropagation();
@@ -108,11 +115,8 @@ export function createGroupTree(
           nestedList.hidden = nowCollapsed;
           groupItem.classList.toggle("is-collapsed", nowCollapsed);
           collapseButton.setAttribute("aria-expanded", String(!nowCollapsed));
-          collapseButton.title = nowCollapsed ? "Expand group" : "Collapse group";
-          collapseButton.setAttribute(
-            "aria-label",
-            nowCollapsed ? "Expand group" : "Collapse group",
-          );
+          collapseButton.title = collapseLabel(nowCollapsed);
+          collapseButton.setAttribute("aria-label", collapseLabel(nowCollapsed));
           collapseButton.innerHTML = `<i data-lucide="${nowCollapsed ? "chevron-right" : "chevron-down"}" aria-hidden="true"></i>`;
           if (typeof lucide !== "undefined") lucide.createIcons();
         });

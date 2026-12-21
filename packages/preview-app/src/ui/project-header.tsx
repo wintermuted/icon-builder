@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { projectRouteHref } from "../project/model.js";
 import { usePreviewUrl } from "./project-asset-view.js";
 import {
@@ -15,6 +16,7 @@ import {
  * When `found` is `false`, the title says the project was not found and rename is disabled.
  */
 export function ProjectHeader({ name, found }: { name: string; found: boolean }) {
+  const { t } = useTranslation();
   const url = usePreviewUrl();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(name);
@@ -23,7 +25,7 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
   const rename = async (event: React.FormEvent) => {
     event.preventDefault();
     setBusy(true);
-    setStatus("Renaming...");
+    setStatus(t("project.header.renaming"));
     try {
       const response = await fetch("/~project", {
         method: "POST",
@@ -31,7 +33,8 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
         body: JSON.stringify({ project: name, name: value.trim() }),
       });
       const result = await response.json();
-      if (!response.ok || result.error) throw new Error(result.error || "Project rename failed");
+      if (!response.ok || result.error)
+        throw new Error(result.error || t("project.header.renameFailed"));
       window.location.hash = projectRouteHref(result.name).slice(1);
       window.location.reload();
     } catch (error) {
@@ -43,14 +46,14 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
     <PageHeader
       className="project-detail-header"
       titleRowClassName="project-detail-title-row"
-      title={found ? name : "Project not found"}
+      title={found ? <span translate="no">{name}</span> : t("project.header.notFound")}
       titleId="project-detail-title"
       leading={
         <a
           href="#logos"
           className="project-title-action"
-          aria-label="Back to all assets"
-          title="Back to all assets"
+          aria-label={t("project.header.backToAll")}
+          title={t("project.header.backToAll")}
         >
           <Icon name="ArrowLeft" />
         </a>
@@ -61,7 +64,7 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
             id="project-rename-button"
             className="project-title-action"
             icon="Pencil"
-            label="Rename project"
+            label={t("project.header.rename")}
             disabled={!found}
             onClick={() => setEditing(true)}
           />
@@ -69,8 +72,8 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
             id="project-deep-link"
             className="project-deep-link"
             href={url}
-            title="Project deep link"
-            aria-label={`${name} project deep link`}
+            title={t("project.header.deepLinkTitle")}
+            aria-label={t("project.header.deepLinkLabel", { name })}
           >
             <Icon name="Link" />
           </a>
@@ -83,7 +86,7 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
         data-project={name}
         open={editing}
         value={value}
-        label="Project name"
+        label={t("project.header.nameLabel")}
         busy={busy}
         onValueChange={setValue}
         onSubmit={rename}

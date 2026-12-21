@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "./icon.js";
 
 /**
@@ -19,8 +20,12 @@ export function EditorSidebar({
   children: ReactNode;
   storageKey?: string;
 }) {
+  const { t, i18n } = useTranslation();
   const key = storageKey;
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(key) === "true");
+  const toggleLabel = t(collapsed ? "components.sidebar.expand" : "components.sidebar.collapse", {
+    label: label.toLocaleLowerCase(i18n.resolvedLanguage ?? i18n.language),
+  });
   const contentId = `asset-detail-${side}-sidebar-content`;
   return (
     <aside
@@ -36,8 +41,8 @@ export function EditorSidebar({
           type="button"
           aria-controls={contentId}
           aria-expanded={!collapsed}
-          aria-label={`${collapsed ? "Expand" : "Collapse"} ${label.toLowerCase()}`}
-          title={`${collapsed ? "Expand" : "Collapse"} ${label.toLowerCase()}`}
+          aria-label={toggleLabel}
+          title={toggleLabel}
           onClick={() => {
             localStorage.setItem(key, String(!collapsed));
             setCollapsed(!collapsed);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Dialog, PreviewSurface, StatusMessage } from "@wm-asset-workflows/ui-components";
 import type { Asset } from "../types.js";
 import { assetTags, type OrganizationProps } from "./project-organization.js";
@@ -17,6 +18,7 @@ export function AssetOrganizationDialog({
   save,
   onClose,
 }: OrganizationProps & { asset: Asset; error: string; onClose(): void }) {
+  const { t } = useTranslation();
   const [collectionIds, setCollectionIds] = useState(
     organization.collections
       .filter((item) => item.assetIds.includes(asset.id))
@@ -58,7 +60,13 @@ export function AssetOrganizationDialog({
   return (
     <Dialog
       id="asset-organization-modal"
-      title={`Organize ${asset.label}`}
+      title={
+        <Trans
+          i18nKey="organization.dialog.title"
+          values={{ name: asset.label }}
+          components={{ name: <span translate="no" /> }}
+        />
+      }
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -93,12 +101,12 @@ export function AssetOrganizationDialog({
             >
               <img src={`../${asset.source}`} alt={asset.label} />
             </PreviewSurface>
-            <figcaption>{asset.label}</figcaption>
+            <figcaption translate="no">{asset.label}</figcaption>
           </figure>
           <div className="asset-organization-fields">
-            <p className="asset-organization-hint">Changes are saved only when you submit.</p>
+            <p className="asset-organization-hint">{t("organization.dialog.hint")}</p>
             <fieldset className="organization-assignment" disabled={busy}>
-              <legend>Collections</legend>
+              <legend>{t("organization.collections")}</legend>
               {organization.collections.length || createdCollections.length ? (
                 <div className="organization-check-list">
                   {organization.collections.map((item) => (
@@ -106,7 +114,10 @@ export function AssetOrganizationDialog({
                       <input
                         type="checkbox"
                         checked={collectionIds.includes(item.id)}
-                        aria-label={`${asset.label} in ${item.name}`}
+                        aria-label={t("organization.dialog.assetInCollection", {
+                          asset: asset.label,
+                          collection: item.name,
+                        })}
                         onChange={(event) =>
                           setCollectionIds(
                             event.target.checked
@@ -115,7 +126,7 @@ export function AssetOrganizationDialog({
                           )
                         }
                       />
-                      <span>{item.name}</span>
+                      <span translate="no">{item.name}</span>
                     </label>
                   ))}
                   {createdCollections.map((name) => (
@@ -123,7 +134,10 @@ export function AssetOrganizationDialog({
                       <input
                         type="checkbox"
                         checked={collectionNames.includes(name)}
-                        aria-label={`${asset.label} in ${name}`}
+                        aria-label={t("organization.dialog.assetInCollection", {
+                          asset: asset.label,
+                          collection: name,
+                        })}
                         onChange={(event) =>
                           setCollectionNames(
                             event.target.checked
@@ -132,16 +146,20 @@ export function AssetOrganizationDialog({
                           )
                         }
                       />
-                      <span>{name}</span>
+                      <span translate="no">{name}</span>
                     </label>
                   ))}
                 </div>
               ) : (
-                <p>No project collections yet. Add one below.</p>
+                <p>{t("organization.dialog.noCollections")}</p>
               )}
               <div className="organization-create-form">
                 <label>
-                  New collection for {asset.label}
+                  <Trans
+                    i18nKey="organization.dialog.newCollectionFor"
+                    values={{ name: asset.label }}
+                    components={{ name: <span translate="no" /> }}
+                  />
                   <input
                     value={collectionName}
                     maxLength={100}
@@ -160,12 +178,12 @@ export function AssetOrganizationDialog({
                   disabled={!collectionName.trim()}
                   onClick={addCollection}
                 >
-                  Add collection
+                  {t("organization.dialog.addCollection")}
                 </button>
               </div>
             </fieldset>
             <fieldset className="organization-assignment" disabled={busy}>
-              <legend>Tags</legend>
+              <legend>{t("organization.tags")}</legend>
               {availableTags.length ? (
                 <div className="organization-check-list">
                   {availableTags.map((tag) => (
@@ -173,7 +191,7 @@ export function AssetOrganizationDialog({
                       <input
                         type="checkbox"
                         checked={tags.includes(tag)}
-                        aria-label={`${tag} tag for ${asset.label}`}
+                        aria-label={t("organization.tagForAsset", { tag, asset: asset.label })}
                         onChange={(event) =>
                           setTags(
                             event.target.checked
@@ -182,16 +200,20 @@ export function AssetOrganizationDialog({
                           )
                         }
                       />
-                      <span>{tag}</span>
+                      <span translate="no">{tag}</span>
                     </label>
                   ))}
                 </div>
               ) : (
-                <p>No project tags yet. Add one below.</p>
+                <p>{t("organization.dialog.noTags")}</p>
               )}
               <div className="organization-create-form">
                 <label>
-                  New tag for {asset.label}
+                  <Trans
+                    i18nKey="organization.newTagForAsset"
+                    values={{ name: asset.label }}
+                    components={{ name: <span translate="no" /> }}
+                  />
                   <input
                     value={name}
                     maxLength={60}
@@ -210,7 +232,7 @@ export function AssetOrganizationDialog({
                   disabled={!name.trim()}
                   onClick={addTag}
                 >
-                  Add tag
+                  {t("organization.addTag")}
                 </button>
               </div>
             </fieldset>
@@ -219,10 +241,10 @@ export function AssetOrganizationDialog({
         </div>
         <div className="asset-organization-dialog-actions">
           <button type="button" className="btn btn-sm" disabled={busy} onClick={onClose}>
-            Cancel
+            {t("organization.dialog.cancel")}
           </button>
           <button type="submit" className="btn btn-sm btn-primary" disabled={busy}>
-            {busy ? "Saving..." : "Submit"}
+            {busy ? t("organization.dialog.saving") : t("organization.dialog.submit")}
           </button>
         </div>
       </form>

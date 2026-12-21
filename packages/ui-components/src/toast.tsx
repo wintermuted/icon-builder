@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { HTMLAttributes } from "react";
 import { Toast as SharedToast } from "@wintermuted/ui-react";
+import { useTranslation } from "react-i18next";
 
 /** Props for {@link Toast}. Other props are passed to the `div`. */
 export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
@@ -26,6 +27,7 @@ export function Toast({
   className = "app-toast",
   ...props
 }: ToastProps) {
+  const { t } = useTranslation();
   const [notice, setNotice] = useState({ message, resetKey, dismissed: false });
   if (notice.message !== message || notice.resetKey !== resetKey) {
     setNotice({ message, resetKey, dismissed: false });
@@ -42,7 +44,7 @@ export function Toast({
         open={open}
         message={message}
         tone="info"
-        dismissLabel="Dismiss notification"
+        dismissLabel={t("components.toast.dismiss")}
         onDismiss={() => {
           setNotice({ message, resetKey, dismissed: true });
           onDismiss?.();

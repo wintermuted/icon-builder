@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "./icon.js";
 
 /** Props for {@link ReorderControls}. Other props are passed to the wrapping `span`. */
@@ -34,12 +35,13 @@ export function ReorderControls({
   className = "",
   ...props
 }: ReorderControlsProps) {
+  const { t } = useTranslation();
   return (
     <span {...props} className={`wm-reorder-controls ${className}`}>
       <button
         type="button"
         className={buttonClassName}
-        aria-label={`Move ${label} up`}
+        aria-label={t("components.reorder.up", { label })}
         disabled={disabled || upDisabled}
         onClick={(event) => {
           if (stopPropagation) event.stopPropagation();
@@ -51,7 +53,7 @@ export function ReorderControls({
       <button
         type="button"
         className={buttonClassName}
-        aria-label={`Move ${label} down`}
+        aria-label={t("components.reorder.down", { label })}
         disabled={disabled || downDisabled}
         onClick={(event) => {
           if (stopPropagation) event.stopPropagation();

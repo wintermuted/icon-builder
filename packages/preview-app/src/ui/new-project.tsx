@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { projectRouteHref } from "../project/model.js";
 import { slugify } from "../app-shell.js";
 import {
@@ -10,6 +11,12 @@ import {
   ResourceLinkList,
   StatusMessage,
 } from "@wm-asset-workflows/ui-components";
+
+/** The manifest's repository-relative path. */
+const manifestPath = "manifests/assets.json";
+
+/** The repository-relative path of the prompt that authors a new SVG asset. */
+const promptPath = ".github/prompts/create-svg-asset.prompt.md";
 
 /** The response from the `/~scaffold` endpoint after it creates a project. */
 interface ScaffoldResult {
@@ -30,6 +37,7 @@ interface ScaffoldResult {
  * Choosing Done navigates to the new project and reloads the page.
  */
 export function NewProject({ onClose }: { onClose(): void }) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [error, setError] = useState("");
@@ -45,7 +53,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
     const submittedName = name.trim();
     const directory = slugify(slug || name);
     if (!submittedName || !directory) {
-      setError("Project name and slug are required.");
+      setError(t("newProject.required"));
       return;
     }
     setBusy(true);
@@ -57,7 +65,8 @@ export function NewProject({ onClose }: { onClose(): void }) {
         body: JSON.stringify({ name: submittedName, slug: directory }),
       });
       const value = await response.json();
-      if (!response.ok || value.error) throw new Error(value.error || "Scaffold failed");
+      if (!response.ok || value.error)
+        throw new Error(value.error || t("newProject.scaffoldFailed"));
       setName(submittedName);
       setSlug(directory);
       setResult(value);
@@ -67,10 +76,13 @@ export function NewProject({ onClose }: { onClose(): void }) {
       setBusy(false);
     }
   };
+  const authoringPrompt = result
+    ? `/create-svg-asset\n\nProject: ${name}\nDirectory: ${result.svgDir}`
+    : "";
   return (
     <Dialog
       id="new-project-modal"
-      title="New Project"
+      title={t("newProject.title")}
       titleId="np-modal-title"
       initialFocus={nameInput}
       onClose={onClose}
@@ -78,37 +90,60 @@ export function NewProject({ onClose }: { onClose(): void }) {
       {!result ? (
         <div id="np-form-view">
           <div className="np-instructions">
-            <p>Fill in the project details below. This will:</p>
+            <p>{t("newProject.intro")}</p>
             <ul>
               <li>
-                Create <code>assets/svg/&lt;slug&gt;/</code> for your SVG sources
+                <Trans
+                  t={t}
+                  i18nKey="newProject.createDirectory"
+                  values={{ path: "assets/svg/<slug>/" }}
+                  components={{ code: <code translate="no" /> }}
+                />
               </li>
               <li>
-                Add a project entry to <code>manifests/assets.json</code>
+                <Trans
+                  t={t}
+                  i18nKey="newProject.addManifestEntry"
+                  values={{ path: manifestPath }}
+                  components={{ code: <code translate="no" /> }}
+                />
               </li>
             </ul>
             <p>
-              Then author your first asset using the <strong>Copilot Chat prompt</strong> shown
-              after creation, or by opening{" "}
-              <a
-                href="../.github/prompts/create-svg-asset.prompt.md"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                .github/prompts/create-svg-asset.prompt.md
-              </a>
-              .
+              <Trans
+                t={t}
+                i18nKey="newProject.authorHint"
+                values={{ path: promptPath }}
+                components={{
+                  strong: <strong />,
+                  file: (
+                    <a
+                      href={`../${promptPath}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      translate="no"
+                    >
+                      {promptPath}
+                    </a>
+                  ),
+                }}
+              />
             </p>
           </div>
           <form id="np-form" className="np-form" noValidate onSubmit={create}>
-            <FormField className="np-field" label="Project Name" controlId="np-name" required>
+            <FormField
+              className="np-field"
+              label={t("newProject.nameLabel")}
+              controlId="np-name"
+              required
+            >
               <input
                 ref={nameInput}
                 id="np-name"
                 name="name"
                 type="text"
                 className="wm-input"
-                placeholder="e.g. My App"
+                placeholder={t("newProject.namePlaceholder")}
                 required
                 autoComplete="off"
                 value={name}
@@ -120,14 +155,16 @@ export function NewProject({ onClose }: { onClose(): void }) {
             </FormField>
             <FormField
               className="np-field"
-              label="Directory Slug"
+              label={t("newProject.slugLabel")}
               controlId="np-slug"
               required
               hint={
-                <>
-                  Lowercase, numbers, hyphens only. Used as the folder name inside{" "}
-                  <code>assets/svg/</code>.
-                </>
+                <Trans
+                  t={t}
+                  i18nKey="newProject.slugHint"
+                  values={{ path: "assets/svg/" }}
+                  components={{ code: <code translate="no" /> }}
+                />
               }
             >
               <input
@@ -135,7 +172,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
                 name="slug"
                 type="text"
                 className="wm-input"
-                placeholder="e.g. my-app"
+                placeholder={t("newProject.slugPlaceholder")}
                 required
                 autoComplete="off"
                 pattern="[a-z0-9-]+"
@@ -148,10 +185,10 @@ export function NewProject({ onClose }: { onClose(): void }) {
             </StatusMessage>
             <ActionGroup className="np-actions" align="stretch" wrap={false}>
               <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
-                {busy ? "Creating..." : "Create Project"}
+                {busy ? t("newProject.creating") : t("newProject.create")}
               </button>
               <button type="button" className="btn btn-sm np-cancel" onClick={onClose}>
-                Cancel
+                {t("newProject.cancel")}
               </button>
             </ActionGroup>
           </form>
@@ -160,40 +197,53 @@ export function NewProject({ onClose }: { onClose(): void }) {
         <div id="np-success-view">
           <div className="np-success-header">
             <Icon name="CircleCheck" />
-            <strong id="np-success-name">{name}</strong> created
+            <Trans
+              t={t}
+              i18nKey="newProject.created"
+              values={{ name }}
+              components={{ name: <strong id="np-success-name" translate="no" /> }}
+            />
           </div>
           <ul className="np-created-items" id="np-created-items">
             <li>
               <Icon name={result.alreadyExists ? "Info" : "Check"} />
               {result.alreadyExists ? (
-                "Project entry already existed in manifest (skipped)"
+                t("newProject.alreadyExisted")
               ) : (
-                <>
-                  Added <code>{name}</code> to <code>manifests/assets.json</code>
-                </>
+                <Trans
+                  t={t}
+                  i18nKey="newProject.addedToManifest"
+                  values={{ name, path: manifestPath }}
+                  components={{ name: <code translate="no" />, path: <code translate="no" /> }}
+                />
               )}
             </li>
             {[result.svgDir, result.groundingDir, result.documentation].map((path) => (
               <li key={path}>
                 <Icon name="Check" />
-                Created <code>{path}</code>
+                <Trans
+                  t={t}
+                  i18nKey="newProject.createdPath"
+                  values={{ path }}
+                  components={{ code: <code translate="no" /> }}
+                />
               </li>
             ))}
           </ul>
           <div className="np-next-steps">
-            <h4>Author your first asset</h4>
-            <p>Copy this prompt into Copilot Chat:</p>
-            <CodeBlock
-              id="np-prompt-snippet"
-              className="np-prompt-snippet"
-            >{`/create-svg-asset\n\nProject: ${name}\nDirectory: ${result.svgDir}`}</CodeBlock>
+            <h4>{t("newProject.nextSteps")}</h4>
+            <p>{t("newProject.copyPrompt")}</p>
+            <CodeBlock id="np-prompt-snippet" className="np-prompt-snippet" translate="no">
+              {authoringPrompt}
+            </CodeBlock>
             <div className="np-resource-links">
-              <strong>Relevant files</strong>
+              <strong>{t("newProject.relevantFiles")}</strong>
               <ResourceLinkList
                 id="np-resource-list"
+                translate="no"
                 items={[
-                  "manifests/assets.json",
-                  ".github/prompts/create-svg-asset.prompt.md",
+                  manifestPath,
+                  promptPath,
                   ".github/skills/wm-asset-manifest-spec/SKILL.md",
                   ".github/skills/wm-asset-authoring-workflow/SKILL.md",
                 ].map((path) => ({ href: `../${path}`, label: path, external: true }))}
@@ -210,7 +260,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
                 window.location.reload();
               }}
             >
-              Done
+              {t("newProject.done")}
             </button>
           </ActionGroup>
         </div>

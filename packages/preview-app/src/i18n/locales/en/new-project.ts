@@ -1,0 +1,37 @@
+/** The English text for the new project section. */
+export default {
+  title: "New Project",
+  intro: "Fill in the project details below. This will:",
+  createDirectory: "Create <code>{{path}}</code> for your SVG sources",
+  addManifestEntry: "Add a project entry to <code>{{path}}</code>",
+  authorHint:
+    "Then author your first asset using the <strong>Copilot Chat prompt</strong> shown after creation, or by opening <file>{{path}}</file>.",
+  nameLabel: "Project Name",
+  namePlaceholder: "e.g. My App",
+  slugLabel: "Directory Slug",
+  slugHint:
+    "Lowercase, numbers, hyphens only. Used as the folder name inside <code>{{path}}</code>.",
+  slugPlaceholder: "e.g. my-app",
+  required: "Project name and slug are required.",
+  scaffoldFailed: "Scaffold failed",
+  creating: "Creating...",
+  create: "Create Project",
+  cancel: "Cancel",
+  created: "<name>{{name}}</name> created",
+  alreadyExisted: "Project entry already existed in manifest (skipped)",
+  addedToManifest: "Added <name>{{name}}</name> to <path>{{path}}</path>",
+  createdPath: "Created <code>{{path}}</code>",
+  nextSteps: "Author your first asset",
+  copyPrompt: "Copy this prompt into Copilot Chat:",
+  relevantFiles: "Relevant files",
+  done: "Done",
+  collection: {
+    title: "New collection",
+    nameLabel: "Collection name",
+    hint: "Add <asset>{{label}}</asset> to the new collection.",
+    cancel: "Cancel",
+    creating: "Creating...",
+    create: "Create collection",
+    added: "{{label}} added to {{name}}.",
+  },
+};

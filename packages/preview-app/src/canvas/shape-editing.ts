@@ -2,6 +2,7 @@ import { assetLayerEdits } from "../svg/editor-state.js";
 import { parseSvgPoints, POINT_EDITABLE_SHAPES, serializeSvgPoints } from "../svg/geometry.js";
 import { updateAssetLayerEdits, applyAssetLayerEdits } from "../svg/apply-edits.js";
 import type { CanvasBindings } from "../controller-types.js";
+import i18n from "../i18n/config.js";
 
 /**
  * Creates the shape edit mode controller, which lets the user double-click an element and drag
@@ -93,7 +94,10 @@ export function createShapeEditing(
           handleEl.type = "button";
           handleEl.className = "asset-point-handle";
           handleEl.dataset.pointIndex = String(index);
-          handleEl.setAttribute("aria-label", `Point ${index + 1}`);
+          handleEl.setAttribute(
+            "aria-label",
+            i18n.t("canvas.shapeEdit.point", { number: index + 1 }),
+          );
           return handleEl;
         }),
       );
@@ -206,24 +210,24 @@ export function createShapeEditing(
       return;
     }
     const label = document.createElement("span");
-    const modeHint = POINT_EDITABLE_SHAPES.has(element.localName)
-      ? "drag vertices"
+    const bannerValues = { number: context.shapeEditLayerNumber, element: element.localName };
+    label.textContent = POINT_EDITABLE_SHAPES.has(element.localName)
+      ? i18n.t("canvas.shapeEdit.bannerVertices", bannerValues)
       : element.localName === "line"
-        ? "drag endpoints"
-        : "edit geometry in the panel";
-    label.textContent = `Shape edit mode · Element ${context.shapeEditLayerNumber} (${element.localName}) — ${modeHint}, Esc to exit`;
+        ? i18n.t("canvas.shapeEdit.bannerEndpoints", bannerValues)
+        : i18n.t("canvas.shapeEdit.bannerGeometry", bannerValues);
     const controls = document.createElement("span");
     controls.textContent = POINT_EDITABLE_SHAPES.has(element.localName)
-      ? "Drag vertices"
+      ? i18n.t("canvas.shapeEdit.dragVertices")
       : element.localName === "line"
-        ? "Drag endpoints"
-        : "Use the element editor geometry controls";
+        ? i18n.t("canvas.shapeEdit.dragEndpoints")
+        : i18n.t("canvas.shapeEdit.useEditorControls");
     if (element.localName === "polygon" || element.localName === "polyline") {
       const addSideButton = document.createElement("button");
       addSideButton.type = "button";
       addSideButton.className = "asset-shape-mode-add-side";
-      addSideButton.textContent = "+ Add side";
-      addSideButton.title = "Add a point on the longest edge";
+      addSideButton.textContent = i18n.t("canvas.shapeEdit.addSide");
+      addSideButton.title = i18n.t("canvas.shapeEdit.addSideTitle");
       addSideButton.addEventListener("pointerdown", (event) => event.stopPropagation());
       addSideButton.addEventListener("click", (event) => {
         event.stopPropagation();
