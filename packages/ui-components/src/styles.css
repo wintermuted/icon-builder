@@ -176,7 +176,7 @@
 }
 
 /* Previous and next point backward and forward along the reading direction. */
-:dir(rtl) .project-prompt-navigation :is(.lucide-arrow-left, .lucide-arrow-right) {
+[dir="rtl"] .project-prompt-navigation :is(.lucide-arrow-left, .lucide-arrow-right) {
   transform: scaleX(-1);
 }
 

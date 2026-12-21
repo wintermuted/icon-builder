@@ -446,7 +446,7 @@ html {
   height: 1rem;
 }
 
-:dir(rtl) .project-title-action .lucide-arrow-left {
+[dir="rtl"] .project-title-action .lucide-arrow-left {
   transform: scaleX(-1);
 }
 
@@ -544,7 +544,7 @@ html {
 }
 
 /* The sidebars swap sides in right-to-left layouts, so their panel icons mirror too. */
-:dir(rtl)
+[dir="rtl"]
   .asset-detail-sidebar-toggle
   :is(
     .lucide-panel-left-open,
@@ -1327,7 +1327,7 @@ html {
   height: 0.85rem;
 }
 
-:dir(rtl) .asset-element-group-collapse-button .lucide-chevron-right {
+[dir="rtl"] .asset-element-group-collapse-button .lucide-chevron-right {
   transform: scaleX(-1);
 }
 
@@ -2364,7 +2364,7 @@ button.asset-layer-number {
   transform: rotate(-90deg);
 }
 
-:dir(rtl) .project-collapsible-card:not([open]) > summary > svg {
+[dir="rtl"] .project-collapsible-card:not([open]) > summary > svg {
   transform: rotate(90deg);
 }
 

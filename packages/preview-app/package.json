@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build --config vite.config.ts",
+    "build:e2e": "vite build --config vite.config.ts --mode e2e --outDir dist/preview-app-e2e",
     "dev": "vite --config vite.config.ts --host 127.0.0.1 --port 4178 --strictPort"
   },
   "dependencies": {

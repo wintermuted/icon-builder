@@ -564,7 +564,7 @@ language means adding a catalog. No other language ships yet.
   (`compareText` in `i18n/format.ts`).
 - **Layout.** The CSS uses logical properties (`margin-inline-start`,
   `inset-inline-end`, `text-align: start`), and arrows and chevrons that point
-  sideways mirror in right-to-left layouts. A few rules stay physical on purpose, each
+  sideways mirror in right-to-left layouts, through `[dir="rtl"]` selectors on the `dir` the app sets. Don't use `:dir(rtl)`: Vite's CSS minifier rewrites it as a `:lang()` list that leaves out `en-Arab`. A few rules stay physical on purpose, each
   with a comment: elements centered with `left: 50%` and `translateX(-50%)`, and the
   canvas guides that the editor places in screen coordinates.
 - **User data.** Asset labels, project, collection and tag names, colors, file paths,
@@ -580,8 +580,9 @@ language means adding a catalog. No other language ships yet.
 
 The page check opens every page in both pseudo-locales: the home and About tabs, a
 project page, the asset editor and a steering source page, plus the New Project and
-Organize dialogs. It runs against the Vite development server, because production
-builds leave the pseudo-locales out. The fixture's asset, project and source names are
+Organize dialogs. It runs against a minified `vite build --mode e2e` bundle in
+`dist/preview-app-e2e`, because production builds leave the pseudo-locales out. It also checks
+that a directional icon is mirrored in `en-Arab`. The fixture's asset, project and source names are
 user data, so the test allows them in attributes that interpolate them.
 
 `.oxlintrc.i18n.json`, `i18n/pseudo-locale.ts`, `i18n/catalog-check.ts` and

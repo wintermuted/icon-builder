@@ -57,8 +57,9 @@ const mermaid = file("../../../node_modules/mermaid/dist/mermaid.min.js");
 let server;
 let browser;
 before(async () => {
-  // The development server, since production builds leave the pseudo-locales out.
-  server = await startPreviewTestServer();
+  // A minified `vite build --mode e2e` bundle (`npm run build:e2e`), which keeps the pseudo-locales
+  // that production builds leave out, so the check sees the CSS the minifier writes.
+  server = await startPreviewTestServer({ bundle: true, bundleDir: "dist/preview-app-e2e" });
   try {
     browser = await chromium.launch();
     const page = await browser.newPage();
@@ -127,4 +128,23 @@ for (const locale of locales) {
       }
     });
   }
+}
+
+// The minifier can rewrite :dir(rtl) as a :lang() list that leaves out en-Arab, so check that a
+// directional icon really mirrors in the built CSS.
+for (const [locale, transform] of [
+  ["en-XA", "none"],
+  ["en-Arab", "matrix(-1, 0, 0, 1, 0, 0)"],
+]) {
+  test(`the project back arrow ${locale === "en-Arab" ? "mirrors" : "doesn't mirror"} in ${locale}`, async () => {
+    const { context, page } = await openPage();
+    try {
+      await page.goto(`./?lng=${locale}#${projectHash}`);
+      const arrow = page.locator(".project-title-action .lucide-arrow-left").first();
+      await arrow.waitFor();
+      assert.equal(await arrow.evaluate((icon) => getComputedStyle(icon).transform), transform);
+    } finally {
+      await context.close();
+    }
+  });
 }
