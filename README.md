@@ -184,6 +184,8 @@ three seconds to tolerate Windows file locks. Persistent failures are reported
 without deleting the existing file or falling back to a non-atomic overwrite.
 The Code quality workflow
 runs both checks on pull requests and pushes to `main`, including docs-only changes.
+Its final `CI` job needs every other job and is the one check the "Green builds"
+ruleset requires, so keep it running on every pull request.
 
 ### Source file length
 

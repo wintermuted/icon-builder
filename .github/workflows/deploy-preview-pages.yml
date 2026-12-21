@@ -49,12 +49,16 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Serializes writes to gh-pages and Pages deployments across every run.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
