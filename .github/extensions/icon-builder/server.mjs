@@ -41,9 +41,8 @@ process.stdout.once("error", (error) => {
 });
 
 try {
-  const [major, minor, patch] = process.versions.node.split(".").map(Number);
-  if (major < 26 || (major === 26 && (minor < 13 || (minor === 13 && patch < 1))))
-    throw new Error("Icon Builder requires Node.js 26.13.1 or later.");
+  if (Number(process.versions.node.split(".")[0]) < 26)
+    throw new Error("Icon Builder requires Node.js 26 or later.");
   lock = await acquireWorktreeLock(root);
   const require = createRequire(join(root, "packages", "preview-app", "package.json"));
   const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);

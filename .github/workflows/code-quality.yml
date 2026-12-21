@@ -1,5 +1,7 @@
 name: Code quality
 
+# Pull requests run every job below, with no path filter, and end in the `CI` job.
+# The "Green builds" ruleset requires `CI` alone, so jobs can be added or renamed freely.
 on:
   push:
     branches:
@@ -12,8 +14,13 @@ on:
 permissions:
   contents: read
 
+# Pull requests cancel their own superseded runs, and a push run never cancels a pull request's run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  lint-and-format:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -22,7 +29,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "26.13.1"
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Verify lockfile resolves from the public npm registry
@@ -34,6 +41,60 @@ jobs:
       - name: Lint with Oxlint
         run: npm run lint
 
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check formatting with Oxfmt
+        run: npm run format:check
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck every project
+        run: npm run typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify the JSDoc lint fixtures
+        run: npm test
+
       - name: Verify the source file length boundary
         run: npm run test:file-size
 
@@ -43,11 +104,38 @@ jobs:
       - name: Verify the credential-free agent eval harness
         run: npm run test:evals
 
-      - name: Verify the JSDoc lint fixtures
-        run: npm test
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
 
-      - name: Check formatting with Oxfmt
-        run: npm run format:check
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build every project
+        run: npm run build
+
+  preview-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Build the real browser bundle
         run: npm run nx -- run preview-app:build
@@ -71,8 +159,45 @@ jobs:
       - name: Verify canvas lifecycle and collaborative editing
         run: npm run test:canvas
 
+  storybook:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
       - name: Build Storybook
         run: npm run build:storybook
 
       - name: Verify Storybook stories and their axe checks
         run: npm run test:storybook-pages
+
+  # The one check the "Green builds" ruleset requires. It runs even when another job fails or is
+  # skipped, and fails unless every job it needs succeeded or was skipped. It checks the results
+  # with the runner's jq, so it needs no checkout or Node setup.
+  ci:
+    name: CI
+    if: always()
+    needs: [lint, format, typecheck, test, build, preview-tests, storybook]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every job to succeed or be skipped
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          failed="$(jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key): \(.value.result)"' <<< "$RESULTS")"
+          if [ -n "$failed" ]; then
+            echo "$failed"
+            exit 1
+          fi

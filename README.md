@@ -49,7 +49,7 @@ outputs/screenshots/ Browser capture outputs (git-ignored except .gitkeep)
 
 ## Prerequisites
 
-- Node.js 26.13.1+ (Node 26 LTS)
+- Node.js 26+ (the Active LTS line in `.nvmrc`)
 - Python 3.11+ (available as `python3` on `PATH`)
 - Playwright Chromium (one-time install)
 
@@ -77,8 +77,8 @@ server. Panels share the provider's server, which stops when the last panel
 closes or the provider exits. Another provider cannot own the same worktree
 concurrently. Existing standalone preview commands and URLs remain unchanged.
 
-Node **26.13.1 or later** must be available to the extension as `node`. Volta
-users use the repository pin. If your app inherits a different PATH, set
+Node **26 or later** must be available to the extension as `node`. If your app
+inherits a different PATH, set
 `ICON_BUILDER_NODE` to an absolute compatible Node executable before launching
 Copilot. The extension never installs dependencies, invokes builds, or asks for
 GitHub credentials. A missing runtime or dependency is a startup error.
@@ -184,6 +184,8 @@ three seconds to tolerate Windows file locks. Persistent failures are reported
 without deleting the existing file or falling back to a non-atomic overwrite.
 The Code quality workflow
 runs both checks on pull requests and pushes to `main`, including docs-only changes.
+Its final `CI` job needs every other job and is the one check the "Green builds"
+ruleset requires, so keep it running on every pull request.
 
 ### Source file length
 

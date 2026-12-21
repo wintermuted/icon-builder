@@ -49,41 +49,38 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Serializes writes to gh-pages and Pages deployments across every run.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-        with:
-          path: wm-asset-workflows
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "26.13.1"
+          node-version-file: .nvmrc
 
       - name: Install dependencies
-        working-directory: wm-asset-workflows
         run: npm ci --no-audit --no-fund
 
       - name: Verify compiler toolchain
-        working-directory: wm-asset-workflows
         run: npm run test:toolchain
 
       - name: Typecheck with TypeScript 7
-        working-directory: wm-asset-workflows
         run: npm run typecheck
 
       - name: Build packages with the TypeScript 6 API
-        working-directory: wm-asset-workflows
         run: npm run build
 
       - name: Build spec index
-        working-directory: wm-asset-workflows
         run: npm run build:specs
 
       - name: Build site
@@ -91,37 +88,32 @@ jobs:
           mkdir -p _site/preview
           mkdir -p _site/manifests
           mkdir -p _site/assets/svg
-          cp -R wm-asset-workflows/dist/preview-app/. _site/
-          cp wm-asset-workflows/preview/spec-index.json _site/preview/
-          cp wm-asset-workflows/manifests/assets.json _site/manifests/
-          cp -R wm-asset-workflows/assets/svg/. _site/assets/svg/
+          cp -R dist/preview-app/. _site/
+          cp preview/spec-index.json _site/preview/
+          cp manifests/assets.json _site/manifests/
+          cp -R assets/svg/. _site/assets/svg/
           mkdir -p _site/storybook
-          cp -R wm-asset-workflows/dist/storybook/. _site/storybook/
+          cp -R dist/storybook/. _site/storybook/
           touch _site/.nojekyll
-          cp wm-asset-workflows/site/index.html _site/index.html
+          cp site/index.html _site/index.html
 
       - name: Verify site landing page and metadata
-        working-directory: wm-asset-workflows
         run: node --test scripts/node/site-metadata.test.mjs
         env:
-          SITE_DIR: ../_site
+          SITE_DIR: _site
 
       - name: Generate browser bundle size badge
-        working-directory: wm-asset-workflows
-        run: node scripts/node/browser-bundle-size.mjs dist/preview-app ../_site/badges/browser-size.json
+        run: node scripts/node/browser-bundle-size.mjs dist/preview-app _site/badges/browser-size.json
 
       - name: Install Chromium for catalog checks
-        working-directory: wm-asset-workflows
         run: npx playwright install --with-deps chromium
 
       - name: Verify Storybook at production and PR paths
-        working-directory: wm-asset-workflows
         run: npm run test:storybook-pages
         env:
-          STORYBOOK_SITE_DIR: ../_site/storybook
+          STORYBOOK_SITE_DIR: _site/storybook
 
       - name: Configure git identity
-        working-directory: wm-asset-workflows
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -145,27 +137,26 @@ jobs:
             core.setOutput('deployment_id', String(deployment.data.id));
 
       - name: Deploy to gh-pages (full replace)
-        working-directory: wm-asset-workflows
         run: |
           if git ls-remote --exit-code --heads origin gh-pages > /dev/null 2>&1; then
             git fetch origin gh-pages
-            git worktree add --detach ../gh-pages-out FETCH_HEAD
+            git worktree add --detach gh-pages-out FETCH_HEAD
           else
-            git worktree add --orphan -b gh-pages ../gh-pages-out
+            git worktree add --orphan -b gh-pages gh-pages-out
           fi
 
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            preview_dir="../gh-pages-out/previews/pr-${{ github.event.pull_request.number }}"
+            preview_dir="gh-pages-out/previews/pr-${{ github.event.pull_request.number }}"
             rm -rf "$preview_dir"
             mkdir -p "$preview_dir"
-            cp -R ../_site/. "$preview_dir/"
+            cp -R _site/. "$preview_dir/"
           else
             # Replace root content but preserve previews so PR links remain valid.
-            find ../gh-pages-out -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'previews' -exec rm -rf {} +
-            cp -R ../_site/. ../gh-pages-out/
+            find gh-pages-out -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'previews' -exec rm -rf {} +
+            cp -R _site/. gh-pages-out/
           fi
 
-          cd ../gh-pages-out
+          cd gh-pages-out
           git add -A
           if ! git diff --staged --quiet; then
             git commit -m "Deploy (${{ github.event_name }}): ${{ github.sha }}"

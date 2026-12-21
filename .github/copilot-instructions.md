@@ -4,13 +4,15 @@ SVG-first logo/glyph authoring with a React preview, Mermaid diagram specs, dete
 
 ## Stack
 
-| Layer                  | Tool                                                       |
-| ---------------------- | ---------------------------------------------------------- |
-| Monorepo orchestration | Nx, npm workspaces                                         |
-| Preview/orchestration  | TypeScript 7 CLI / TypeScript 6 API, Node.js 26.13.1+, ESM |
-| Browser UI             | React TSX, Vite, React Fast Refresh                        |
-| Image generation       | Python 3.11+, Pillow 13+                                   |
-| Screenshot capture     | Playwright (Chromium headless)                             |
+| Layer                  | Tool                                                  |
+| ---------------------- | ----------------------------------------------------- |
+| Monorepo orchestration | Nx, npm workspaces                                    |
+| Preview/orchestration  | TypeScript 7 CLI / TypeScript 6 API, Node.js 26+, ESM |
+| Browser UI             | React TSX, Vite, React Fast Refresh                   |
+| Image generation       | Python 3.11+, Pillow 13+                              |
+| Screenshot capture     | Playwright (Chromium headless)                        |
+
+Node is pinned only in `.nvmrc` (the Active LTS major line). Workflows read it with `node-version-file: .nvmrc`; do not add Volta pins or hard-coded `node-version` values ([Node version policy](https://github.com/wintermuted/corpo/blob/main/docs/adr/0002-node-version-policy.md)).
 
 ## Commands
 
@@ -31,7 +33,7 @@ After any `npm install` or dependency change, run `npm run lockfile:normalize` b
 
 - Tests use `node:test`. Verify a change with the narrowest relevant file: `node --test --test-concurrency=1 <path/to/file.test.mjs>`. Find it by grepping test files for the changed module, exported function, route or behavior.
 - Tests live in `packages/preview-app/test/` (Playwright browser tests need Chromium), `packages/storybook/test/` and `scripts/node/`. `npm run test:preview` and `npm run test:canvas` run whole suites; prefer a single file locally.
-- CI (`.github/workflows/code-quality.yml`) runs Oxlint (including the jsx-a11y rules and `react/jsx-no-literals`), the 500-line source limit, Oxfmt, the production build, the preview/canvas suites, the page axe checks (`npm run test:a11y`), the catalog check and pseudo-locale page checks (`npm run test:i18n`) and the Storybook stories with their axe checks. Do not run lint, typecheck, format or build locally unless asked.
+- CI (`.github/workflows/code-quality.yml`) runs on every pull request, with no `paths` filter, and ends in a job named exactly `CI` that `needs` every other job and fails unless each is `success` or `skipped`. The "Green builds" ruleset requires only `CI`, so keep it running on every pull request when you add, rename or remove jobs. Its jobs run the five standard root scripts (`lint`, `format:check`, `typecheck`, `test`, `build`) plus the 500-line source limit, the preview/canvas suites, the page axe checks (`npm run test:a11y`), the catalog check and pseudo-locale page checks (`npm run test:i18n`) and the Storybook stories with their axe checks. Oxlint includes the jsx-a11y rules and `react/jsx-no-literals`. A workflow that runs on both push and pull request runs its push trigger only on `main` and uses the event-specific concurrency group from the [green builds standard](https://github.com/wintermuted/corpo/blob/main/docs/adr/0003-keep-pull-requests-and-default-branches-green.md). Do not run lint, typecheck, format or build locally unless asked.
 - Add focused regression coverage for behavior changes.
 
 ## Layout and authoring conventions
