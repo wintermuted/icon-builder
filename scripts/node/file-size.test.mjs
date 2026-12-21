@@ -24,7 +24,8 @@ for (const extension of ["js", "ts", "tsx"]) {
       const lines = Array.from({ length: 500 }, (_, index) =>
         index % 2 === 0 ? "" : "// This comment counts toward the limit.",
       );
-      lines[0] = "export const boundary = 1;";
+      lines[0] = "/** The value that keeps the fixture a module with a documented export. */";
+      lines[1] = "export const boundary = 1;";
       await writeFile(path, lines.join("\n"));
       const allowed = lint(path);
       assert.equal(allowed.status, 0, allowed.stdout + allowed.stderr);
