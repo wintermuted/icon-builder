@@ -91,9 +91,10 @@ This repository documents its TypeScript code with JSDoc comments, following the
   - `@param name - Description.` when a parameter has something its name and type don't show. If you write one, write one for every parameter, in order. Don't write one for a destructured parameter.
   - `@returns Description.` when the summary doesn't say what is returned or misses cases. Never for `void` or React components.
   - ``@throws `ErrorClass` if condition.`` for each error the function throws itself.
+  - `@default value` only on a React component prop whose default the repository's documentation tooling reads, in addition to "Defaults to ..." in the description.
   - `@example` only when the way to call it isn't obvious.
   - `@deprecated Use {@link Replacement} instead.` on anything callers should stop using.
-  - Don't use `@type`, `@typedef`, `@property`, `@default`, `@template` or other tags that repeat what TypeScript knows.
+  - Don't use `@type`, `@typedef`, `@property`, `@template` or other tags that repeat what TypeScript knows. Write defaults as "Defaults to ..." in the description.
 - Overloads: comment each overload signature, not the implementation.
 - React: comment the component with what the user sees or can do, and document every prop on its props type. Don't write `@param props` or `@returns` on a component.
 - Existing comments: keep accurate ones, fix wrong or out-of-date ones, and remove `{type}` annotations.
