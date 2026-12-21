@@ -25,6 +25,8 @@ npm run capture          # preview-light.png and preview-dark.png screenshots
 npm run workflow:logo    # build:specs + generate:png + capture
 ```
 
+After any `npm install` or dependency change, run `npm run lockfile:normalize` before committing: this machine may install through a private registry mirror, and CI (`npm run lockfile:check`) rejects lockfiles that resolve from registries other than the public npm registry.
+
 ## Testing
 
 - Tests use `node:test`. Verify a change with the narrowest relevant file: `node --test --test-concurrency=1 <path/to/file.test.mjs>`. Find it by grepping test files for the changed module, exported function, route or behavior.
