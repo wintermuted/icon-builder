@@ -1,5 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{P as t,t as n}from"./src-Y6KwTDHD.js";import{n as r}from"./iframe-CjCb_Gxx.js";var i,a,o,s,c;function l(){return(l=e((()=>{n(),i=r(),a={id:`shared-responsivegrid`,title:`Shared/Layout/ResponsiveGrid`,component:t,args:{minItemWidth:`180px`,gap:`12px`,children:Array.from({length:4},(e,t)=>(0,i.jsxs)(`article`,{style:{padding:`1rem`,border:`1px solid var(--wm-color-border)`},children:[`Asset `,t+1]},t))},argTypes:{children:{control:!1},mode:{control:`select`,options:[`auto-fit`,`auto-fill`]}}},o={},s={args:{mode:`auto-fill`}},c=[`Fit`,`Fill`],o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{}`,...o.parameters?.docs?.source}}},s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`{
-  args: {
-    mode: "auto-fill"
-  }
-}`,...s.parameters?.docs?.source}}}})))()}l();export{s as Fill,o as Fit,c as __namedExportsOrder,a as default};

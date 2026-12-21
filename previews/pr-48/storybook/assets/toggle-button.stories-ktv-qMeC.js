@@ -1,6 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{S as t,t as n}from"./src-Y6KwTDHD.js";import{n as r}from"./iframe-CjCb_Gxx.js";var i,a,o,s,c,l;function u(){return(u=e((()=>{n(),i=r(),{useArgs:a}=__STORYBOOK_MODULE_PREVIEW_API__,o={id:`shared-togglebutton`,title:`Shared/Controls/ToggleButton`,component:t,parameters:{docs:{description:{component:`Icon Builder's independent grid toggle adapter around the central Button, not a mutually exclusive ToggleGroup. It preserves aria-pressed, cancelled clicks, and native controller hooks.`}}},args:{pressed:!1,children:`Show grid`,icon:`Grid2x2`},render:function(e){let[{pressed:n},r]=a();return(0,i.jsx)(t,{...e,pressed:n,onPressedChange:e=>r({pressed:e})})},argTypes:{icon:{control:!1},onPressedChange:{control:!1}}},s={},c={args:{disabled:!0,pressed:!0}},l=[`Interactive`,`Disabled`],s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`{}`,...s.parameters?.docs?.source}}},c.parameters={...c.parameters,docs:{...c.parameters?.docs,source:{originalSource:`{
-  args: {
-    disabled: true,
-    pressed: true
-  }
-}`,...c.parameters?.docs?.source}}}})))()}u();export{c as Disabled,s as Interactive,l as __namedExportsOrder,o as default};
