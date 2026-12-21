@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Scraped Tablet</title>
-  <desc>Oblique erasures scrape through a tall tablet, leaving its underlying mass legible.</desc>
-  <defs><mask id="scrapes"><path fill="#FFFFFF" d="M0 0h128v128H0Z"/><path fill="none" stroke="#000000" stroke-width="9" d="m20 48 88-22M20 78l88-22m-88 52 88-22"/></mask></defs>
-  <path fill="#FFFFFF" mask="url(#scrapes)" d="M30 14h68v100H30Z"/>
-</svg>
