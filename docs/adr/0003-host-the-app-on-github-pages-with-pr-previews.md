@@ -1,0 +1,34 @@
+# 0003: Host the app on GitHub Pages with per-PR previews
+
+- Status: Accepted
+- Date: 2026-12-21
+- Supersedes: None
+- Superseded by: None
+
+## Context
+
+To be viewed, icon-builder needs only static files: the built app in `dist/preview-app/`, the SVGs, the manifest and the spec index ([0002](0002-store-assets-as-svg-files-with-a-json-manifest.md)). The shared component catalog built by Storybook is static too.
+
+[#2](https://github.com/wintermuted/icon-builder/pull/2) (merged 2026-05-07) added the deploy and cleanup workflows. Its description says the deployment was "adapted from the pattern used in `wintermuted/ui-theme`", and asks for the Pages source to be set to GitHub Actions rather than the `gh-pages` branch. That precedent is the only reason recorded: #2 doesn't say why Pages was chosen over another host. Reconstructed: the app needs no server to be viewed, the repository is public and already on GitHub, and Pages needs no hosting account or credentials beyond the workflow's token.
+
+Since then, the same deployment has gained Storybook at `storybook/` ([README](../../README.md#storybook-publishing)), a landing page at the site root ([README](../../README.md#pages-landing-page)), a bundle-size badge and health checks. The Pages API reports the site's build type as `workflow`.
+
+## Decision
+
+We will publish icon-builder as a static site on GitHub Pages, built and deployed by GitHub Actions, with no server-side code.
+
+- Pushes to `main` that change the app, its data or its build inputs deploy production to `https://wintermuted.github.io/icon-builder/`: the landing page ([`site/index.html`](../../site/index.html)) at the root, the app at `preview/`, Storybook at `storybook/`, and copies of `assets/svg/`, `manifests/assets.json` and `preview/spec-index.json` ([`deploy-preview-pages.yml`](../../.github/workflows/deploy-preview-pages.yml)).
+- Each pull request to `main` that changes those paths deploys an isolated preview under `previews/pr-<number>/`, comments with links to the app and Storybook, and records a GitHub deployment. Closing the pull request removes its directory ([`cleanup-preview-pages.yml`](../../.github/workflows/cleanup-preview-pages.yml)).
+- The `gh-pages` branch holds the combined content, so production and previews coexist. Pages serves an artifact that the deploy workflow uploads from that branch, not the branch itself.
+- The built app uses relative asset and data URLs, so one build works at the site root and under a pull request's prefix ([README](../../README.md#react-and-vite-preview)).
+
+## Consequences
+
+- There is no hosting account, server or credential to manage beyond the repository and its workflow token. Deployment changes are reviewed as workflow changes.
+- Every pull request that changes the app gets a shareable preview of the app and Storybook. The workflow health-checks both before reporting success.
+- The hosted site only serves files. The editing routes in [`routes.ts`](../../packages/preview-server/src/routes.ts) (`/~asset`, `/~scaffold`, `/~project` and the others) don't exist there, so the hosted app is for viewing. Editing needs a local server, from `npm run preview` or the Copilot canvas, and changes reach the site when they are merged to `main`.
+- Asset and data URLs must stay relative, so the app keeps working one level below the site root and under `previews/pr-<number>/`.
+- The repository is public, so production and every pull request preview are publicly readable.
+- The deploy workflow needs write access to contents, Pages, pull requests and deployments, plus an `id-token`, and it force-pushes `gh-pages`. Both workflows share the `pages` concurrency group so they don't write `gh-pages` at the same time.
+- The cleanup workflow only updates `gh-pages` and doesn't deploy, so a closed pull request's preview leaves the live site at the next deployment.
+- Server-side behavior on the hosted site, such as saving or sign-in, would need another host and a superseding ADR.
