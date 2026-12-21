@@ -4,13 +4,15 @@ SVG-first logo/glyph authoring with a React preview, Mermaid diagram specs, dete
 
 ## Stack
 
-| Layer                  | Tool                                                       |
-| ---------------------- | ---------------------------------------------------------- |
-| Monorepo orchestration | Nx, npm workspaces                                         |
-| Preview/orchestration  | TypeScript 7 CLI / TypeScript 6 API, Node.js 26.13.1+, ESM |
-| Browser UI             | React TSX, Vite, React Fast Refresh                        |
-| Image generation       | Python 3.11+, Pillow 13+                                   |
-| Screenshot capture     | Playwright (Chromium headless)                             |
+| Layer                  | Tool                                                  |
+| ---------------------- | ----------------------------------------------------- |
+| Monorepo orchestration | Nx, npm workspaces                                    |
+| Preview/orchestration  | TypeScript 7 CLI / TypeScript 6 API, Node.js 26+, ESM |
+| Browser UI             | React TSX, Vite, React Fast Refresh                   |
+| Image generation       | Python 3.11+, Pillow 13+                              |
+| Screenshot capture     | Playwright (Chromium headless)                        |
+
+Node is pinned only in `.nvmrc` (the Active LTS major line). Workflows read it with `node-version-file: .nvmrc`; do not add Volta pins or hard-coded `node-version` values ([Node version policy](https://github.com/wintermuted/corpo/blob/main/docs/adr/0002-node-version-policy.md)).
 
 ## Commands
 
