@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Bracket W</title>
-  <desc>A restrained W lives inside a pair of square code brackets.</desc>
-  <g fill="none" stroke="#FFFFFF" stroke-width="8">
-    <path d="M30 18H14v92h16m68-92h16v92H98"/>
-    <path stroke-linejoin="miter" d="M36 40l14 42 14-26 14 26 14-42"/>
-  </g>
-</svg>
