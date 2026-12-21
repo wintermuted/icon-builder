@@ -1,12 +1,59 @@
-/** The shapes the user can add to an asset, with their menu labels and Lucide icon names. */
+import i18n from "../i18n/config.js";
+
+/**
+ * The shapes the user can add to an asset, with their menu labels and Lucide icon names. Each
+ * `label` is read in the active language.
+ */
 export const NEW_ELEMENT_SHAPES = [
-  { value: "rect", label: "Rectangle", icon: "square" },
-  { value: "circle", label: "Circle", icon: "circle" },
-  { value: "ellipse", label: "Ellipse", icon: "circle" },
-  { value: "line", label: "Line", icon: "minus" },
-  { value: "polyline", label: "Polyline", icon: "spline" },
-  { value: "polygon", label: "Polygon", icon: "pentagon" },
-  { value: "path", label: "Path", icon: "pen-line" },
+  {
+    value: "rect",
+    get label() {
+      return i18n.t("asset.shapes.rect");
+    },
+    icon: "square",
+  },
+  {
+    value: "circle",
+    get label() {
+      return i18n.t("asset.shapes.circle");
+    },
+    icon: "circle",
+  },
+  {
+    value: "ellipse",
+    get label() {
+      return i18n.t("asset.shapes.ellipse");
+    },
+    icon: "circle",
+  },
+  {
+    value: "line",
+    get label() {
+      return i18n.t("asset.shapes.line");
+    },
+    icon: "minus",
+  },
+  {
+    value: "polyline",
+    get label() {
+      return i18n.t("asset.shapes.polyline");
+    },
+    icon: "spline",
+  },
+  {
+    value: "polygon",
+    get label() {
+      return i18n.t("asset.shapes.polygon");
+    },
+    icon: "pentagon",
+  },
+  {
+    value: "path",
+    get label() {
+      return i18n.t("asset.shapes.path");
+    },
+    icon: "pen-line",
+  },
 ];
 
 /** The SVG XML namespace URI, for creating SVG elements. */

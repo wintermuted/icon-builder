@@ -25,7 +25,7 @@ beforeEach(async () => {
   await page.route("**/control-adapters.html", (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: '<!doctype html><html data-theme="light"><body><div id="root"></div><script type="module">import RefreshRuntime from "/@react-refresh"; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$ = () => {}; window.$RefreshSig$ = () => type => type; window.__vite_plugin_react_preamble_installed__ = true;</script><script type="module" src="/packages/preview-app/test/control-adapters.fixture.tsx"></script></body></html>',
+      body: '<!doctype html><html data-theme="light"><body><div id="root"></div><script type="module">import RefreshRuntime from "/@react-refresh"; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$ = () => {}; window.$RefreshSig$ = () => type => type; window.__vite_plugin_react_preamble_installed__ = true;</script><script type="module" src="/packages/preview-app/test/control-adapters.fixture.test.tsx"></script></body></html>',
     }),
   );
   await page.goto(`${server.url}/control-adapters.html`);

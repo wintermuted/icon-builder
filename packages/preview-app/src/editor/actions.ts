@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { SplitButton, type IconName } from "@wm-asset-workflows/ui-components";
 import type { EditorPresentation } from "./presentation.js";
 import type { SvgData } from "../types.js";
+import i18n from "../i18n/config.js";
 
 const shapeIcons: Record<string, IconName> = {
   rect: "Square",
@@ -14,6 +15,46 @@ const shapeIcons: Record<string, IconName> = {
   polygon: "Pentagon",
   path: "PenLine",
 };
+
+/** Returns the name of a shape the user can add, in the active language. */
+function shapeLabel(shape: string) {
+  switch (shape) {
+    case "circle":
+      return i18n.t("editor.actions.shapes.circle");
+    case "ellipse":
+      return i18n.t("editor.actions.shapes.ellipse");
+    case "line":
+      return i18n.t("editor.actions.shapes.line");
+    case "polyline":
+      return i18n.t("editor.actions.shapes.polyline");
+    case "polygon":
+      return i18n.t("editor.actions.shapes.polygon");
+    case "path":
+      return i18n.t("editor.actions.shapes.path");
+    default:
+      return i18n.t("editor.actions.shapes.rect");
+  }
+}
+
+/** Returns the add button's tooltip for a shape, in the active language. */
+function addShapeTitle(shape: string) {
+  switch (shape) {
+    case "circle":
+      return i18n.t("editor.actions.addShapeTitle.circle");
+    case "ellipse":
+      return i18n.t("editor.actions.addShapeTitle.ellipse");
+    case "line":
+      return i18n.t("editor.actions.addShapeTitle.line");
+    case "polyline":
+      return i18n.t("editor.actions.addShapeTitle.polyline");
+    case "polygon":
+      return i18n.t("editor.actions.addShapeTitle.polygon");
+    case "path":
+      return i18n.t("editor.actions.addShapeTitle.path");
+    default:
+      return i18n.t("editor.actions.addShapeTitle.rect");
+  }
+}
 
 /**
  * Returns the layer numbers checked for combining in an asset, creating an empty set the first
@@ -64,17 +105,17 @@ export function renderAssetLayerActions(
   presentation.mount(
     actionsBar,
     createElement(SplitButton, {
-      options: NEW_ELEMENT_SHAPES.map(({ value, label }) => ({
+      options: NEW_ELEMENT_SHAPES.map(({ value }) => ({
         value,
-        label,
+        label: shapeLabel(value),
         icon: shapeIcons[value],
       })),
-      actionLabel: "Add element",
-      menuLabel: "Change element shape",
+      actionLabel: i18n.t("editor.actions.addElement"),
+      menuLabel: i18n.t("editor.actions.changeShape"),
       className: "asset-layer-add-group",
       buttonProps: {
         className: "asset-layer-add-button",
-        title: "Add a new rectangle at the topmost layer",
+        title: addShapeTitle(selectedShape),
       },
       menuClassName: "asset-layer-shape-menu",
       optionsClassName: "asset-layer-shape-options",
@@ -85,7 +126,7 @@ export function renderAssetLayerActions(
         const button = actionsBar.querySelector<HTMLButtonElement>(".asset-layer-add-button");
         if (!button) throw new Error("Shape selection button is unavailable.");
         button.dataset.shape = value;
-        button.title = `Add a new ${getShape().label.toLowerCase()} at the topmost layer`;
+        button.title = addShapeTitle(getShape().value);
       },
     }),
   );
@@ -111,8 +152,8 @@ export function renderAssetLayerActions(
   const clearButton = document.createElement("button");
   clearButton.type = "button";
   clearButton.className = "asset-layer-actions-clear";
-  clearButton.textContent = "Clear";
-  clearButton.title = "Clear element selection";
+  clearButton.textContent = i18n.t("editor.actions.clear");
+  clearButton.title = i18n.t("editor.actions.clearTitle");
   clearButton.hidden = true;
   clearButton.addEventListener("click", onClear);
 
@@ -120,9 +161,11 @@ export function renderAssetLayerActions(
   combineButton.type = "button";
   combineButton.className = "asset-layer-combine-button";
   combineButton.disabled = true;
-  combineButton.title = "Wrap the selected elements in a group";
-  combineButton.innerHTML =
-    '<i data-lucide="layers" aria-hidden="true"></i><span>Combine elements</span>';
+  combineButton.title = i18n.t("editor.actions.combineTitle");
+  combineButton.innerHTML = '<i data-lucide="layers" aria-hidden="true"></i>';
+  const combineLabel = document.createElement("span");
+  combineLabel.textContent = i18n.t("editor.actions.combine");
+  combineButton.append(combineLabel);
   combineButton.addEventListener("click", onCombine);
 
   combineGroup.append(status, clearButton, combineButton);

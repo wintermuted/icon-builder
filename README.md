@@ -532,6 +532,88 @@ and 320px reflow, reduced motion, and contrast in both themes.
   color lists show their hex value in a hover-only tooltip. Screen readers get
   the value from hidden text, but sighted keyboard users can't reveal it.
 
+## Internationalization
+
+Icon Builder follows the wintermuted internationalization standard, described in
+`i18n/STANDARD.md` in [wintermuted/corpo](https://github.com/wintermuted/corpo).
+The preview app is ready to translate: English is the source locale, and adding a
+language means adding a catalog. No other language ships yet.
+
+### Setup
+
+- **Library.** `packages/preview-app/src/i18n/config.ts` sets up
+  [i18next](https://www.i18next.com/) with react-i18next and
+  i18next-browser-languagedetector. `main.tsx` imports it before anything renders.
+- **Catalogs.** The English catalog is `packages/preview-app/src/i18n/locales/en.ts`,
+  built from one module per area under `locales/en/`. The shared components in
+  `packages/ui-components` use the same i18next instance, and keep their text in
+  `packages/ui-components/src/i18n/en.ts`, which the app's catalog includes as its
+  `components` section. Storybook (`packages/storybook/.storybook/i18n.ts`) loads that
+  section in English. `resources.ts` lists the languages the app ships; add a locale
+  there.
+- **Typed keys.** `i18n/i18next.d.ts` types every `t()` key against the English catalog.
+- **Messages.** Use interpolation (`"Back to {{name}}"`), never concatenation, and
+  plural keys (`_one`, `_other`) with `count`. React code calls `t()` from
+  `useTranslation()`; the editor's DOM modules call `i18n.t()`.
+- **Language.** The language comes from `?lng=`, then a language the reader saved,
+  then the browser. Only `chooseLanguage()` saves one; the detector doesn't
+  (`caches: []`). `<html lang>` and `dir` follow the language the app shows. The app
+  has no language picker yet, since English is the only language.
+- **Formatting and sorting.** Numbers go through `Intl` or i18next's `{{count, number}}`
+  with the active language, and asset and project lists sort with `Intl.Collator`
+  (`compareText` in `i18n/format.ts`).
+- **Layout.** The CSS uses logical properties (`margin-inline-start`,
+  `inset-inline-end`, `text-align: start`), and arrows and chevrons that point
+  sideways mirror in right-to-left layouts, through `[dir="rtl"]` selectors on the `dir` the app sets. Don't use `:dir(rtl)`: Vite's CSS minifier rewrites it as a `:lang()` list that leaves out `en-Arab`. A few rules stay physical on purpose, each
+  with a comment: elements centered with `left: 50%` and `translateX(-50%)`, and the
+  canvas guides that the editor places in screen coordinates.
+- **User data.** Asset labels, project, collection and tag names, colors, file paths,
+  prompts and diagram contents aren't UI text. They're marked `translate="no"`.
+
+### What's checked
+
+| Problem                                                                                                                    | Check                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Text written directly in JSX, or a string literal in `alt`, `aria-label`, `title`, `placeholder` and similar attributes    | `npm run lint`, through the shared `.oxlintrc.i18n.json` (`react/jsx-no-literals`) |
+| A `t()` key that isn't in the English catalog, or a locale whose keys, plural forms or `{{variables}}` don't match English | `packages/preview-app/test/catalogs.test.mjs`, in `npm run test:i18n`              |
+| A page with unlocalized text, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                       | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`         |
+
+The page check opens every page in both pseudo-locales: the home and About tabs, a
+project page, the asset editor and a steering source page, plus the New Project and
+Organize dialogs. It runs against a minified `vite build --mode e2e` bundle in
+`dist/preview-app-e2e`, because production builds leave the pseudo-locales out. It also checks
+that a directional icon is mirrored in `en-Arab`. The fixture's asset, project and source names are
+user data, so the test allows them in attributes that interpolate them.
+
+`.oxlintrc.i18n.json`, `i18n/pseudo-locale.ts`, `i18n/catalog-check.ts` and
+`test/pseudo-locale-page.ts` are copied unchanged from corpo. Oxfmt skips them; don't
+edit them here. Tests, stories and their fixtures (`*.test.tsx`) may contain literal
+English.
+
+### Running the checks locally
+
+```bash
+npm run lint        # react/jsx-no-literals
+npm run test:i18n   # catalog check, then every page in en-XA and en-Arab
+npm run preview     # then open http://localhost:4178/preview/index.html?lng=en-XA or ?lng=en-Arab
+```
+
+### What isn't covered
+
+- Text outside JSX that isn't rendered on a checked page: errors the server returns,
+  the Copilot canvas mode, toasts, tooltips, the element editor, shape edit mode, and
+  other states the page check doesn't open. Their text is in the catalog, but nothing
+  fails if new text there isn't.
+- Keys built at runtime, and lint for physical CSS properties or `toLocale*String()`
+  without a locale.
+- Storybook stories render in English only; they aren't checked in pseudo-locales.
+- The landing page (`site/index.html`) is static HTML outside the app, and stays
+  English with `lang="en"`.
+- The SVG assets, the generated PNGs, Mermaid diagram contents, and the spec text.
+- How real languages behave: their lengths, fonts, line breaking and plural rules.
+  Before a public release, work through the standard's manual checklist in both
+  pseudo-locales.
+
 ## GitHub Copilot App
 
 The app configuration lives in `.github/github-app.yml`. Review and accept it

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import { activeLanguage, compareText } from "../i18n/format.js";
 import { collectColorUsageAcrossAssets } from "../project/icon-colors.js";
 import { projectForAsset, projectRouteHref } from "../project/model.js";
 import {
@@ -20,6 +22,7 @@ export function FavoriteColors({
   favorites: string[];
   onRemove(color: string): Promise<void>;
 }) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState<string | null>(null);
   return (
     <>
@@ -31,12 +34,12 @@ export function FavoriteColors({
               style={{ "--favorite-color": color } as React.CSSProperties}
               aria-hidden="true"
             />
-            <code>{color}</code>
+            <code translate="no">{color}</code>
             <button
               type="button"
               className="project-favorite-color-remove"
-              aria-label={`Remove ${color} from project favorites`}
-              title="Remove color"
+              aria-label={t("colors.removeFavorite", { color })}
+              title={t("colors.removeColor")}
               disabled={busy === color}
               onClick={async () => {
                 setBusy(color);
@@ -58,7 +61,7 @@ export function FavoriteColors({
         compact
         hidden={!!favorites.length}
       >
-        Select image swatches or add a custom color.
+        {t("colors.favoritesEmpty")}
       </EmptyState>
     </>
   );
@@ -73,8 +76,9 @@ type ColorUsage = Awaited<ReturnType<typeof collectColorUsageAcrossAssets>>;
  * Colors are uppercased and sorted. Assets whose colors could not be read are listed.
  */
 export function ProjectIconColors({ projectName }: { projectName: string }) {
+  const { t } = useTranslation();
   const [data, setData] = useState<ColorUsage | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
     collectColorUsageAcrossAssets().then(
@@ -83,7 +87,7 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
       },
       (reason) => {
         console.error("Project colors unavailable", reason);
-        if (active) setError("Colors unavailable.");
+        if (active) setError(true);
       },
     );
     return () => {
@@ -98,7 +102,7 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
   return (
     <div className="project-icon-colors">
       <h5 id="project-icon-colors-heading" className="project-icon-colors-heading">
-        Colors used in project icons
+        {t("colors.iconColorsHeading")}
       </h5>
       <div
         id="project-icon-colors-list"
@@ -109,7 +113,7 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
           .sort()
           .map((color) => {
             const projects = data?.usage.get(color)?.projects;
-            const names = Array.from(projects?.keys() || []).sort();
+            const names = Array.from(projects?.keys() || []).sort(compareText);
             return (
               <div key={color} className="project-icon-color">
                 <span
@@ -117,10 +121,13 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
                   style={{ backgroundColor: color }}
                   aria-hidden="true"
                 />
-                <code className="project-icon-color-value">{color}</code>
+                <code className="project-icon-color-value" translate="no">
+                  {color}
+                </code>
                 <div className="project-icon-color-tooltip">
                   <p className="project-icon-color-tooltip-heading">
-                    {color} · used in {names.length} project{names.length === 1 ? "" : "s"}
+                    <span translate="no">{color}</span> ·{" "}
+                    {t("colors.usedInProjects", { count: names.length })}
                   </p>
                   <ResourceLinkList
                     className="project-icon-color-tooltip-links"
@@ -128,10 +135,10 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
                       const count = projects?.get(name)?.length || 0;
                       return {
                         href: projectRouteHref(name),
-                        label: name,
+                        label: <span translate="no">{name}</span>,
                         metadata: (
                           <span className="project-icon-color-tooltip-count">
-                            {count} icon{count === 1 ? "" : "s"}
+                            {t("colors.iconCount", { count })}
                           </span>
                         ),
                       };
@@ -144,9 +151,16 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
       </div>
       {!!data?.failedAssets.length && (
         <StatusMessage className="project-icon-colors-failed">
-          Colors unavailable for {data.failedAssets.length} asset
-          {data.failedAssets.length === 1 ? "" : "s"}:{" "}
-          {data.failedAssets.map((asset) => asset.label).join(", ")}.
+          <Trans
+            i18nKey="colors.failedAssets"
+            count={data.failedAssets.length}
+            values={{
+              labels: new Intl.ListFormat(activeLanguage(), { type: "unit" }).format(
+                data.failedAssets.map((asset) => asset.label),
+              ),
+            }}
+            components={[<span key="data" translate="no" />]}
+          />
         </StatusMessage>
       )}
       {error || !data ? (
@@ -155,7 +169,7 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
           className="project-icon-colors-empty"
           hidden={!!colors.size}
         >
-          {error || "Loading colors from project icons..."}
+          {error ? t("colors.unavailable") : t("colors.loading")}
         </StatusMessage>
       ) : (
         <EmptyState
@@ -164,7 +178,7 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
           compact
           hidden={!!colors.size}
         >
-          No colors found in this project's icons yet.
+          {t("colors.empty")}
         </EmptyState>
       )}
     </div>

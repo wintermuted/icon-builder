@@ -6,6 +6,7 @@
   position: fixed;
   z-index: 1000;
   top: 4.5rem;
+  /* Physical so the translate below centers the toast in both directions. */
   left: 50%;
   transform: translateX(-50%);
   max-width: min(90vw, 28rem);
@@ -172,6 +173,11 @@
 .project-prompt-navigation .btn {
   width: 2rem;
   padding-inline: 0;
+}
+
+/* Previous and next point backward and forward along the reading direction. */
+[dir="rtl"] .project-prompt-navigation :is(.lucide-arrow-left, .lucide-arrow-right) {
+  transform: scaleX(-1);
 }
 
 .project-prompt-count {

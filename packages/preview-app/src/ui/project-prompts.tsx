@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { normalizeProjectPrompt, showToast, slugify } from "../app-shell.js";
 import { matchesAssetSearch, resolveAssetPath } from "../project/model.js";
 import {
@@ -32,6 +33,7 @@ const assetDragType = "application/x-wm-project-asset";
  * targets for adding it to a collection or creating a new one.
  */
 export function ProjectAssets({ project, assets }: { project: Project; assets: Asset[] }) {
+  const { t } = useTranslation();
   const organizationState = useProjectOrganization(project);
   const { organization, busy, save } = organizationState;
   const {
@@ -78,13 +80,15 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
       const saved = localStorage.getItem(favoritesKey);
       const ids: unknown = saved === null ? [] : JSON.parse(saved);
       if (!Array.isArray(ids) || !ids.every((id): id is string => typeof id === "string")) {
-        throw new Error("Saved favorites are not a list of asset IDs.");
+        throw new Error(t("prompts.favoritesInvalid"));
       }
       return { ids, error: "" };
     } catch (error) {
       return {
         ids: [],
-        error: `Unable to load asset favorites: ${error instanceof Error ? error.message : String(error)}`,
+        error: t("prompts.favoritesLoadFailed", {
+          message: error instanceof Error ? error.message : String(error),
+        }),
       };
     }
   });
@@ -99,7 +103,7 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
     })),
     {
       id: "uncollected",
-      name: "Uncollected",
+      name: t("prompts.uncollected"),
       collection: undefined,
       assets: visibleAssets.filter((asset) => !groupedAssetIds.has(asset.id)),
     },
@@ -149,7 +153,10 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
             assetId: asset.id,
             selected: true,
           });
-          if (result) showToast(`${asset.label} added to ${collection.name}.`);
+          if (result)
+            showToast(
+              t("prompts.addedToCollection", { asset: asset.label, collection: collection.name }),
+            );
         })
       : {};
   const toggleFavorite = (assetId: string) => {
@@ -173,7 +180,9 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
     } catch (error) {
       setFavorites({
         ...favorites,
-        error: `Unable to save asset favorites: ${error instanceof Error ? error.message : String(error)}`,
+        error: t("prompts.favoritesSaveFailed", {
+          message: error instanceof Error ? error.message : String(error),
+        }),
       });
     }
   };
@@ -187,10 +196,10 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
     normalizeProjectPrompt(prompt, project.name, slug),
   );
   const docs = [
-    [project.documentation || `assets/svg/${slug}/README.md`, "Project README"],
-    [".github/prompts/create-svg-asset.prompt.md", "Create SVG Asset prompt"],
-    [".github/skills/wm-asset-manifest-spec/SKILL.md", "Manifest specification"],
-    [".github/skills/wm-asset-authoring-workflow/SKILL.md", "Authoring workflow"],
+    [project.documentation || `assets/svg/${slug}/README.md`, t("prompts.docs.readme")],
+    [".github/prompts/create-svg-asset.prompt.md", t("prompts.docs.createSvgAssetPrompt")],
+    [".github/skills/wm-asset-manifest-spec/SKILL.md", t("prompts.docs.manifestSpec")],
+    [".github/skills/wm-asset-authoring-workflow/SKILL.md", t("prompts.docs.authoringWorkflow")],
   ];
   const renderAsset = (asset: Asset) => (
     <AssetCard
@@ -228,7 +237,7 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
     <div className="project-assets-section-shell">
       <details ref={details} className="project-assets-section project-collapsible-card" open>
         <summary>
-          <h4 id="project-assets-heading">Generated Assets</h4>
+          <h4 id="project-assets-heading">{t("prompts.generatedAssets")}</h4>
           <Icon name="ChevronDown" />
         </summary>
         <div className="project-collapsible-body" aria-labelledby="project-assets-heading">
@@ -240,11 +249,11 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
               collapseAt="compact"
             >
               <div>
-                <h5 id="project-prompts-heading">Sample Prompts</h5>
+                <h5 id="project-prompts-heading">{t("prompts.samplePrompts")}</h5>
                 <PromptCarousel idPrefix="project" prompts={prompts} copyButtonRef={copyButton} />
               </div>
               <div>
-                <h5>Documentation</h5>
+                <h5>{t("prompts.documentation")}</h5>
                 <ResourceLinkList
                   id="project-documentation-links"
                   className="project-documentation-links"
@@ -274,23 +283,27 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
             </StatusMessage>
           )}
           <section className="project-asset-favorites" aria-labelledby="project-favorites-heading">
-            <h5 id="project-favorites-heading">Favorites</h5>
+            <h5 id="project-favorites-heading">{t("prompts.favorites")}</h5>
             {favoriteAssets.length ? (
               <ResponsiveGrid id="project-favorites-grid" className="asset-grid" mode="auto-fill">
                 {favoriteAssets.map(renderAsset)}
               </ResponsiveGrid>
             ) : (
               <p className="project-asset-favorites-empty">
-                {hasFilters
-                  ? "No favorites match these filters."
-                  : "Use the star on any asset to add it here."}
+                {hasFilters ? t("prompts.favoritesNoMatch") : t("prompts.favoritesEmpty")}
               </p>
             )}
           </section>
           <div className="project-all-assets-header">
             <h5 id="project-all-assets-heading" aria-live="polite">
-              {collection ? collection.name : activeTag ? "Tagged Assets" : "All Assets"}
-              {hasFilters && ` (${visibleAssets.length})`}
+              {collection ? (
+                <span translate="no">{collection.name}</span>
+              ) : activeTag ? (
+                t("prompts.taggedAssets")
+              ) : (
+                t("prompts.allAssets")
+              )}
+              {hasFilters && t("prompts.assetCount", { count: visibleAssets.length })}
             </h5>
             <button
               ref={groupingButton}
@@ -300,7 +313,12 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
               aria-haspopup="menu"
               aria-expanded="false"
             >
-              Group by: {grouping === "collection" ? "Collections" : "None"}
+              {t("prompts.groupBy", {
+                grouping:
+                  grouping === "collection"
+                    ? t("prompts.groupingCollections")
+                    : t("prompts.groupingNone"),
+              })}
               <Icon name="ChevronDown" />
             </button>
             <AnchoredPopover
@@ -309,7 +327,7 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
               anchorRef={groupingButton}
               className="project-asset-grouping-menu"
               role="menu"
-              aria-label="Group assets by"
+              aria-label={t("prompts.groupAssetsBy")}
               onOpenChange={(expanded) => {
                 if (expanded)
                   groupingMenu.current
@@ -350,25 +368,25 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
                     groupingButton.current?.focus();
                   }}
                 >
-                  {value === "collection" ? "Collections" : "None"}
+                  {value === "collection"
+                    ? t("prompts.groupingCollections")
+                    : t("prompts.groupingNone")}
                 </button>
               ))}
             </AnchoredPopover>
           </div>
           {!!visibleAssets.length && (
-            <p className="project-collection-drag-hint">
-              Drag a preview to add it to a collection or create a new one.
-            </p>
+            <p className="project-collection-drag-hint">{t("prompts.dragHint")}</p>
           )}
           {!visibleAssets.length && (
             <EmptyState compact>
               {hasSearch
-                ? "No assets match your search. Try another name or ID, or clear filters."
+                ? t("prompts.emptySearch")
                 : collection
-                  ? "No matching assets. Use Collection details and membership to add assets, or clear the asset tag filter."
+                  ? t("prompts.emptyCollection")
                   : activeTag
-                    ? "No assets have this tag. Open Organize on an asset to assign tags."
-                    : "No generated assets yet."}
+                    ? t("prompts.emptyTag")
+                    : t("prompts.empty")}
             </EmptyState>
           )}
           {grouping === "collection" ? (
@@ -383,7 +401,8 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
                   <details className="project-collapsible-card" open>
                     <summary>
                       <h6 id={`project-asset-group-${group.id}`}>
-                        {group.name} ({group.assets.length})
+                        {group.collection ? <span translate="no">{group.name}</span> : group.name}
+                        {t("prompts.assetCount", { count: group.assets.length })}
                       </h6>
                       <Icon name="ChevronDown" />
                     </summary>
@@ -409,8 +428,8 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
         </div>
       </details>
       {draggedAsset && !busy && (
-        <aside className="project-collection-drop-tray" aria-label="Collection drop targets">
-          <strong>Drop into a collection</strong>
+        <aside className="project-collection-drop-tray" aria-label={t("prompts.dropTargets")}>
+          <strong>{t("prompts.dropIntoCollection")}</strong>
           <ul>
             <li
               className="project-new-collection-drop"
@@ -419,10 +438,10 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
               )}
             >
               <Icon name="Plus" />
-              New collection
+              {t("prompts.newCollection")}
             </li>
             {dropCollections.map((item) => (
-              <li key={item.id} {...collectionDropProps(item, "tray")}>
+              <li key={item.id} translate="no" {...collectionDropProps(item, "tray")}>
                 {item.name}
               </li>
             ))}
@@ -457,7 +476,7 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
         }}
       >
         <Icon name="Sparkles" />
-        Generate New
+        {t("prompts.generateNew")}
       </button>
     </div>
   );

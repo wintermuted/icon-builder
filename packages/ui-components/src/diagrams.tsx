@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 /** A Mermaid renderer, such as the `mermaid` module, that {@link Diagram} draws with. */
 export interface MermaidRenderer {
@@ -68,7 +69,7 @@ export function Diagram({
   }, [id, code, theme, renderer]);
   return (
     <>
-      <div ref={root} className="mermaid" />
+      <div ref={root} className="mermaid" translate="no" />
       <p role="alert" hidden={!error}>
         {error}
       </p>
@@ -91,22 +92,21 @@ export function Diagrams({
   diagrams: readonly DiagramSpec[];
   renderer?: MermaidRenderer;
 }) {
+  const { t } = useTranslation();
   return (
     <section id="diagrams" className="card">
       <div className="card-header">
-        <h3>Markdown Diagram Specs</h3>
+        <h3>{t("components.diagrams.heading")}</h3>
       </div>
       <div className="card-body">
         {!renderer && diagrams.length > 0 && (
-          <p role="alert">
-            Diagrams unavailable: Mermaid failed to load. Reload the page to retry.
-          </p>
+          <p role="alert">{t("components.diagrams.unavailable")}</p>
         )}
         <div id="diagram-grid" className="asset-grid">
           {renderer &&
             diagrams.map((item, index) => (
               <article key={item.id} className="asset-tile">
-                <h3>{item.title}</h3>
+                <h3 translate="no">{item.title}</h3>
                 <Diagram
                   id={`diagram-${index}`}
                   code={item.code}

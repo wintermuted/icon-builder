@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { appState } from "../app-state.js";
 import { projectRouteHref, resolveAssetPath } from "../project/model.js";
 import {
@@ -21,6 +22,7 @@ export function SourcePage({
   projectName: string;
   sourcePath: string;
 }) {
+  const { t } = useTranslation();
   const [status, setStatus] = useState("");
   const source = appState.projectMetaByName
     .get(projectName)
@@ -31,9 +33,9 @@ export function SourcePage({
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(reference);
-      setStatus("Reference copied.");
+      setStatus(t("sources.page.referenceCopied"));
     } catch {
-      setStatus("Copy failed. Select the reference and copy it manually.");
+      setStatus(t("sources.page.copyFailed"));
     }
   };
   return (
@@ -41,7 +43,15 @@ export function SourcePage({
       <PageHeader
         className="project-detail-header"
         titleRowClassName="project-detail-title-row"
-        title={source ? source.title || "Source Image" : "Source image not found"}
+        title={
+          !source ? (
+            t("sources.page.notFound")
+          ) : source.title ? (
+            <span translate="no">{source.title}</span>
+          ) : (
+            t("sources.page.title")
+          )
+        }
         titleId="source-detail-title"
         navigation={
           <a
@@ -49,7 +59,11 @@ export function SourcePage({
             href={projectRouteHref(projectName)}
             className="asset-back-link"
           >
-            Back to {projectName}
+            <Trans
+              i18nKey="sources.page.backTo"
+              values={{ name: projectName }}
+              components={[<span key="data" translate="no" />]}
+            />
           </a>
         }
         actions={
@@ -57,17 +71,25 @@ export function SourcePage({
             id="source-deep-link"
             className="project-deep-link"
             href={window.location.href}
-            title="Source image deep link"
-            aria-label={`${source?.title || "Source image"} deep link`}
+            title={t("sources.page.deepLink")}
+            aria-label={
+              source?.title
+                ? t("sources.page.deepLinkFor", { title: source.title })
+                : t("sources.page.deepLink")
+            }
           >
             <Icon name="Link" />
           </a>
         }
         meta={
           <p id="source-detail-meta" className="asset-detail-meta">
-            {source
-              ? `${projectName} · ${source.src}`
-              : "This source may have been renamed or removed."}
+            {source ? (
+              <>
+                <span translate="no">{projectName}</span> · <span translate="no">{source.src}</span>
+              </>
+            ) : (
+              t("sources.page.missing")
+            )}
           </p>
         }
       />
@@ -87,17 +109,20 @@ export function SourcePage({
             <img
               id="source-detail-image"
               src={resolveAssetPath(source.src)}
-              alt={source.alt || source.title || "Steering source image"}
+              alt={source.alt || source.title || t("sources.page.imageAlt")}
+              translate={source.alt || source.title ? "no" : undefined}
             />
           )}
         </PreviewSurface>
         <div className="source-detail-reference">
-          <h4>Prompt Reference</h4>
-          <p>Use this reference when asking an agent to inspect or build from this image.</p>
-          <CodeBlock id="source-prompt-reference">{reference}</CodeBlock>
+          <h4>{t("sources.page.promptReference")}</h4>
+          <p>{t("sources.page.referenceHint")}</p>
+          <CodeBlock id="source-prompt-reference" translate="no">
+            {reference}
+          </CodeBlock>
           <button id="source-copy-reference" type="button" className="btn btn-sm" onClick={copy}>
             <Icon name="Copy" />
-            Copy Reference
+            {t("sources.page.copyReference")}
           </button>
           <StatusMessage id="source-copy-status" className="project-copy-status">
             {status}

@@ -47,7 +47,11 @@ const contentTypes = {
   ".json": "application/json",
 };
 
-export async function startPreviewTestServer({ bundle = false, backendRoot } = {}) {
+export async function startPreviewTestServer({
+  bundle = false,
+  bundleDir = "dist/preview-app",
+  backendRoot,
+} = {}) {
   const prefix = bundle ? "/previews/pr-14" : "";
   const requests = [];
   let vite;
@@ -110,7 +114,7 @@ export async function startPreviewTestServer({ bundle = false, backendRoot } = {
         return;
       }
       const relative = pathname.startsWith("/preview/")
-        ? `dist/preview-app${pathname}`
+        ? `${bundleDir}${pathname}${pathname.endsWith("/") ? "index.html" : ""}`
         : pathname.slice(1);
       const path = resolve(root, relative);
       if (!path.startsWith(resolve(root) + sep)) {

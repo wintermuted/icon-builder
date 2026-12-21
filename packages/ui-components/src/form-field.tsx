@@ -11,6 +11,9 @@ type ControlProps = Pick<AriaAttributes, "aria-describedby" | "aria-invalid"> & 
   required?: boolean;
 };
 
+/** The marker shown after a required field's label. It's hidden from assistive technology. */
+const REQUIRED_MARK = " *";
+
 /** Props for {@link FormField}. Other props are passed to the wrapping `div`. */
 export interface FormFieldProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** The id given to the control. Defaults to the control's own `id`, or a generated id. */
@@ -59,7 +62,7 @@ export function FormField({
       label={
         <>
           {label}
-          {isRequired && <span aria-hidden="true"> *</span>}
+          {isRequired && <span aria-hidden="true">{REQUIRED_MARK}</span>}
         </>
       }
       hintId={helpId}

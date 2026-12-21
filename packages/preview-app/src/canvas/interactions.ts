@@ -8,6 +8,7 @@ import { createResizeGestures } from "./resize-start.js";
 import { createPointerMovement } from "./pointer-movement.js";
 import type { Asset, LayerController } from "../types.js";
 import type { CanvasBindings } from "../controller-types.js";
+import i18n from "../i18n/config.js";
 
 /**
  * Makes the drawn elements of an asset's SVG preview selectable and editable on the canvas.
@@ -377,7 +378,9 @@ export function enablePrimaryLayerInteraction(
     gridVisible = !gridVisible;
     gridVisibilityToggle?.setAttribute("aria-pressed", String(gridVisible));
     if (gridVisibilityToggle)
-      gridVisibilityToggle.textContent = gridVisible ? "Hide grid" : "Show grid";
+      gridVisibilityToggle.textContent = gridVisible
+        ? i18n.t("canvas.hideGrid")
+        : i18n.t("canvas.showGrid");
     shapeEditingController.updateGridOverlay();
   };
   const onGridSnapToggle = () => {

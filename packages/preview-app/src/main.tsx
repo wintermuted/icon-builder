@@ -1,3 +1,4 @@
+import i18n from "./i18n/config.js";
 import { createRoot } from "react-dom/client";
 import {
   createIcons,
@@ -27,6 +28,7 @@ import "../../../preview/styles.css";
 import "../../../preview/canvas.css";
 import { initializeCopilotCanvas } from "./copilot-canvas.js";
 
+document.title = i18n.t("app.documentTitle");
 initializeCopilotCanvas();
 
 // Only the SVG editor's imperative controls use Lucide's DOM adapter.
@@ -60,7 +62,7 @@ if (!container) throw new Error("Preview root is missing");
 const root = createRoot(container);
 root.render(
   <main className="preview-content">
-    <output>Loading preview...</output>
+    <output>{i18n.t("app.loading")}</output>
   </main>,
 );
 
@@ -86,7 +88,7 @@ Promise.all([loadJson("../manifests/assets.json"), loadJson("./spec-index.json")
       <main className="preview-content">
         <section className="card">
           <div className="card-header">
-            <h3>Preview failed</h3>
+            <h3>{i18n.t("app.loadFailed")}</h3>
           </div>
           <div className="card-body">
             <p role="alert">{error instanceof Error ? error.message : String(error)}</p>

@@ -1,5 +1,6 @@
 import { assetLayerEdits } from "../svg/editor-state.js";
 import type { CanvasBindings } from "../controller-types.js";
+import i18n from "../i18n/config.js";
 
 /**
  * Places the tooltip below and to the right of an element, or above and to the left when it would
@@ -87,17 +88,30 @@ export function createCanvasTooltip(
     const y = box.top + (edit?.offsetY ?? 0);
     const width = box.right - box.left;
     const height = box.bottom - box.top;
+    // Rounds to a whole number, turning -0 into 0 as template strings did.
+    const round = (value: number) => Math.round(value) || 0;
     context.tooltip.replaceChildren();
     const title = document.createElement("strong");
-    title.textContent = `Element ${layerNumber} · ${element.localName}`;
+    title.textContent = i18n.t("canvas.tooltip.title", {
+      number: layerNumber,
+      element: element.localName,
+    });
     const position = document.createElement("span");
-    position.textContent = `X ${Math.round(x)}, Y ${Math.round(y)}`;
+    position.textContent = i18n.t("canvas.tooltip.position", {
+      x: round(x),
+      y: round(y),
+    });
     const size = document.createElement("span");
-    size.textContent = `${Math.round(width)} × ${Math.round(height)}`;
+    size.textContent = i18n.t("canvas.tooltip.size", {
+      width: round(width),
+      height: round(height),
+    });
     context.tooltip.append(title, position, size);
     if (edit?.rotation) {
       const rotation = document.createElement("span");
-      rotation.textContent = `${Math.round(edit.rotation % 360)}°`;
+      rotation.textContent = i18n.t("canvas.tooltip.rotation", {
+        angle: round(edit.rotation % 360),
+      });
       context.tooltip.append(rotation);
     }
     context.tooltip.hidden = false;

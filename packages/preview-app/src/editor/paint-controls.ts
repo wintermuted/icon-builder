@@ -5,13 +5,21 @@ import type { LayerBindings } from "../controller-types.js";
 import type { LayerEdit } from "../types.js";
 import { createElement } from "react";
 import { AnchoredPopover, RangeNumberControl } from "@wm-asset-workflows/ui-components";
+import i18n from "../i18n/config.js";
 
 /**
  * Returns the accessible name of an element's opacity button, which includes the opacity the
  * button shows so the visible text is part of the name.
  */
 export function opacityButtonLabel(layerNumber: number, opacity: number | string) {
-  return `Edit element ${layerNumber} opacity: ${opacity}`;
+  return i18n.t("editor.element.opacityButton", { number: layerNumber, opacity });
+}
+
+/** Returns the accessible name of an element's color input for a paint property such as `fill`. */
+export function paintColorLabel(layerNumber: number, property: string) {
+  if (property === "fill") return i18n.t("editor.element.fillColor", { number: layerNumber });
+  if (property === "stroke") return i18n.t("editor.element.strokeColor", { number: layerNumber });
+  return i18n.t("editor.element.paintColor", { number: layerNumber, property });
 }
 
 /**
@@ -53,6 +61,7 @@ export function createLayerPaintControls(
     paint.className = "asset-layer-paint";
     const color = normalizeSvgColor(editedValue);
     const label = document.createElement("code");
+    label.translate = false;
     label.textContent = color ? property : `${property} ${editedValue}`;
     paint.appendChild(label);
     if (color) {
@@ -61,7 +70,7 @@ export function createLayerPaintControls(
       colorInput.type = "color";
       colorInput.id = `asset-layer-color-input-${context.asset.id}-${context.layer.number}-${property}`;
       colorInput.value = color;
-      colorInput.setAttribute("aria-label", `Element ${context.layer.number} ${property} color`);
+      colorInput.setAttribute("aria-label", paintColorLabel(context.layer.number, property));
       colorInput.addEventListener("click", (event) => event.stopPropagation());
       colorInput.addEventListener("keydown", (event) => event.stopPropagation());
       colorInput.addEventListener("input", () => {
@@ -115,13 +124,13 @@ export function createLayerPaintControls(
         anchorRef,
         id: opacityEditorId,
         className: "asset-layer-editor asset-layer-opacity-editor",
-        "aria-label": `Edit element ${context.layer.number} opacity`,
+        "aria-label": i18n.t("editor.element.editOpacity", { number: context.layer.number }),
       },
       createElement(RangeNumberControl, {
-        label: "Opacity",
-        inputLabel: `Element ${context.layer.number} opacity`,
-        decreaseLabel: "Decrease opacity",
-        increaseLabel: "Increase opacity",
+        label: i18n.t("editor.element.opacityLabel"),
+        inputLabel: i18n.t("editor.element.opacity", { number: context.layer.number }),
+        decreaseLabel: i18n.t("editor.element.decreaseOpacity"),
+        increaseLabel: i18n.t("editor.element.increaseOpacity"),
         defaultValue: initialOpacity,
         min: 0,
         max: 1,

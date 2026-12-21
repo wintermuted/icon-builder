@@ -1,13 +1,13 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { appState } from "../app-state.js";
 import { showToast } from "../app-shell.js";
-import { matchesAssetSearch } from "../project/model.js";
 import { Icon, StatusMessage } from "@wm-asset-workflows/ui-components";
+import { CollectionEditor, CreateTag, TagLabels, formName } from "./organization-editors.js";
 import type {
   Asset,
   AssetCollection,
   OrganizationMutation,
-  OrganizationTarget,
   Project,
   ProjectOrganization,
 } from "../types.js";
@@ -33,6 +33,7 @@ export interface OrganizationProps {
  * resolves to `null`.
  */
 export function useProjectOrganization(project: Project) {
+  const { t } = useTranslation();
   const [organization, setOrganization] = useState<ProjectOrganization>(
     () => project.organization ?? { collections: [], tags: [], assetTags: {} },
   );
@@ -50,7 +51,7 @@ export function useProjectOrganization(project: Project) {
       });
       const result: { organization?: ProjectOrganization; error?: string } = await response.json();
       if (!response.ok || result.error || !result.organization)
-        throw new Error(result.error || "Organization update failed. Please try again.");
+        throw new Error(result.error || t("organization.updateFailed"));
       setOrganization(result.organization);
       appState.projectMetaByName.set(project.name, {
         ...(appState.projectMetaByName.get(project.name) ?? project),
@@ -84,108 +85,6 @@ export function assetTags(organization: ProjectOrganization, id: string): string
   return Object.hasOwn(organization.assetTags, id) ? organization.assetTags[id] : [];
 }
 
-/** Prevents the form's default submit and returns its trimmed `name` field. */
-function formName(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-  return String(new FormData(event.currentTarget).get("name") || "").trim();
-}
-
-/** Shows a list of tag labels, or nothing when there are no tags. */
-function TagLabels({ tags }: { tags: string[] }) {
-  return tags.length ? (
-    <ul className="organization-tag-labels" aria-label="Tags">
-      {tags.map((tag) => (
-        <li key={tag}>{tag}</li>
-      ))}
-    </ul>
-  ) : null;
-}
-
-/**
- * Lets the user create a project tag, or add a new or existing tag to `target` when given.
- *
- * `label` names what the tag is for in the input label and defaults to `"project"`.
- */
-function CreateTag({
-  organization,
-  busy,
-  save,
-  target,
-  label = "project",
-}: OrganizationProps & { target?: OrganizationTarget; label?: string }) {
-  const [name, setName] = useState("");
-  return (
-    <form
-      className="organization-create-form"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        const existing = organization.tags.find(
-          (tag) => tag.toLowerCase() === name.trim().toLowerCase(),
-        );
-        const result = await save(
-          existing && target
-            ? { action: "set-tag", target, tag: existing, selected: true }
-            : { action: "create-tag", name, ...(target ? { target } : {}) },
-        );
-        if (result) setName("");
-      }}
-    >
-      <label>
-        New tag for {label}
-        <input
-          name="name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-          maxLength={60}
-          disabled={busy}
-        />
-      </label>
-      <button type="submit" className="btn btn-sm" disabled={busy || !name.trim()}>
-        {target ? "Add tag" : "Create tag"}
-      </button>
-    </form>
-  );
-}
-
-/** Lets the user check which project tags apply to a target and add new ones. */
-function TagAssignment({
-  organization,
-  busy,
-  save,
-  target,
-  label,
-  tags,
-}: OrganizationProps & { target: OrganizationTarget; label: string; tags: string[] }) {
-  return (
-    <fieldset className="organization-assignment" disabled={busy}>
-      <legend>Tags</legend>
-      <div className="organization-check-list">
-        {organization.tags.map((tag) => (
-          <label key={tag}>
-            <input
-              type="checkbox"
-              checked={tags.includes(tag)}
-              aria-label={`${tag} tag for ${label}`}
-              onChange={(event) =>
-                void save({ action: "set-tag", target, tag, selected: event.target.checked })
-              }
-            />
-            <span>{tag}</span>
-          </label>
-        ))}
-      </div>
-      <CreateTag
-        organization={organization}
-        busy={busy}
-        save={save}
-        target={target}
-        label={label}
-      />
-    </fieldset>
-  );
-}
-
 /** Shows an asset's collections and tags with an Organize button that calls `onOrganize`. */
 export function AssetOrganization({
   asset,
@@ -194,122 +93,19 @@ export function AssetOrganization({
   onOrganize,
 }: Pick<OrganizationProps, "organization" | "busy"> & { asset: Asset; onOrganize(): void }) {
   const collections = organization.collections.filter((item) => item.assetIds.includes(asset.id));
+  const { t } = useTranslation();
   const tags = assetTags(organization, asset.id);
   return (
     <div className="asset-organization">
       {!!collections.length && (
-        <p className="asset-collection-names" aria-label="Collections">
-          {collections.map((item) => item.name).join(" · ")}
+        <p className="asset-collection-names" aria-label={t("organization.collections")}>
+          <span translate="no">{collections.map((item) => item.name).join(" · ")}</span>
         </p>
       )}
       <TagLabels tags={tags} />
       <button type="button" className="btn btn-sm" disabled={busy} onClick={onOrganize}>
-        Organize
+        {t("organization.organize")}
       </button>
-    </div>
-  );
-}
-
-/** Lets the user rename or delete a collection, assign its tags and choose its assets. */
-function CollectionEditor({
-  collection,
-  assets,
-  organization,
-  busy,
-  save,
-}: OrganizationProps & { collection: AssetCollection; assets: Asset[] }) {
-  const [search, setSearch] = useState("");
-  const matching = assets.filter((asset) => matchesAssetSearch(asset, search));
-  return (
-    <div className="project-selected-collection">
-      <TagLabels tags={collection.tags} />
-      <details className="organization-collection-editor">
-        <summary>
-          Collection details and membership <Icon name="ChevronDown" />
-        </summary>
-        <p>
-          Assets can belong to multiple collections. Collection tags are separate from asset tags.
-        </p>
-        <form
-          className="organization-create-form"
-          onSubmit={(event) =>
-            void save({
-              action: "rename-collection",
-              collectionId: collection.id,
-              name: formName(event),
-            })
-          }
-        >
-          <label>
-            Collection name
-            <input
-              name="name"
-              defaultValue={collection.name}
-              maxLength={100}
-              required
-              disabled={busy}
-            />
-          </label>
-          <button type="submit" className="btn btn-sm" disabled={busy}>
-            Rename collection
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm"
-            disabled={busy}
-            onClick={() => {
-              if (
-                window.confirm(
-                  `Delete "${collection.name}"? Its assets and their tags will be kept.`,
-                )
-              )
-                void save({ action: "delete-collection", collectionId: collection.id });
-            }}
-          >
-            Delete collection
-          </button>
-        </form>
-        <TagAssignment
-          organization={organization}
-          busy={busy}
-          save={save}
-          target={{ type: "collection", id: collection.id }}
-          label={`collection ${collection.name}`}
-          tags={collection.tags}
-        />
-        <fieldset className="organization-assignment" disabled={busy}>
-          <legend>Assets in collection</legend>
-          <label className="organization-search">
-            Find assets
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
-          <div className="organization-check-list">
-            {matching.map((asset) => (
-              <label key={asset.id}>
-                <input
-                  type="checkbox"
-                  checked={collection.assetIds.includes(asset.id)}
-                  aria-label={`Include ${asset.label} in ${collection.name}`}
-                  onChange={(event) =>
-                    void save({
-                      action: "set-membership",
-                      collectionId: collection.id,
-                      assetId: asset.id,
-                      selected: event.target.checked,
-                    })
-                  }
-                />
-                <span>{asset.label}</span>
-              </label>
-            ))}
-          </div>
-          {!matching.length && <p>No assets match this search.</p>}
-        </fieldset>
-      </details>
     </div>
   );
 }
@@ -344,45 +140,49 @@ export function ProjectOrganizationControls({
   onSearchChange(search: string): void;
   onClearFilters(): void;
 }) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   return (
     <div className="project-organization-controls" aria-busy={busy}>
       <div className="project-organization-filters">
         <div className="organization-filter">
-          <label htmlFor="project-asset-search">Search assets</label>
+          <label htmlFor="project-asset-search">{t("organization.searchAssets")}</label>
           <input
             id="project-asset-search"
             type="search"
-            placeholder="Name or ID"
+            placeholder={t("organization.searchPlaceholder")}
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
           />
         </div>
         <div className="organization-filter">
-          <label htmlFor="project-collection-filter">Collection</label>
+          <label htmlFor="project-collection-filter">{t("organization.collection")}</label>
           <select
             id="project-collection-filter"
             value={collection?.id || ""}
             onChange={(event) => onCollectionChange(event.target.value)}
           >
-            <option value="">All collections</option>
+            <option value="">{t("organization.allCollections")}</option>
             {organization.collections.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} ({item.assetIds.length})
+                {t("organization.collectionOption", {
+                  name: item.name,
+                  assets: item.assetIds.length,
+                })}
               </option>
             ))}
           </select>
         </div>
         <div className="organization-filter">
-          <label htmlFor="project-asset-tag-filter">Asset tag</label>
+          <label htmlFor="project-asset-tag-filter">{t("organization.assetTag")}</label>
           <select
             id="project-asset-tag-filter"
             value={tagFilter}
             onChange={(event) => onTagChange(event.target.value)}
           >
-            <option value="">All tags</option>
+            <option value="">{t("organization.allTags")}</option>
             {organization.tags.map((tag) => (
-              <option key={tag} value={tag}>
+              <option key={tag} value={tag} translate="no">
                 {tag}
               </option>
             ))}
@@ -390,20 +190,20 @@ export function ProjectOrganizationControls({
         </div>
         {(collection || tagFilter || search) && (
           <button type="button" className="btn btn-sm" onClick={onClearFilters}>
-            Clear filters
+            {t("organization.clearFilters")}
           </button>
         )}
       </div>
       <StatusMessage className="organization-save-status" tone={error ? "error" : "progress"}>
-        {error || (busy ? "Saving organization..." : "")}
+        {error || (busy ? t("organization.saving") : "")}
       </StatusMessage>
       <details className="project-organization-manager">
         <summary>
-          Manage collections and tags <Icon name="ChevronDown" />
+          {t("organization.manage")} <Icon name="ChevronDown" />
         </summary>
         <div className="organization-managers">
-          <section aria-label="Manage collections">
-            <h5>Collections</h5>
+          <section aria-label={t("organization.manageCollections")}>
+            <h5>{t("organization.collections")}</h5>
             <form
               className="organization-create-form"
               onSubmit={async (event) => {
@@ -416,7 +216,7 @@ export function ProjectOrganizationControls({
               }}
             >
               <label>
-                New collection name
+                {t("organization.newCollectionName")}
                 <input
                   name="name"
                   value={name}
@@ -427,15 +227,13 @@ export function ProjectOrganizationControls({
                 />
               </label>
               <button type="submit" className="btn btn-sm" disabled={busy || !name.trim()}>
-                Create collection
+                {t("organization.createCollection")}
               </button>
             </form>
-            <p>
-              Select a collection above to rename it, manage membership, or assign collection tags.
-            </p>
+            <p>{t("organization.selectCollectionHelp")}</p>
           </section>
-          <section aria-label="Manage tags">
-            <h5>Project tags</h5>
+          <section aria-label={t("organization.manageTags")}>
+            <h5>{t("organization.projectTags")}</h5>
             <CreateTag organization={organization} busy={busy} save={save} />
             <div className="organization-tag-manager">
               {organization.tags.map((tag) => (
@@ -447,27 +245,27 @@ export function ProjectOrganizationControls({
                   }
                 >
                   <label>
-                    Rename tag {tag}
+                    <Trans
+                      i18nKey="organization.renameTagLabel"
+                      values={{ name: tag }}
+                      components={{ name: <span translate="no" /> }}
+                    />
                     <input name="name" defaultValue={tag} maxLength={60} required disabled={busy} />
                   </label>
                   <button type="submit" className="btn btn-sm" disabled={busy}>
-                    Rename tag
+                    {t("organization.renameTag")}
                   </button>
                   <button
                     type="button"
                     className="btn btn-sm"
                     disabled={busy}
-                    aria-label={`Delete tag ${tag}`}
+                    aria-label={t("organization.deleteTagLabel", { tag })}
                     onClick={() => {
-                      if (
-                        window.confirm(
-                          `Delete tag "${tag}" from this project, its assets, and its collections?`,
-                        )
-                      )
+                      if (window.confirm(t("organization.confirmDeleteTag", { tag })))
                         void save({ action: "delete-tag", tag });
                     }}
                   >
-                    Delete tag
+                    {t("organization.deleteTag")}
                   </button>
                 </form>
               ))}

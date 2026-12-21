@@ -2,6 +2,8 @@ import { SVG_ELEMENT_GEOMETRY_ATTRIBUTES } from "./geometry.js";
 import { assetSvgDataCache } from "./editor-state.js";
 import type { ElementTree, PaintLayer, SvgData } from "../types.js";
 import { canvasSource } from "../copilot-canvas.js";
+import i18n from "../i18n/config.js";
+import { activeLanguage } from "../i18n/format.js";
 
 /** The SVG presentation properties that can hold a color, scanned when collecting palettes. */
 export const SVG_PAINT_PROPERTIES = [
@@ -160,16 +162,22 @@ export function collectElementNumbers(node) {
 
 /** Returns a summary of the gradients, clip paths, masks and filters in a document, or `None`. */
 export function describeSvgEffects(documentRoot) {
-  const effects = [
-    ["gradient", documentRoot.querySelectorAll("linearGradient, radialGradient").length],
-    ["clip path", documentRoot.querySelectorAll("clipPath").length],
-    ["mask", documentRoot.querySelectorAll("mask").length],
-    ["filter", documentRoot.querySelectorAll("filter").length],
-  ];
-  const used = effects.filter(([, count]) => count > 0);
-  return used.length
-    ? used.map(([label, count]) => `${count} ${label}${count === 1 ? "" : "s"}`).join(", ")
-    : "None";
+  const gradients = documentRoot.querySelectorAll("linearGradient, radialGradient").length;
+  const clipPaths = documentRoot.querySelectorAll("clipPath").length;
+  const masks = documentRoot.querySelectorAll("mask").length;
+  const filters = documentRoot.querySelectorAll("filter").length;
+  const used = [
+    gradients && i18n.t("asset.effects.gradient", { count: gradients }),
+    clipPaths && i18n.t("asset.effects.clipPath", { count: clipPaths }),
+    masks && i18n.t("asset.effects.mask", { count: masks }),
+    filters && i18n.t("asset.effects.filter", { count: filters }),
+  ].filter((effect): effect is string => Boolean(effect));
+  return used.length ? formatList(used) : i18n.t("asset.analysis.none");
+}
+
+/** Joins list items the way the active language lists units, such as `2 paths, 1 circle`. */
+export function formatList(items: string[]) {
+  return new Intl.ListFormat(activeLanguage(), { type: "unit", style: "short" }).format(items);
 }
 
 /**
@@ -220,7 +228,7 @@ export function loadAssetSvgData(source: string): Promise<SvgData> {
           paintLayerCount: paintLayers.length,
           topmostLayer: graphicElements.length
             ? describeGraphicElement(graphicElements.at(-1), svg)
-            : "None",
+            : i18n.t("asset.analysis.none"),
           pathCount: paths.length,
           closedPathCount: paths.filter((path) => /[Zz]/.test(path.getAttribute("d") || "")).length,
           pathSubpathCount: paths.reduce(

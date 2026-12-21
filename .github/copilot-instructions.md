@@ -31,7 +31,7 @@ After any `npm install` or dependency change, run `npm run lockfile:normalize` b
 
 - Tests use `node:test`. Verify a change with the narrowest relevant file: `node --test --test-concurrency=1 <path/to/file.test.mjs>`. Find it by grepping test files for the changed module, exported function, route or behavior.
 - Tests live in `packages/preview-app/test/` (Playwright browser tests need Chromium), `packages/storybook/test/` and `scripts/node/`. `npm run test:preview` and `npm run test:canvas` run whole suites; prefer a single file locally.
-- CI (`.github/workflows/code-quality.yml`) runs Oxlint (including the jsx-a11y rules), the 500-line source limit, Oxfmt, the production build, the preview/canvas suites, the page axe checks (`npm run test:a11y`) and the Storybook stories with their axe checks. Do not run lint, typecheck, format or build locally unless asked.
+- CI (`.github/workflows/code-quality.yml`) runs Oxlint (including the jsx-a11y rules and `react/jsx-no-literals`), the 500-line source limit, Oxfmt, the production build, the preview/canvas suites, the page axe checks (`npm run test:a11y`), the catalog check and pseudo-locale page checks (`npm run test:i18n`) and the Storybook stories with their axe checks. Do not run lint, typecheck, format or build locally unless asked.
 - Add focused regression coverage for behavior changes.
 
 ## Layout and authoring conventions
@@ -89,6 +89,23 @@ This repo follows the wintermuted accessibility standard: WCAG 2.2 Level AA, des
 - Passing the automated checks doesn't prove a page is accessible. Before a public release, still check keyboard-only use, a screen reader, 200% zoom and 320px reflow, reduced motion, and contrast in every theme.
 
 <!-- End accessibility instruction snippet -->
+
+<!-- Begin internationalization instruction snippet -->
+
+## Internationalization
+
+This repo follows the wintermuted internationalization standard, described in `i18n/STANDARD.md` in wintermuted/corpo. The app is ready to translate: English is the source locale, and every language is a catalog.
+
+- Put all user-facing text in the i18next catalog and render it with `t()` or `<Trans>`. That includes text in JSX, the `alt`, `aria-*`, `label`, `placeholder` and `title` attributes, the page title, toasts and error messages. Use interpolation (`"Signed in as {{name}}"`), never concatenation, and plural keys (`_one`, `_other`) with `count`.
+- Add every new key to the English catalog. Give every other language the same keys and the plural forms `Intl.PluralRules` lists for it.
+- Format dates, times, numbers, currency, units, lists and relative times with `Intl` and the active locale. Never call `toLocale*String()` without a locale or hard-code `en-US`, and label a place's time with its time zone. Use locale-independent formats, such as `toISOString()`, for CSV, URLs, APIs and logs.
+- Use CSS logical properties (`margin-inline-start`, `inset-inline-end`) instead of `left` and `right`, and mirror icons that point in a direction when `dir` is `rtl`. Don't give text containers fixed widths.
+- APIs return error codes, and the UI turns each one into a message.
+- Keep the copied files unchanged: `.oxlintrc.i18n.json` (or `eslint.i18n.config.js`), `pseudo-locale.ts`, `catalog-check.ts` and `pseudo-locale-page.ts`. Don't turn off `react/jsx-no-literals`, skip a pseudo-locale page check, or add text to the helper's `allow` list to make CI pass. Translate the text, or add the narrowest exception, with a reason and a link to an issue labeled `i18n`. Mark text that's never translated, such as a product name or user input, with `translate="no"`.
+- Detect the language from `?lng=`, then the reader's saved pick, then the browser's language. Save a language only from the app's language picker; keep the detector's `caches: []`. Keep `<html lang>` and `dir` in step with the language the app shows.
+- Give every new page a Playwright check in both pseudo-locales, `en-XA` and `en-Arab`. Look at new UI with `?lng=en-XA` and `?lng=en-Arab` for clipped text and layouts that don't mirror.
+
+<!-- End internationalization instruction snippet -->
 
 ## Git remote operations
 
