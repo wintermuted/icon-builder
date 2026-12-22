@@ -83,10 +83,16 @@ test("shared rename forms retain project/source mutation payloads and visible er
 });
 
 test("assets without a project are listed under a translatable Unassigned label", async () => {
+  // Earlier versions saved this group's organization on a project named "Unassigned Project".
+  const organization = {
+    collections: [{ id: "saved", name: "Saved collection", assetIds: ["loose"], tags: [] }],
+    tags: [],
+    assetTags: {},
+  };
   await page.route("**/manifests/assets.json", (route) =>
     route.fulfill({
       json: {
-        projects: [],
+        projects: [{ name: "Unassigned Project", organization }],
         assets: [{ id: "loose", label: "Loose", source: "assets/svg/fixture.svg", variants: [] }],
       },
     }),
@@ -99,7 +105,8 @@ test("assets without a project are listed under a translatable Unassigned label"
   assert.equal(await link.getAttribute("translate"), null, "The label is translatable UI text");
   await link.click();
   await page.locator("#project-detail-title").filter({ hasText: "Unassigned" }).waitFor();
-  assert.match(page.url(), /#project\/unassigned$/);
+  assert.match(page.url(), /#project\/Unassigned%20Project$/);
+  await page.getByText("Saved collection", { exact: true }).first().waitFor();
 });
 
 test("the shared dropzone leaves image encoding and upload requests in the app", async () => {

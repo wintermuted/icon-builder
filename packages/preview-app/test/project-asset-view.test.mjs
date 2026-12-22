@@ -358,7 +358,7 @@ test("dropping onto New collection asks for a name and only writes on confirmati
   await name.fill("Roundels");
   await submit.click();
   await dialog
-    .getByText('Collection "Roundels" already exists in this project.', { exact: true })
+    .getByText("A collection named Roundels already exists in this project.", { exact: true })
     .waitFor();
   assert.equal(await name.inputValue(), "Roundels");
   await name.fill("  Featured  ");
