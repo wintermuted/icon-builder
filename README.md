@@ -662,29 +662,45 @@ The agent will interview you for the design intent, generate the SVG, register i
 
 ### Adding a New Logo or Glyph (Manual)
 
-1. Author the SVG in `assets/svg/<id>.svg`. Keep it minimal and editable — no baked raster artifacts.
-2. Register it in `manifests/assets.json`:
+Projects and assets are SVG files plus one catalog, `manifests/assets.json`
+([ADR 0002](docs/adr/0002-store-assets-as-svg-files-with-a-json-manifest.md)).
+The `/create-svg-asset` prompt and the Copilot canvas do these steps for you; to
+add an asset by hand:
+
+1. Pick the project. Find its `name` and `slug` in the `projects` list of
+   `manifests/assets.json`; its SVGs live in `assets/svg/<project-slug>/`. To start
+   a new project, use **New Project** on the app's home page, which adds the
+   manifest entry and creates the directory.
+2. Author the SVG at `assets/svg/<project-slug>/<id>.svg`, where `<id>` is a new
+   kebab-case asset ID. Keep it minimal and editable — no baked raster artifacts.
+3. Add an entry for it to the `assets` list in `manifests/assets.json`. `source` is
+   the path from step 2, `project` is the project's display `name` (not its slug),
+   and `variants` lists the PNG sizes and themes to export. `logoType` and `groups`
+   are optional.
 
    ```json
    {
-     "assets": [
-       {
-         "id": "my-glyph",
-         "label": "My Glyph",
-         "source": "assets/svg/my-glyph.svg",
-         "variants": [
-           { "size": 64, "theme": "dark" },
-           { "size": 64, "theme": "light" }
-         ]
-       }
+     "id": "overworld-compass",
+     "label": "Overworld Compass",
+     "source": "assets/svg/overworld/overworld-compass.svg",
+     "project": "Overworld",
+     "logoType": "Glyph",
+     "groups": ["Overworld"],
+     "variants": [
+       { "size": 64, "theme": "light" },
+       { "size": 64, "theme": "dark" }
      ]
    }
    ```
 
-3. Run `npm run preview`.
-4. Inspect the logo tile in the browser at `http://localhost:4178/preview/index.html`.
+4. Run `npm run preview`, open `http://localhost:4178/preview/index.html`, and open
+   the project. The asset's tile appears under **All Assets**; select it to open the
+   editor.
 5. Run `npm run generate:png` to produce `outputs/png/logo-sheet.png`.
 6. Run `npm run capture` to produce `outputs/screenshots/preview-light.png` and `preview-dark.png`.
+
+See the [manifest skill](.github/skills/wm-asset-manifest-spec/SKILL.md) for every
+manifest field, including collections, tags and steering palettes.
 
 ### Adding a Mermaid Diagram Spec
 
