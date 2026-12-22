@@ -12,7 +12,16 @@ except ImportError as exc:
     print("Pillow is required. Install with: pip install -r requirements.txt")
     raise SystemExit(1) from exc
 
-ROOT = Path(__file__).resolve().parents[2]
+
+def find_root(start: Path) -> Path:
+    """Return the repository root: the nearest directory above start that has nx.json."""
+    for directory in start.parents:
+        if (directory / "nx.json").is_file():
+            return directory
+    raise SystemExit(f"Could not find the repository root (a directory with nx.json) above {start}")
+
+
+ROOT = find_root(Path(__file__).resolve())
 MANIFEST = ROOT / "manifests" / "assets.json"
 OUT_DIR = ROOT / "outputs" / "png"
 
