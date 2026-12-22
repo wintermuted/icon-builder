@@ -66,8 +66,6 @@ export function createGroupTree(
             assetGroupEdits.set(context.asset.id, new Map());
           assetGroupEdits.get(context.asset.id).set(groupKey, { opacity: next });
           assetModified.add(context.asset.id);
-          const primaryGroup = document.querySelectorAll("#asset-primary-svg svg g")[groupKey - 1];
-          if (primaryGroup) primaryGroup.setAttribute("opacity", String(next));
           applyAssetLayerEdits(document.querySelector("#asset-primary-svg svg"), context.asset.id);
           context.onEdit?.();
         });
