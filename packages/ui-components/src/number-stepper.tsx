@@ -1,11 +1,12 @@
 import { useImperativeHandle, useRef } from "react";
 import type { ComponentPropsWithRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "./icon.js";
 import { stepNumber } from "./number-step.js";
 
 /** Props for {@link NumberStepper}. */
 export interface NumberStepperProps {
-  /** The input's accessible name, also used in the step buttons' names. */
+  /** The input's accessible name, also used in the step buttons' translated names. */
   label: string;
   /** The value, for a controlled stepper. Leave out to let the input keep its own value. */
   value?: number;
@@ -55,6 +56,7 @@ export function NumberStepper({
 }: NumberStepperProps) {
   if (!Number.isFinite(step) || step <= 0)
     throw new RangeError("NumberStepper step must be positive and finite.");
+  const { t } = useTranslation();
   const input = useRef<HTMLInputElement | null>(null);
   const {
     ref,
@@ -113,7 +115,7 @@ export function NumberStepper({
       <span className="wm-number-stepper-actions">
         <button
           type="button"
-          aria-label={`Increase ${label}`}
+          aria-label={t("components.stepper.increase", { label })}
           disabled={disabled || nativeProps.readOnly}
           onClick={(event) => {
             if (stopPropagation) event.stopPropagation();
@@ -124,7 +126,7 @@ export function NumberStepper({
         </button>
         <button
           type="button"
-          aria-label={`Decrease ${label}`}
+          aria-label={t("components.stepper.decrease", { label })}
           disabled={disabled || nativeProps.readOnly}
           onClick={(event) => {
             if (stopPropagation) event.stopPropagation();

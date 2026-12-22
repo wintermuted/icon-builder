@@ -5,7 +5,7 @@ import {
   assetModified,
   assetPendingGroupFocus,
 } from "../svg/editor-state.js";
-import { assetLayerSelection, renderAssetLayerActions } from "./actions.js";
+import { addedShapeMessage, assetLayerSelection, renderAssetLayerActions } from "./actions.js";
 import { createAssetElement, combineAssetLayers } from "../svg/mutations.js";
 import { showToast } from "../app-shell.js";
 import type { Asset, LayerController } from "../types.js";
@@ -106,7 +106,7 @@ export function renderAssetLayers(
           createAssetElement(asset, shape, container, (newNumber) => {
             if (newNumber) assetPendingElementSelection.set(asset.id, newNumber);
             assetModified.add(asset.id);
-            showToast(i18n.t("editor.actions.added", { shape }));
+            showToast(addedShapeMessage(shape));
             onRefresh();
           });
         };

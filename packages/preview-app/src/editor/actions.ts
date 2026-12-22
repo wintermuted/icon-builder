@@ -36,6 +36,26 @@ function shapeLabel(shape: string) {
   }
 }
 
+/** Returns the message shown after adding a shape, in the active language. */
+export function addedShapeMessage(shape: string) {
+  switch (shape) {
+    case "circle":
+      return i18n.t("editor.actions.added.circle");
+    case "ellipse":
+      return i18n.t("editor.actions.added.ellipse");
+    case "line":
+      return i18n.t("editor.actions.added.line");
+    case "polyline":
+      return i18n.t("editor.actions.added.polyline");
+    case "polygon":
+      return i18n.t("editor.actions.added.polygon");
+    case "path":
+      return i18n.t("editor.actions.added.path");
+    default:
+      return i18n.t("editor.actions.added.rect");
+  }
+}
+
 /** Returns the add button's tooltip for a shape, in the active language. */
 function addShapeTitle(shape: string) {
   switch (shape) {

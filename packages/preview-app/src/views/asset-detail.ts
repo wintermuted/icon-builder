@@ -19,6 +19,7 @@ import {
 import { showToast } from "../app-shell.js";
 import { loadAssetSvgData } from "../svg/analysis.js";
 import { parseSvgViewBox } from "../svg/geometry.js";
+import { appendTranslation } from "../i18n/markup.js";
 import {
   renderAssetPrimarySvg,
   setPrimarySvgLayerHighlight,
@@ -313,14 +314,16 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
   appState.activePrimaryLayerInteractionCleanup = primaryInteraction.cleanup;
   renderAssetColorList(colorsList, asset, (color, highlighted) => {
     const regions = setPrimarySvgColorHighlight(primarySvg, color, highlighted);
-    highlightStatus.textContent =
-      highlighted && regions.length
-        ? i18n.t("asset.analysis.colorHighlight", {
-            regions: describeSvgRegions(regions),
-            color,
-            layers: describeSvgLayers(regions),
-          })
-        : "";
+    highlightStatus.replaceChildren();
+    if (highlighted && regions.length)
+      appendTranslation(
+        highlightStatus,
+        i18n.t("asset.analysis.colorHighlight", {
+          regions: describeSvgRegions(regions),
+          color,
+          layers: describeSvgLayers(regions),
+        }),
+      );
   });
   const projectPalette = normalizeProjectSteer(projectName).favoriteColors;
   renderStaticAssetColorList(

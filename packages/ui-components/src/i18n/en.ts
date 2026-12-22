@@ -30,6 +30,10 @@ export const components = {
     up: "Move {{label}} up",
     down: "Move {{label}} down",
   },
+  stepper: {
+    increase: "Increase {{label}}",
+    decrease: "Decrease {{label}}",
+  },
   sidebar: {
     expand: "Expand {{label}}",
     collapse: "Collapse {{label}}",

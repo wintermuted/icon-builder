@@ -44,11 +44,76 @@ const states = [
       await page.getByRole("dialog").waitFor();
     },
   },
+  {
+    name: "project icon color tooltip",
+    route: "project",
+    async open(page) {
+      await page.locator(".project-icon-color").first().hover();
+      await page.locator(".project-icon-color-tooltip").first().waitFor();
+    },
+  },
+  {
+    name: "canvas tooltip",
+    route: "asset editor",
+    async open(page) {
+      await page.locator("#asset-primary-svg #first").click();
+      await page.locator("#asset-primary-tooltip").waitFor();
+    },
+  },
+  {
+    name: "shape edit mode",
+    route: "asset editor",
+    async open(page) {
+      await page.locator("#asset-primary-svg #triangle").dblclick();
+      await page.locator("#asset-primary-shape-mode").waitFor();
+    },
+  },
+  {
+    name: "element editor",
+    route: "asset editor",
+    async open(page) {
+      await page.locator("#asset-detail-layers .asset-layer-edit-button").last().click();
+      await page.locator("#asset-layer-editor-panel").waitFor();
+    },
+  },
+  {
+    name: "color highlight",
+    route: "asset editor",
+    async open(page) {
+      await page.locator("#asset-detail-colors .asset-color").first().focus();
+      await page.locator("#asset-color-highlight-status").filter({ hasText: /\S/ }).waitFor();
+    },
+  },
+  {
+    name: "element added toast",
+    route: "asset editor",
+    async open(page) {
+      await page.locator(".asset-layer-add-button").click();
+      await page.locator("#app-toast").filter({ hasText: /\S/ }).waitFor();
+    },
+  },
+  {
+    name: "elements combined toast",
+    route: "asset editor",
+    async open(page) {
+      const select = page.locator("#asset-detail-layers .asset-layer-select-input");
+      await select.nth(0).check();
+      await select.nth(1).check();
+      await page.locator(".asset-layer-combine-button").click();
+      await page.locator("#app-toast").filter({ hasText: /\S/ }).waitFor();
+    },
+  },
 ];
-// The fixture's asset labels, project name and steering source title are user data. Text nodes that
-// show them are marked translate="no"; these strings cover the attributes, such as an aria-label,
-// that interpolate them.
-const allow = ["Fixture Project", "Editor fixture", "Other asset", "Reference"];
+// The fixture's asset labels, project name and steering source title are user data, and the element
+// editor's SVG attribute names are code. Text nodes that show them are marked translate="no"; these
+// cover the attributes, such as an aria-label, that interpolate them: "Element 1 width".
+const allow = [
+  "Fixture Project",
+  "Editor fixture",
+  "Other asset",
+  "Reference",
+  /(?<=\d )(?:x|y|width|height|rx|ry|points)\b/,
+];
 const locales = ["en-XA", "en-Arab"];
 
 const file = (path) => fileURLToPath(new URL(path, import.meta.url));
