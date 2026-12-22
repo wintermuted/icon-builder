@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Offset Pulse</title>
-  <desc>Two staggered square waves create a precise phase offset.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="9" d="M12 44h20V20h24v40h24V36h36M12 88h28V68h24v40h24V88h28"/>
-</svg>
