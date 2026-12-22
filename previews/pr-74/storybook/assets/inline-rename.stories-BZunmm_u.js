@@ -1,6 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{X as t,t as n}from"./src-D5sltGFA.js";import{n as r,v as i}from"./iframe-DB5YstAA.js";function a(e){let[n,r]=(0,o.useState)(e.open),[i,a]=(0,o.useState)(e.value),[c,l]=(0,o.useState)(e.status);return(0,s.jsxs)(`div`,{style:{maxWidth:540},children:[(0,s.jsx)(`button`,{className:`btn btn-sm`,type:`button`,onClick:()=>r(!0),children:`Rename item`}),(0,s.jsx)(t,{...e,open:n,value:i,status:c,onValueChange:a,onSubmit:e=>{e.preventDefault(),l(`Saved "${i}".`)},onCancel:()=>{r(!1),a(e.value),l(``)}})]})}var o,s,c,l,u,d;function f(){return(f=e((()=>{o=i(),n(),s=r(),c={id:`shared-inlinerename`,title:`Shared/Controls/InlineRename`,component:t,args:{open:!0,value:`Reference`,label:`Item name`,status:``,onValueChange:()=>{},onSubmit:()=>{},onCancel:()=>{}},render:e=>(0,s.jsx)(a,{...e})},l={},u={args:{busy:!0,status:`Saving...`}},d=[`Editable`,`Busy`],l.parameters={...l.parameters,docs:{...l.parameters?.docs,source:{originalSource:`{}`,...l.parameters?.docs?.source}}},u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:`{
-  args: {
-    busy: true,
-    status: "Saving..."
-  }
-}`,...u.parameters?.docs?.source}}}})))()}f();export{u as Busy,l as Editable,d as __namedExportsOrder,c as default};
