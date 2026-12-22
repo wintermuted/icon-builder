@@ -490,9 +490,12 @@ Storybook story, or an axe violation on a preview page.
   with `parameters.a11y.config.rules` and a comment instead.
 - **Pages.** `packages/preview-app/test/accessibility.test.mjs` loads the preview
   with fixture data and runs `@axe-core/playwright` with the same tags on the
-  home and About tabs, a project page, the asset editor, a steering source page,
-  the New Project and Organize dialogs, and the landing page (`site/index.html`),
-  in the light and dark themes. Any violation fails the test. CI runs it against
+  home and About tabs, a project page, the asset editor with a custom palette
+  color added, a steering source page, the New Project and Organize dialogs, and
+  the landing page (`site/index.html`), in the light and dark themes. Any
+  violation fails the test. A keyboard check in the same file confirms that the
+  color swatches on asset cards and in the editor show their hex values without
+  hover, and that Tab reaches each of the asset's own swatches. CI runs it against
   the production bundle.
 
 ### Running the checks locally
@@ -532,9 +535,6 @@ and 320px reflow, reduced motion, and contrast in both themes.
 - The theme's light muted text color (`#6e6e6e`) is 4.43:1 on its strong surface
   (`#efefef`). `preview/styles.css` overrides `--wm-color-text-muted` to `#666`
   in the light theme until `@wintermuted/ui-theme` darkens the token.
-- Static color swatches on asset cards and in the editor's project and custom
-  color lists show their hex value in a hover-only tooltip. Screen readers get
-  the value from hidden text, but sighted keyboard users can't reveal it.
 
 ## Internationalization
 

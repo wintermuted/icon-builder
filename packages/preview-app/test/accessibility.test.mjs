@@ -24,6 +24,8 @@ const pages = [
     name: "asset editor",
     path: "/preview/index.html#asset/fixture",
     ready: "#asset-detail-layers .asset-layer-number",
+    // Adds a custom palette color so the check covers every color list in the editor.
+    open: addCustomColor,
   },
   {
     name: "steering source",
@@ -51,6 +53,30 @@ const pages = [
   },
   { name: "landing page", path: "/index.html", ready: ".primary" },
 ];
+
+/** Picks a custom palette color in the asset editor, as the native color picker would. */
+async function addCustomColor(page) {
+  await page.locator("#asset-custom-color-input").evaluate((input) => {
+    input.value = "#abcdef";
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await page.locator("#asset-custom-colors .asset-color").waitFor();
+}
+
+/** Returns the value text each swatch shows, or null where it isn't readable on screen. */
+function shownColorValues(swatches) {
+  return swatches.evaluateAll((items) =>
+    items.map((item) => {
+      const value = item.querySelector(".asset-color-value");
+      const box = value?.getBoundingClientRect();
+      const readable =
+        value?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+        box.width > 8 &&
+        value.scrollWidth <= Math.ceil(box.width);
+      return readable ? value.textContent : null;
+    }),
+  );
+}
 
 let server;
 let browser;
@@ -183,3 +209,47 @@ for (const theme of ["light", "dark"]) {
     });
   }
 }
+
+test("color swatches show their values to keyboard users, without hover", async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1024 } });
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    await page.goto(`${server.url}/preview/index.html#${projectHash}`, {
+      waitUntil: "domcontentloaded",
+    });
+    const card = page.locator("#project-asset-grid article", { hasText: "Editor fixture" });
+    const cardSwatches = card.locator(".asset-colors .asset-color");
+    await cardSwatches.first().waitFor();
+    assert.deepEqual(await shownColorValues(cardSwatches), ["#112233", "#445566", "#778899"]);
+
+    await page.goto(`${server.url}/preview/index.html#asset/fixture`, {
+      waitUntil: "domcontentloaded",
+    });
+    const palette = page.locator("#asset-detail-colors .asset-color");
+    await palette.first().waitFor();
+    await addCustomColor(page);
+    assert.deepEqual(await shownColorValues(palette), ["#112233", "#445566", "#778899"]);
+    assert.deepEqual(await shownColorValues(page.locator("#asset-custom-colors .asset-color")), [
+      "#ABCDEF",
+    ]);
+    assert.deepEqual(await shownColorValues(page.locator("#asset-project-colors .asset-color")), [
+      "#112233",
+    ]);
+
+    // The asset's own swatches are tab stops that highlight their color; each keeps its value shown.
+    await page.locator("#asset-detail-colors-section > summary").focus();
+    const reached = [];
+    for (let index = await palette.count(); index > 0; index--) {
+      await page.keyboard.press("Tab");
+      reached.push(
+        await page.evaluate(
+          () => document.activeElement?.querySelector(".asset-color-value")?.textContent ?? null,
+        ),
+      );
+    }
+    assert.deepEqual(reached, ["#112233", "#445566", "#778899"]);
+  } finally {
+    await context.close();
+  }
+});

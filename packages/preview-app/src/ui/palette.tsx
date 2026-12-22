@@ -35,13 +35,13 @@ export function AssetPalette({ asset }: { asset: Asset }) {
             ? t("colors.paletteUnavailable")
             : null}
       {colors.map((color) => (
-        <span key={color} className="asset-color" data-tooltip={color}>
+        <span key={color} className="asset-color">
           <span
             className="asset-color-swatch"
             style={{ backgroundColor: color }}
             aria-hidden="true"
           />
-          <span className="wm-sr-only" translate="no">
+          <span className="asset-color-value" translate="no">
             {color}
           </span>
         </span>
