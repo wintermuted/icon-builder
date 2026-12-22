@@ -106,7 +106,10 @@ test("the asset editor's Colors section only stops on visible controls, and adds
       if (!stop) break;
       stops.push(stop);
     }
-    assert.ok(stops.some(({ id }) => id === "asset-custom-color-add"), JSON.stringify(stops));
+    assert.ok(
+      stops.some(({ id }) => id === "asset-custom-color-add"),
+      JSON.stringify(stops),
+    );
     assert.deepEqual(
       stops.filter(({ visible }) => !visible),
       [],
