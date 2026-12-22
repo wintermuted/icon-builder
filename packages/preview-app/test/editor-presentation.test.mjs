@@ -241,3 +241,53 @@ test("numeric refs preserve DOM handles and cleanup resets the original popover 
     failures: [],
   });
 });
+
+async function showLineAndGroupFixture() {
+  const body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<rect id="first" x="20" y="20" width="50" height="50"/>
+<rect id="second" x="110" y="25" width="40" height="40"/>
+<g id="outer"><line id="stroke" x1="40" y1="100" x2="200" y2="140" stroke="#112233" stroke-width="12"/></g>
+</svg>`;
+  await page.setViewportSize({ width: 1440, height: 1024 });
+  await page.route("**/assets/svg/fixture.svg", (route) =>
+    route.fulfill({ contentType: "image/svg+xml", body }),
+  );
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator("#asset-primary-svg #stroke").waitFor();
+}
+
+test("dragging a line endpoint in shape edit mode moves that endpoint", async () => {
+  await showLineAndGroupFixture();
+  const line = page.locator("#asset-primary-svg #stroke");
+  await line.dblclick();
+  const handle = page.locator(".asset-point-handle").nth(1);
+  const start = await handle.boundingBox();
+  const x = start.x + start.width / 2;
+  const y = start.y + start.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 40, { steps: 5 });
+  await page.mouse.up();
+  const attribute = (name) => line.getAttribute(name).then(Number);
+  const [x1, y1, x2, y2] = await Promise.all(["x1", "y1", "x2", "y2"].map(attribute));
+  assert.deepEqual([x1, y1], [40, 100], "The other endpoint stays put");
+  assert.ok(Math.abs(x2 - 200) < 2, `x2 is ${x2}`);
+  assert.ok(y2 > 150, `y2 is ${y2}`);
+  assert.equal(await line.getAttribute("points"), null);
+  const end = await handle.boundingBox();
+  assert.ok(Math.abs(end.y - start.y - 40) < 2, "The handle follows the endpoint");
+});
+
+test("group opacity stays on its group when combining adds a group before it", async () => {
+  await showLineAndGroupFixture();
+  const opacity = page.getByLabel("Group opacity", { exact: true });
+  await opacity.fill("0.5");
+  await opacity.dispatchEvent("input");
+  await page.getByLabel("Select element 1 for combining", { exact: true }).check();
+  await page.getByLabel("Select element 2 for combining", { exact: true }).check();
+  await page.getByRole("button", { name: "Combine elements", exact: true }).click();
+  const groups = page.locator("#asset-primary-svg svg g");
+  await groups.nth(1).waitFor();
+  assert.equal(await groups.nth(0).getAttribute("opacity"), null, "The new group has no opacity");
+  assert.equal(await page.locator("#asset-primary-svg #outer").getAttribute("opacity"), "0.5");
+});

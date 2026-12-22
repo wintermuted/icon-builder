@@ -147,9 +147,18 @@ export function createShapeEditing(
   const snapToGrid = (value) =>
     context.gridEnabled ? Math.round(value / context.gridSize) * context.gridSize : value;
 
+  // A line's endpoints live in x1/y1/x2/y2; polygon and polyline vertices live in `points`.
+  // Coordinates are rounded to 2 decimals, as serializeSvgPoints does.
+  const shapePointAttrs = (element, points) => {
+    if (element.localName !== "line") return { points: serializeSvgPoints(points) };
+    const format = (value) => String(Math.round(value * 100) / 100);
+    const [start, end] = points;
+    return { x1: format(start.x), y1: format(start.y), x2: format(end.x), y2: format(end.y) };
+  };
+
   const addShapeEditSide = () => {
     const element = getShapeEditElement();
-    if (!element) return;
+    if (!element || !POINT_EDITABLE_SHAPES.has(element.localName)) return;
     const currentPoints = getShapePoints(element, context.shapeEditLayerNumber);
     if (currentPoints.length < 2) return;
     // Insert the new vertex at the midpoint of the longest edge so the added
@@ -171,33 +180,16 @@ export function createShapeEditing(
     const nextPoints = [...currentPoints];
     nextPoints.splice(longestIndex + 1, 0, midpoint);
     const serialized = serializeSvgPoints(nextPoints);
-    const attrs =
-      element.localName === "line"
-        ? index === 0
-          ? { x1: String(x), y1: String(y) }
-          : { x2: String(x), y2: String(y) }
-        : { points: serialized };
-    updateAssetLayerEdits(context.asset.id, context.shapeEditLayerNumber, { attrs });
+    updateAssetLayerEdits(context.asset.id, context.shapeEditLayerNumber, {
+      attrs: { points: serialized },
+    });
     applyAssetLayerEdits(context.root.querySelector("svg"), context.asset.id);
     context.onLayerEdited?.();
-    if (element.localName === "line") {
-      context.layersController.syncGeometryInput?.(
-        context.shapeEditLayerNumber,
-        index === 0 ? "x1" : "x2",
-        String(x),
-      );
-      context.layersController.syncGeometryInput?.(
-        context.shapeEditLayerNumber,
-        index === 0 ? "y1" : "y2",
-        String(y),
-      );
-    } else {
-      context.layersController.syncGeometryInput?.(
-        context.shapeEditLayerNumber,
-        "points",
-        serialized,
-      );
-    }
+    context.layersController.syncGeometryInput?.(
+      context.shapeEditLayerNumber,
+      "points",
+      serialized,
+    );
     updatePointHandles();
   };
 
@@ -309,6 +301,8 @@ export function createShapeEditing(
 
   const onPointPointerMove = (event) => {
     if (!context.pointDragState || event.pointerId !== context.pointDragState.pointerId) return;
+    const element = getShapeEditElement();
+    if (!element) return;
     const { inverse, index } = context.pointDragState;
     const rawX = inverse.a * event.clientX + inverse.c * event.clientY + inverse.e;
     const rawY = inverse.b * event.clientX + inverse.d * event.clientY + inverse.f;
@@ -316,17 +310,12 @@ export function createShapeEditing(
     const y = snapToGrid(rawY);
     const next = context.pointDragState.points.map((point, i) => (i === index ? { x, y } : point));
     context.pointDragState.points = next;
-    const serialized = serializeSvgPoints(next);
-    updateAssetLayerEdits(context.asset.id, context.shapeEditLayerNumber, {
-      attrs: { points: serialized },
-    });
+    const attrs = shapePointAttrs(element, next);
+    updateAssetLayerEdits(context.asset.id, context.shapeEditLayerNumber, { attrs });
     applyAssetLayerEdits(context.root.querySelector("svg"), context.asset.id);
     context.onLayerEdited?.();
-    context.layersController.syncGeometryInput?.(
-      context.shapeEditLayerNumber,
-      "points",
-      serialized,
-    );
+    for (const [name, value] of Object.entries(attrs))
+      context.layersController.syncGeometryInput?.(context.shapeEditLayerNumber, name, value);
     updatePointHandles();
   };
 

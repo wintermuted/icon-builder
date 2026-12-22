@@ -1,4 +1,9 @@
-import { assetLayerEdits, assetModified, assetLayerSelections } from "./editor-state.js";
+import {
+  assetGroupEdits,
+  assetLayerEdits,
+  assetModified,
+  assetLayerSelections,
+} from "./editor-state.js";
 import {
   GRAPHIC_ELEMENT_SELECTOR,
   computePaintLayers,
@@ -42,6 +47,24 @@ export function remapAssetLayerSelection(assetId, remap) {
     if (newNumber) next.add(newNumber);
   }
   assetLayerSelections.set(assetId, next);
+}
+
+/**
+ * Moves an asset's pending group edits to new group numbers after groups were added or removed.
+ *
+ * @param assetId - The asset's ID.
+ * @param remap - The new 1-based group number for each old one. Edits for unmapped groups are
+ *   dropped.
+ */
+function remapAssetGroupEdits(assetId, remap) {
+  const edits = assetGroupEdits.get(assetId);
+  if (!edits) return;
+  const next = new Map();
+  for (const [oldNumber, edit] of edits) {
+    const newNumber = remap.get(oldNumber);
+    if (newNumber) next.set(newNumber, edit);
+  }
+  assetGroupEdits.set(assetId, next);
 }
 
 /** Recomputes the paint layers and layer and group counts in `data` after its SVG changed. */
@@ -110,6 +133,9 @@ export function combineAssetLayers(asset, layerNumbers, onComplete) {
     if (selected.length < 2) return;
 
     const oldNumberByElement = new Map(graphics.map((element, index) => [element, index + 1]));
+    const oldGroupNumberByElement = new Map(
+      Array.from(svg.querySelectorAll("g")).map((element, index) => [element, index + 1]),
+    );
     const group = svg.ownerDocument.createElementNS(SVG_NAMESPACE, "g");
     selected.at(-1).after(group);
 
@@ -139,6 +165,13 @@ export function combineAssetLayers(asset, layerNumbers, onComplete) {
     });
     remapAssetLayerEdits(asset.id, remap);
     remapAssetLayerSelection(asset.id, remap);
+    // The new group and any removed empty groups shift the numbers group edits are keyed by.
+    const groupRemap = new Map();
+    Array.from(svg.querySelectorAll("g")).forEach((element, index) => {
+      const oldNumber = oldGroupNumberByElement.get(element);
+      if (oldNumber) groupRemap.set(oldNumber, index + 1);
+    });
+    remapAssetGroupEdits(asset.id, groupRemap);
     refreshAssetSvgMetrics(data, svg);
     onComplete?.(numbers.map((number) => remap.get(number)).filter(Boolean));
   });

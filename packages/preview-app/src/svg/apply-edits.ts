@@ -76,8 +76,7 @@ export function updateAssetLayerEdits(
  */
 export function applyAssetLayerEdits(svg: SVGSVGElement | null, assetId: string) {
   if (!svg) return;
-  const edits = assetLayerEdits.get(assetId);
-  if (!edits) return;
+  const edits = assetLayerEdits.get(assetId) ?? new Map<number, LayerEdit>();
   const graphics = Array.from(
     svg.querySelectorAll<SVGGraphicsElement>(
       ":is(path, rect, circle, ellipse, line, polyline, polygon)",
