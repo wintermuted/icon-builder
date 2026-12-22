@@ -1,6 +1,7 @@
 import { appState } from "../app-state.js";
 import {
   projectForAsset,
+  projectLabel,
   projectRouteHref,
   uniqueSortedSizes,
   normalizeProjectSteer,
@@ -37,6 +38,7 @@ import { renderAssetDiagnostics } from "../editor/diagnostics.js";
 import type { EditorPresentation } from "../editor/presentation.js";
 import { isCopilotCanvas, saveCanvasAsset } from "../copilot-canvas.js";
 import i18n from "../i18n/config.js";
+import { readServerResponse } from "../server-errors.js";
 
 /** Replaces a toggle button's content with a Lucide icon followed by text. */
 function setIconLabel(button: HTMLElement, icon: string, label: string) {
@@ -178,8 +180,6 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     saveButton.disabled = true;
     try {
       const onSaved = (result) => {
-        if (result.failure || result.error)
-          throw new Error(result.error || i18n.t("asset.saveFailed"));
         assetSvgDataCache.delete(asset.source);
         assetLayerEdits.delete(asset.id);
         assetViewBoxEdits.delete(asset.id);
@@ -192,15 +192,15 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
       const serialize = () => new XMLSerializer().serializeToString(svg);
       if (isCopilotCanvas) await saveCanvasAsset(asset.id, serialize, onSaved);
       else {
-        const result = await fetch("/~asset", {
+        const response = await fetch("/~asset", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             id: asset.id,
             svg: serialize(),
           }),
-        }).then(async (response) => ({ ...(await response.json()), failure: !response.ok }));
-        onSaved(result);
+        });
+        onSaved(await readServerResponse(response, i18n.t("asset.saveFailed")));
       }
     } catch (error) {
       showToast(error instanceof Error ? error.message : i18n.t("asset.saveFailed"));
@@ -253,8 +253,9 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
   deepLink.href = window.location.href;
   deepLink.setAttribute("aria-label", i18n.t("asset.labelDeepLink", { label: asset.label }));
   projectLink.href = projectRouteHref(projectName);
-  projectLink.setAttribute("aria-label", i18n.t("asset.backTo", { name: projectName }));
-  projectLink.title = i18n.t("asset.backTo", { name: projectName });
+  const backTo = i18n.t("asset.backTo", { name: projectLabel(projectName) });
+  projectLink.setAttribute("aria-label", backTo);
+  projectLink.title = backTo;
   overview.hidden = false;
   layersSection.hidden = false;
   const previewSizes = uniqueSortedSizes(asset);

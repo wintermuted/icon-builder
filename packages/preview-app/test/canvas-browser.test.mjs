@@ -222,7 +222,7 @@ test("stale UI save preserves its draft until explicit discard", async () => {
     svg.replace('width="50"', 'width="55"'),
   );
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await page.getByText("SVG changed on disk.", { exact: false }).waitFor();
+  await page.getByText("The SVG changed on disk after it was opened.", { exact: false }).waitFor();
   assert.ok(await service.readDraft("mark"));
   await page.getByRole("button", { name: "Discard draft", exact: true }).click();
   await page.locator('#asset-primary-svg #first[width="55"]').waitFor();
@@ -420,7 +420,7 @@ test("canvas scaffolding retains its success prompt and failed renames retain th
   await page.locator("#project-rename-input").fill("Created by canvas");
   await page.locator("#project-rename-form").evaluate((form) => form.requestSubmit());
   await page
-    .getByText("A project named Created by canvas already exists", { exact: true })
+    .getByText("A project with that name or directory already exists.", { exact: true })
     .waitFor();
   assert.equal(await page.locator("#project-rename-input").inputValue(), "Created by canvas");
 });

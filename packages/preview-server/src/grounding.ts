@@ -3,8 +3,16 @@ import { execFile } from "node:child_process";
 import { basename, extname, join } from "node:path";
 import { promisify } from "node:util";
 import { readManifest, writeManifest, pruneFavoriteColors, withManifestLock } from "./manifest.js";
+import { PreviewError } from "./errors.js";
 
 const execFileAsync = promisify(execFile);
+
+/** Returns the error for a project the manifest doesn't list. */
+function unknownProject(project: string) {
+  return new PreviewError("project_not_found", `Unknown project: ${project}`, {
+    values: { project },
+  });
+}
 
 /**
  * Picks a grounding image path in a project that no file or registered source uses yet.
@@ -62,6 +70,9 @@ export async function analyzeImagePalette(root, imagePath) {
  * Saves an uploaded image into a project's `grounding/` directory and registers it as a
  * steering source along with its color palette.
  *
+ * The source's `title` comes from the file name. It gets no `alt` text, so the app labels the
+ * image with its title or with text from its own catalog.
+ *
  * Runs under the manifest lock. Fills in the project's `slug` and `agentSteer` if they are
  * missing. Deletes the image again if its palette can't be analyzed.
  *
@@ -70,16 +81,21 @@ export async function analyzeImagePalette(root, imagePath) {
  * @param filename - The preferred file name; a free variant is picked if it is taken.
  * @param dataUrl - The image as a base64 `data:` URL. Must be PNG, JPEG, WebP or GIF.
  * @returns The image's repository-relative path.
- * @throws `Error` if the data URL is invalid, the project doesn't exist or the palette
+ * @throws `PreviewError` with code `invalid_image` if the data URL is invalid,
+ *   `project_not_found` if the project doesn't exist, or `image_analysis_failed` if the palette
  *   analysis fails.
  */
 export async function uploadGroundingImage(root, projectName, filename, dataUrl) {
   return withManifestLock(root, async () => {
     const match = String(dataUrl || "").match(/^data:(image\/(?:png|jpeg|webp|gif));base64,(.+)$/);
-    if (!match) throw new Error("Project and a PNG, JPEG, WebP, or GIF image are required");
+    if (!match)
+      throw new PreviewError(
+        "invalid_image",
+        "Project and a PNG, JPEG, WebP, or GIF image are required",
+      );
     const manifest = await readManifest(root);
     const project = manifest.projects.find((item) => item.name === projectName);
-    if (!project) throw new Error(`Unknown project: ${projectName}`);
+    if (!project) throw unknownProject(projectName);
     const slug = String(project.slug || projectName)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
@@ -96,13 +112,16 @@ export async function uploadGroundingImage(root, projectName, filename, dataUrl)
       palette = await analyzeImagePalette(root, uploadedPath);
     } catch (error) {
       await unlink(uploadedPath).catch(() => {});
-      throw new Error(`Could not analyze image colors: ${error.message}`);
+      throw new PreviewError(
+        "image_analysis_failed",
+        `Could not analyze image colors: ${error.message}`,
+        { status: 500 },
+      );
     }
     project.agentSteer.sources.push({
       kind: "image",
       title: upload.filename.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
       src: upload.relativePath,
-      alt: `${projectName} grounding reference`,
       palette,
     });
     await writeManifest(root, manifest);
@@ -122,15 +141,17 @@ export async function uploadGroundingImage(root, projectName, filename, dataUrl)
  * @param custom - Whether the color is a custom color rather than one from a grounding
  *   image's palette. Custom colors are also added to or removed from `customColors`.
  * @returns The project's favorite and custom colors after the update.
- * @throws `Error` if the color is invalid, the project doesn't exist, or the color is
+ * @throws `PreviewError` with code `invalid_color` if the color is invalid,
+ *   `project_not_found` if the project doesn't exist, or `color_unavailable` if the color is
  *   neither in a grounding palette nor a custom color.
  */
 export async function updateProjectColor(root, projectName, color, selected, custom) {
   return withManifestLock(root, async () => {
-    if (!/^#[0-9A-F]{6}$/.test(color)) throw new Error("A valid palette color is required");
+    if (!/^#[0-9A-F]{6}$/.test(color))
+      throw new PreviewError("invalid_color", "A valid palette color is required");
     const manifest = await readManifest(root);
     const project = manifest.projects.find((item) => item.name === projectName);
-    if (!project) throw new Error(`Unknown project: ${projectName}`);
+    if (!project) throw unknownProject(projectName);
     project.agentSteer ||= { notes: [], sources: [] };
     const availableColors = new Set([
       ...(project.agentSteer.sources || []).flatMap((source) =>
@@ -147,7 +168,10 @@ export async function updateProjectColor(root, projectName, color, selected, cus
       project.agentSteer.customColors = [...customColors];
       if (selected) availableColors.add(color);
     }
-    if (!availableColors.has(color)) throw new Error("Color is not available to this project");
+    if (!availableColors.has(color))
+      throw new PreviewError("color_unavailable", "Color is not available to this project", {
+        values: { color },
+      });
     const favorites = new Set(
       (project.agentSteer.favoriteColors || []).map((entry) => String(entry).toUpperCase()),
     );
@@ -175,14 +199,15 @@ export async function updateProjectColor(root, projectName, color, selected, cus
  *   `grounding/` directory.
  * @param action - `delete` or `rename`.
  * @param requestedName - The new file name for `rename`. Any extension is ignored.
- * @throws `Error` if the project or image is unknown, the action is unsupported, or the new
- *   name is empty after cleaning.
+ * @throws `PreviewError` with code `project_not_found` or `source_not_found` if the project or
+ *   image is unknown, `invalid_request` if the action is unsupported, or `invalid_image_name`
+ *   if the new name is empty after cleaning.
  */
 export async function updateGroundingSource(root, projectName, sourcePath, action, requestedName) {
   return withManifestLock(root, async () => {
     const manifest = await readManifest(root);
     const project = manifest.projects.find((item) => item.name === projectName);
-    if (!project) throw new Error(`Unknown project: ${projectName}`);
+    if (!project) throw unknownProject(projectName);
     const slug = String(project.slug || projectName)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
@@ -197,7 +222,7 @@ export async function updateGroundingSource(root, projectName, sourcePath, actio
       !sourcePath.startsWith(groundingPrefix) ||
       basename(sourcePath) !== sourcePath.slice(groundingPrefix.length)
     )
-      throw new Error("Unknown grounding image");
+      throw new PreviewError("source_not_found", "Unknown grounding image");
     if (action === "delete") {
       await unlink(join(root, sourcePath));
       sources.splice(sourceIndex, 1);
@@ -208,7 +233,8 @@ export async function updateGroundingSource(root, projectName, sourcePath, actio
         .replace(/\.[^.]+$/, "")
         .replace(/[^a-zA-Z0-9._-]+/g, "-")
         .replace(/^-+|-+$/g, "");
-      if (!requestedStem) throw new Error("A valid image name is required");
+      if (!requestedStem)
+        throw new PreviewError("invalid_image_name", "A valid image name is required");
       const next = await uniqueGroundingPath(
         root,
         slug,
@@ -218,7 +244,7 @@ export async function updateGroundingSource(root, projectName, sourcePath, actio
       await rename(join(root, sourcePath), join(root, next.relativePath));
       sources[sourceIndex].src = next.relativePath;
       sources[sourceIndex].title = next.filename.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
-    } else throw new Error("Unsupported grounding image action");
+    } else throw new PreviewError("invalid_request", "Unsupported grounding image action");
     await writeManifest(root, manifest);
   });
 }

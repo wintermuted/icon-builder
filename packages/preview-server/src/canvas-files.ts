@@ -5,22 +5,27 @@ import { readManifest, writeManifest, replaceFile, withManifestLock } from "./ma
 export { replaceFile } from "./manifest.js";
 import { scaffoldProject } from "./scaffolding.js";
 import { DOMParser } from "@xmldom/xmldom";
+import { PreviewError, type PreviewErrorCode, type PreviewErrorValues } from "./errors.js";
 
-/** An expected canvas error, sent to clients as a JSON body with an HTTP status. */
-export class CanvasFault extends Error {
+/** An expected canvas error, sent to clients as a code and values with an HTTP status. */
+export class CanvasFault extends PreviewError {
   /**
    * Creates a canvas error.
    *
-   * @param code - A machine-readable error code, such as `invalid_svg`.
-   * @param message - A message the canvas can show to the user.
+   * @param code - What went wrong, such as `invalid_svg`.
+   * @param message - An English description for agents and logs. The app shows its own message
+   *   for the code.
    * @param status - The HTTP status to respond with. Defaults to `400`.
+   * @param values - The data the app's message for the code needs. Defaults to none.
    */
   constructor(
-    public code: string,
+    code: PreviewErrorCode,
     message: string,
-    public status = 400,
+    status = 400,
+    values: PreviewErrorValues = {},
   ) {
-    super(message);
+    super(code, message, { status, values });
+    this.name = "CanvasFault";
   }
 }
 
@@ -164,7 +169,8 @@ export class CanvasFiles {
   async read(id: string) {
     const manifest = await readManifest(this.root);
     const asset = manifest.assets.find((item) => item.id === id);
-    if (!asset) throw new CanvasFault("asset_not_found", `Unknown asset: ${id}`, 404);
+    if (!asset)
+      throw new CanvasFault("asset_not_found", `Unknown asset: ${id}`, 404, { assetId: id });
     const svg = await readFile(await canonicalPath(this.root, asset.source), "utf8");
     return { asset, svg, revision: revision(svg) };
   }
@@ -212,6 +218,8 @@ export class CanvasFiles {
       throw new CanvasFault(
         "invalid_project",
         "A project name between 1 and 100 characters is required.",
+        400,
+        { maximum: 100 },
       );
     const manifest = await readManifest(this.root);
     if (
@@ -304,6 +312,7 @@ export class CanvasFiles {
           "project_not_found",
           "Create the project before registering an asset.",
           404,
+          { project: String(input.project ?? "") },
         );
       const projectSlug = slug(
         project.slug ||

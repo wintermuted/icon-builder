@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import type { ServerResponse } from "node:http";
 import { readManifest } from "./manifest.js";
 import { CanvasFault, CanvasFiles, replaceFile, slug } from "./canvas-files.js";
+import { assetProjectKey } from "./projects.js";
 
 /** An open canvas panel and its connection to the server. */
 interface Panel {
@@ -22,14 +23,14 @@ interface Panel {
 
 /**
  * Returns the manifest's projects, plus a `{ name }` entry for each project that assets refer
- * to but the manifest doesn't list. Assets with no project belong to `Unassigned Project`.
+ * to but the manifest doesn't list, keyed by {@link assetProjectKey}.
  */
 function catalogProjects(manifest) {
   const projects = new Map<string, { name: string }>(
     manifest.projects.map((project) => [project.name, project]),
   );
   for (const asset of manifest.assets) {
-    const name = String(asset.project ?? "").trim() || "Unassigned Project";
+    const name = assetProjectKey(asset);
     if (!projects.has(name)) projects.set(name, { name });
   }
   return [...projects.values()];
@@ -329,11 +330,15 @@ export class CanvasService {
         let hash = "#logos";
         if (input.assetId) {
           if (!manifest.assets.some((asset) => asset.id === input.assetId))
-            throw new CanvasFault("asset_not_found", `Unknown asset: ${input.assetId}`, 404);
+            throw new CanvasFault("asset_not_found", `Unknown asset: ${input.assetId}`, 404, {
+              assetId: String(input.assetId),
+            });
           hash = `#asset/${encodeURIComponent(input.assetId)}`;
         } else if (input.project) {
           if (!catalogProjects(manifest).some((project) => project.name === input.project))
-            throw new CanvasFault("project_not_found", `Unknown project: ${input.project}`, 404);
+            throw new CanvasFault("project_not_found", `Unknown project: ${input.project}`, 404, {
+              project: String(input.project),
+            });
           hash = `#project/${encodeURIComponent(input.project)}`;
         }
         if (!this.panels.has(input.instanceId))
@@ -356,9 +361,7 @@ export class CanvasService {
       const { assets } = await readManifest(this.root);
       return {
         assets: assets.filter(
-          (asset) =>
-            !input.project ||
-            (String(asset.project ?? "").trim() || "Unassigned Project") === input.project,
+          (asset) => !input.project || assetProjectKey(asset) === input.project,
         ),
       };
     }

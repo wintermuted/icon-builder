@@ -131,7 +131,9 @@ test("organization API validates project ownership and leaves rejected changes u
   ]) {
     const response = await post(mutation, project);
     assert.equal(response.status, 400, JSON.stringify(mutation));
-    assert.ok((await response.json()).error);
+    const body = await response.json();
+    assert.match(body.code, /^[a-z_]+$/);
+    assert.equal(body.error, undefined, "Errors are codes, not English text");
     assert.equal(
       await readFile(manifestPath, "utf8"),
       original,
@@ -317,10 +319,16 @@ test("organization failures stay visible and editable; mobile controls fit long 
   const input = page.getByRole("textbox", { name: "New collection name", exact: true });
   await input.fill("Retry collection");
   await page.route("**/~project-organization", (route) =>
-    route.fulfill({ status: 400, json: { error: "Collection update failed." } }),
+    route.fulfill({
+      status: 400,
+      json: { code: "invalid_collection_name", values: { maximum: 100 } },
+    }),
   );
   await page.getByRole("button", { name: "Create collection", exact: true }).click();
-  await page.getByRole("alert").filter({ hasText: "Collection update failed." }).waitFor();
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "Enter a collection name of 1 to 100 characters." })
+    .waitFor();
   assert.equal(await input.inputValue(), "Retry collection");
   assert.equal(await input.isEnabled(), true);
   assert.equal((await read()).projects[0].organization, undefined);

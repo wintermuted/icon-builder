@@ -185,7 +185,7 @@ test("Vite serves the preview URL, repository data, and existing backend API", a
     assert.deepEqual(manifest, expected);
     const response = await fetch(`${url}/~asset`, { method: "POST", body: "not JSON" });
     assert.equal(response.status, 400);
-    assert.deepEqual(await response.json(), { error: "Invalid JSON" });
+    assert.deepEqual(await response.json(), { code: "invalid_json" });
     const specs = await (await fetch(`${url}/preview/spec-index.json`)).json();
     assert.ok(Array.isArray(specs.diagrams));
 

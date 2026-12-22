@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile, access, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { readManifest, writeManifest, withManifestLock } from "./manifest.js";
+import { PreviewError } from "./errors.js";
 
 /** Turns a project name into a kebab-case slug of lowercase letters and digits. */
 export function slugifyProjectName(name) {
@@ -100,20 +101,26 @@ export async function scaffoldProject(root, name, slug) {
  * @param currentName - The project's current name.
  * @param nextName - The project's new name. Its slug is derived from it.
  * @returns The new name.
- * @throws `Error` if the project doesn't exist, another project has the new name ignoring
- *   case, or the new slug's directory already exists.
+ * @throws `PreviewError` with code `project_not_found` if the project doesn't exist, or
+ *   `duplicate_project` if another project has the new name ignoring case or the new slug's
+ *   directory already exists.
  */
 export async function renameProject(root, currentName, nextName) {
   return withManifestLock(root, async () => {
     const manifest = await readManifest(root);
     const project = manifest.projects.find((item) => item.name === currentName);
-    if (!project) throw new Error(`Unknown project: ${currentName}`);
+    if (!project)
+      throw new PreviewError("project_not_found", `Unknown project: ${currentName}`, {
+        values: { project: currentName },
+      });
     if (
       manifest.projects.some(
         (item) => item !== project && item.name.toLowerCase() === nextName.toLowerCase(),
       )
     ) {
-      throw new Error(`A project named ${nextName} already exists`);
+      throw new PreviewError("duplicate_project", `A project named ${nextName} already exists`, {
+        values: { name: nextName },
+      });
     }
     const currentSlug = String(project.slug || slugifyProjectName(currentName));
     const nextSlug = slugifyProjectName(nextName);
@@ -128,7 +135,11 @@ export async function renameProject(root, currentName, nextName) {
     if (currentSlug !== nextSlug) {
       try {
         await access(join(root, nextPrefix));
-        throw new Error(`Project directory already exists: ${nextPrefix}`);
+        throw new PreviewError(
+          "duplicate_project",
+          `Project directory already exists: ${nextPrefix}`,
+          { values: { name: nextName } },
+        );
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
       }

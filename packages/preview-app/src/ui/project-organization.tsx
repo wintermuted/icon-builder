@@ -11,6 +11,7 @@ import type {
   Project,
   ProjectOrganization,
 } from "../types.js";
+import { readServerResponse } from "../server-errors.js";
 
 /** Sends an organization change to the server; resolves to the new state, or `null` on failure. */
 type Save = (mutation: OrganizationMutation) => Promise<ProjectOrganization | null>;
@@ -49,9 +50,11 @@ export function useProjectOrganization(project: Project) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project: project.name, mutation }),
       });
-      const result: { organization?: ProjectOrganization; error?: string } = await response.json();
-      if (!response.ok || result.error || !result.organization)
-        throw new Error(result.error || t("organization.updateFailed"));
+      const result: { organization?: ProjectOrganization } = await readServerResponse(
+        response,
+        t("organization.updateFailed"),
+      );
+      if (!result?.organization) throw new Error(t("organization.updateFailed"));
       setOrganization(result.organization);
       appState.projectMetaByName.set(project.name, {
         ...(appState.projectMetaByName.get(project.name) ?? project),

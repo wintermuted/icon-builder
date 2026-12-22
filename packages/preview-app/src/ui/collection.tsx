@@ -1,6 +1,12 @@
 import type { DragEventHandler, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { buildProjectAssets, projectRouteHref, primaryProjectAsset } from "../project/model.js";
+import {
+  buildProjectAssets,
+  projectLabel,
+  projectRouteHref,
+  projectTranslate,
+  primaryProjectAsset,
+} from "../project/model.js";
 import { appState } from "../app-state.js";
 import {
   EmptyState,
@@ -45,8 +51,12 @@ export function Collection({ onNewProject }: { onNewProject(): void }) {
             <section key={name} className="logo-group">
               <div className="logo-group-header">
                 <h4>
-                  <a className="project-title-link" href={projectRouteHref(name)} translate="no">
-                    {name}
+                  <a
+                    className="project-title-link"
+                    href={projectRouteHref(name)}
+                    translate={projectTranslate(name)}
+                  >
+                    {projectLabel(name)}
                   </a>
                 </h4>
                 <p>{t("home.itemCount", { count: assets.length })}</p>
@@ -59,7 +69,7 @@ export function Collection({ onNewProject }: { onNewProject(): void }) {
                         <a
                           className="project-icon-link"
                           href={projectRouteHref(name)}
-                          aria-label={t("home.openProject", { name })}
+                          aria-label={t("home.openProject", { name: projectLabel(name) })}
                         >
                           <img src={`../${asset.source}`} alt={asset.label} translate="no" />
                         </a>
