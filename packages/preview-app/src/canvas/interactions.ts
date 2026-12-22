@@ -204,13 +204,6 @@ export function enablePrimaryLayerInteraction(
   let gridEnabled = false;
   let gridSize = 8;
 
-  // Captures a selected element's current box in two related coordinate
-  // frames: `base` is the pre-offset frame that per-element `resize` edits
-  // are stored in (same frame as the element's own untransformed getBBox()),
-  // and `adjusted` additionally applies the element's offsetX/offsetY so it
-  // lines up with every other selected element's box for union/proportional
-  // math. Elements aren't nested under any ambient transform here, so plain
-  // numeric addition is enough - no matrix math required.
   const resizeGesturesController = createResizeGestures({
     getGraphics,
     asset,

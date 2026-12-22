@@ -1,12 +1,4 @@
-import type {
-  Asset,
-  Box,
-  LayerController,
-  LayerEdit,
-  PaintLayer,
-  ProjectSteer,
-  SvgData,
-} from "./types.js";
+import type { Asset, Box, LayerController, LayerEdit, PaintLayer, SvgData } from "./types.js";
 import type { EditorPresentation } from "./editor/presentation.js";
 
 /** A point or scale with separate horizontal and vertical values. */
@@ -53,6 +45,8 @@ type Snap = {
   delta: number;
   /** The position of the matched edge or center, in screen pixels, where the guide is drawn. */
   screenPos: number;
+  /** The name of the matched edge or center, such as `left` or `centerX`. */
+  key: string;
 } | null;
 
 /**
@@ -86,8 +80,8 @@ export interface CanvasBindings {
   getGraphics(): SVGGraphicsElement[];
   /** Returns the SVG user units per screen pixel on each axis. */
   getUnitsPerPixel(): Point;
-  /** Returns the edges of the artboard and of every element except the given 0-based indexes. */
-  getAlignmentTargets(excludeIndices: number[]): Edges[];
+  /** Returns the edges of the artboard and of every element except one or more 0-based indexes. */
+  getAlignmentTargets(excludeIndices: number | number[]): Edges[];
   /** Returns an element's edges and center. */
   getElementEdges(element: SVGGraphicsElement): Edges;
   /** Returns the closest snap of the active edges named in `keys` to the same edges of a target. */
@@ -228,19 +222,4 @@ export interface LayerBindings {
   addElement(shape: string, container: SVGElement): void;
   /** Adds the list row for a layer to a container. */
   renderElementRow(layer: PaintLayer, container: HTMLElement): void;
-}
-
-/** The project steering data and helpers that the project page's source cards share. */
-export interface ProjectSourceBindings {
-  /** The project's normalized steering. */
-  steer: ProjectSteer;
-  /** The display name of the project the sources belong to. */
-  targetProject: string;
-  /** The element that holds the source cards. */
-  sourcesGrid: HTMLElement;
-  /** Updates the page after a favorite color change, with the server's result and the color. */
-  applyFavoriteResult(
-    result: Pick<ProjectSteer, "favoriteColors" | "customColors">,
-    color: string,
-  ): void;
 }
