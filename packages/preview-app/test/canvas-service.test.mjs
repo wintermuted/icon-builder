@@ -251,7 +251,7 @@ test("catalog and deep links include asset-derived and unassigned projects", () 
     const projects = (await service.invoke("list_projects", {})).projects;
     assert.deepEqual(
       projects.map((project) => project.name),
-      ["Fixture", "Conway's Game of Life", "unassigned"],
+      ["Fixture", "Conway's Game of Life", "Unassigned Project"],
     );
     for (const project of projects)
       assert.equal(
@@ -261,7 +261,7 @@ test("catalog and deep links include asset-derived and unassigned projects", () 
         `#project/${encodeURIComponent(project.name)}`,
       );
     assert.equal(
-      (await service.invoke("list_assets", { project: "unassigned" })).assets[0].id,
+      (await service.invoke("list_assets", { project: "Unassigned Project" })).assets[0].id,
       "unassigned",
     );
   }));

@@ -96,8 +96,7 @@ Open input is either `{}`, `{ "project": "Project name" }`, or
 | `create_asset`   | Write and register a new SVG with explicit project, ID, label, and size/theme variants. |
 
 Project discovery includes both manifest metadata and project names derived from
-assets. Assets without a project are listed under the project `unassigned`.
-Canvas save/create accepts static SVGs;
+assets, including unassigned assets. Canvas save/create accepts static SVGs;
 scripting, SMIL animation, and external resource URLs (including presentation
 attributes such as cursors and fills) are rejected. Local fragment references
 and embedded raster image data remain supported.
@@ -580,7 +579,7 @@ language means adding a catalog. No other language ships yet.
   a code the app knows shows the caller's own fallback message. Errors keep an English
   `message` on the server for logs and canvas agents.
 - **Unassigned assets.** Assets without a `project` are grouped under the key
-  `unassigned` (`packages/preview-server/src/projects.ts`), and the app shows the
+  `Unassigned Project` (`packages/preview-server/src/projects.ts`), and the app shows the
   catalog's label for it. Uploaded steering images get no generated `alt` text; the app
   labels them with their title or catalog text.
 
