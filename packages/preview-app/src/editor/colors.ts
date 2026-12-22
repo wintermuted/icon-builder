@@ -77,19 +77,18 @@ export function renderStaticAssetColorList(root, colors, emptyMessage) {
   for (const color of colors) root.appendChild(createColorItem(color));
 }
 
-/** Creates a color swatch with a tooltip, named by its color for screen readers. */
+/** Creates a color swatch followed by its color value as visible text. */
 function createColorItem(color: string) {
   const item = document.createElement("span");
   item.className = "asset-color";
-  item.dataset.tooltip = color;
   const swatch = document.createElement("span");
   swatch.className = "asset-color-swatch";
   swatch.style.backgroundColor = color;
   swatch.setAttribute("aria-hidden", "true");
-  const name = document.createElement("span");
-  name.className = "wm-sr-only";
-  name.translate = false;
-  name.textContent = color;
-  item.append(swatch, name);
+  const value = document.createElement("span");
+  value.className = "asset-color-value";
+  value.translate = false;
+  value.textContent = color;
+  item.append(swatch, value);
   return item;
 }

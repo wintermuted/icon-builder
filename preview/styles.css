@@ -236,6 +236,7 @@ html {
 
 .asset-palette-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -278,44 +279,15 @@ html {
 }
 
 .asset-color {
-  position: relative;
-  display: inline-grid;
-  width: 1.3rem;
-  height: 1.3rem;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
-.asset-color::after {
-  position: absolute;
-  z-index: 2;
-  bottom: calc(100% + 0.35rem);
-  /* Physical so the translate below centers the tooltip in both directions. */
-  left: 50%;
-  padding: 0.2rem 0.35rem;
-  border: 1px solid var(--wm-color-border-strong);
-  border-radius: var(--wm-radius-xs);
-  color: var(--wm-color-text);
-  background: var(--wm-color-surface-solid);
-  box-shadow: var(--wm-shadow-sm);
-  content: attr(data-tooltip);
-  /* The swatch already names its color for screen readers, so hide the tooltip text from them. */
-  content: attr(data-tooltip) / "";
+.asset-color-value {
   font-family: var(--wm-font-mono, monospace);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   line-height: 1.2;
-  pointer-events: none;
-  transform: translate(-50%, 0.15rem);
-  opacity: 0;
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-  white-space: nowrap;
-}
-
-.asset-color:hover::after,
-.asset-color:focus-visible::after {
-  transform: translate(-50%, 0);
-  opacity: 1;
 }
 
 .asset-color-swatch {
