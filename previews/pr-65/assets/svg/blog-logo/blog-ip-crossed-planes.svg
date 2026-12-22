@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Crossed Planes</title>
+  <desc>Intersecting open planes alternate which surface seems to pass in front.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="miter" d="m14 42 66-24v32M80 66v20l-66 24V42m100 44L48 110V78m0-16V18l66 24v44"/>
+</svg>
