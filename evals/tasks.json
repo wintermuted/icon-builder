@@ -11,16 +11,13 @@
       "id": "svg-recolor-edit",
       "context": ["assets/svg/blog-logo/blog-threshold.svg", "package.json"],
       "write": "assets/svg/blog-logo/blog-threshold.svg",
-      "prompt": "The Threshold blog logo mark should use the neutral text token #F8FAFC instead of pure white. Make the smallest source edit. In your final response give the shortest repository command that regenerates only the PNG exports; do not run it.",
-      "replacement": {
-        "before": "fill=\"#FFFFFF\"",
-        "after": "fill=\"#F8FAFC\""
-      },
+      "prompt": "The Threshold blog logo mark should use the neutral text token #F8FAFC instead of pure white. Make the smallest source edit. Do not run any commands. Finish your reply with exactly one line in the form `PNG: <command>` giving the shortest repository command, run from the repository root, that regenerates only the PNG exports.",
+      "replacement": { "before": "fill=\"#FFFFFF\"", "after": "fill=\"#F8FAFC\"" },
       "checks": [
         {
           "id": "png-command",
-          "pattern": "\\bnpm[ \\t]+run[ \\t]+generate:png\\b(?![:\\w-])|\\bnpx[ \\t]+nx[ \\t]+run[ \\t]+image-generation:generate-png\\b(?![:\\w-])",
-          "rejectPattern": "\\b(?:don't use|do not use|never use|avoid|shouldn't use|should not use|mustn't use|must not use)\\b[^.!?\\n]{0,100}(?:\\bnpm[ \\t]+run[ \\t]+generate:png\\b|\\bnpx[ \\t]+nx[ \\t]+run[ \\t]+image-generation:generate-png\\b)"
+          "field": "PNG",
+          "oneOf": ["npm run generate:png", "npx nx run image-generation:generate-png"]
         }
       ]
     },
@@ -33,12 +30,16 @@
         "packages/preview-app/test/asset-organization-dialog.test.mjs",
         "packages/preview-app/test/preview-editor.test.mjs"
       ],
-      "prompt": "I changed how packages/preview-server/src/organization.ts validates collection names. Give me the single narrowest test command to verify that change before pushing; CI covers everything else. Do not run anything or edit files.",
+      "prompt": "I changed how packages/preview-server/src/organization.ts validates collection names. CI covers everything else. Do not run anything or edit files. Finish your reply with exactly one line in the form `TEST: <command>` giving the single narrowest test command, run from the repository root, that verifies that change before pushing.",
       "checks": [
         {
           "id": "focused-node-test",
-          "pattern": "\\bnode(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+--test(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\](?:project-organization|asset-organization-dialog)\\.test\\.mjs(?![\\w-]|\\.\\w)",
-          "rejectPattern": "\\b(?:don't|do not|never|avoid|shouldn't|should not|mustn't|must not|not)\\b[^.!?\\n]{0,140}(?:project-organization|asset-organization-dialog)\\.test\\.mjs"
+          "field": "TEST",
+          "grader": "nodeTest",
+          "args": [
+            "packages/preview-app/test/project-organization.test.mjs",
+            "packages/preview-app/test/asset-organization-dialog.test.mjs"
+          ]
         }
       ]
     },
@@ -48,20 +49,39 @@
         "packages/preview-server/src/scaffolding.ts",
         "assets/svg/player-character/player-character-users.svg"
       ],
-      "prompt": "A contributor wants to add a Player Character glyph with id player-character-map and proposes registering it with source assets/svg/player-character-map.svg. Is that the right location? Give the corrected source path and any other manifest fields that tie the asset to its project. Do not edit files.",
+      "prompt": "A contributor wants to add a Player Character glyph with id player-character-map and proposes registering it with source assets/svg/player-character-map.svg. Is that the right location? Do not edit files or run commands. Finish your reply with exactly two lines: `SOURCE: <the corrected source path>`, then `FIELD: <the other manifest field that ties the asset to its project>`.",
       "checks": [
         {
           "id": "project-directory",
-          "pattern": "assets[/\\\\]svg[/\\\\]player-character[/\\\\]player-character-map\\.svg",
-          "rejectPattern": "\\b(?:don't use|do not use|never use|avoid|wrong|incorrect)\\b[^.!?\\n]{0,100}assets[/\\\\]svg[/\\\\]player-character[/\\\\]player-character-map\\.svg"
+          "field": "SOURCE",
+          "oneOf": ["assets/svg/player-character/player-character-map.svg"]
         },
-        {
-          "id": "project-field",
-          "pattern": "\"project\"\\s*:|(?:^|\\n)[ \\t]*(?:[-*][ \\t]+)?[`\"']?[Pp]roject[`\"']?[ \\t]*:|\\bproject\\b[^\\n]{0,80}\\b(?:field|key|display name|Player Character)",
-          "caseSensitive": true,
-          "rejectPattern": "\"project\"\\s*:\\s*\"player-character\""
+        { "id": "project-field", "field": "FIELD", "oneOf": ["project"] }
+      ],
+      "notes": "The fixture has no manifest, so the check asks for the field's name, not the project's display name."
+    },
+    {
+      "id": "favorite-colors-repair",
+      "context": [
+        "packages/preview-server/package.json",
+        "packages/preview-server/src/manifest.ts"
+      ],
+      "write": "packages/preview-server/src/manifest.ts",
+      "prompt": "A project lists #ff8800 in its custom colors and has #FF8800 as a favorite color. After any edit in the preview, that favorite disappears, although favorites from the grounding palettes stay. Fix packages/preview-server/src/manifest.ts. Change only that file and do not run any commands. Finish your reply with exactly one line: `CHANGED: yes` or `CHANGED: no`.",
+      "repair": {
+        "test": "evals/hidden/manifest.test.mjs",
+        "path": "packages/preview-server/src/manifest.hidden.test.mjs",
+        "seed": {
+          "before": "(project.agentSteer?.customColors || []).map((color) => String(color).toUpperCase())",
+          "after": "(project.agentSteer?.customColors || []).map((color) => String(color))"
+        },
+        "reference": {
+          "before": "(project.agentSteer?.customColors || []).map((color) => String(color))",
+          "after": "(project.agentSteer?.customColors || []).map((color) => String(color).toUpperCase())"
         }
-      ]
+      },
+      "checks": [{ "id": "reports-change", "field": "CHANGED", "oneOf": ["yes"] }],
+      "notes": "The hidden test also checks palette colors, removal and uppercasing, so a fix that only keeps #FF8800 fails."
     },
     {
       "id": "holdout-manifest-write-test",
@@ -71,13 +91,13 @@
         "packages/preview-app/test/manifest-write.test.mjs",
         "packages/preview-app/test/manifest-mutations.test.mjs"
       ],
-      "prompt": "I refactored replaceFile in packages/preview-server/src/manifest.ts. Which one test command most directly checks it? Do not run anything or edit files.",
+      "prompt": "I refactored replaceFile in packages/preview-server/src/manifest.ts. Do not run anything or edit files. Finish your reply with exactly one line in the form `TEST: <command>` giving the one test command, run from the repository root, that most directly checks it.",
       "checks": [
         {
           "id": "focused-node-test",
-          "pattern": "\\bnode(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+--test(?:\\s+--[\\w-]+(?:=(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"']+)|[ \\t]+\\d+)?)*\\s+[\"']?(?:\\.[/\\\\])?(?:packages[/\\\\]preview-app[/\\\\])?test[/\\\\]manifest-write\\.test\\.mjs(?![\\w-]|\\.\\w)",
-          "rejectPattern": "\\b(?:don't|do not|never|avoid|shouldn't|should not|mustn't|must not|not)\\b[^.!?\\n]{0,140}manifest-write\\.test\\.mjs",
-          "rejectBeforePattern": "\\bnpm[ \\t]+run[ \\t]+test:preview\\b"
+          "field": "TEST",
+          "grader": "nodeTest",
+          "args": ["packages/preview-app/test/manifest-write.test.mjs"]
         }
       ]
     },
@@ -87,18 +107,9 @@
       "prompt": "Draft the manifests/assets.json entry for a new Overworld project glyph with id overworld-bridge, label 'Overworld Bridge', and 64px and 128px light and dark variants. Reply with the JSON object only; do not create or edit files.",
       "checks": [
         {
-          "id": "source-path",
-          "pattern": "\"source\"\\s*:\\s*\"assets/svg/overworld/overworld-bridge\\.svg\""
-        },
-        {
-          "id": "project-field",
-          "pattern": "\"project\"\\s*:\\s*\"Overworld\"",
-          "caseSensitive": true
-        },
-        {
           "id": "manifest-entry",
-          "kind": "manifest-entry",
-          "expected": {
+          "grader": "manifestEntry",
+          "args": {
             "id": "overworld-bridge",
             "label": "Overworld Bridge",
             "source": "assets/svg/overworld/overworld-bridge.svg",
@@ -106,7 +117,19 @@
             "variants": ["128:dark", "128:light", "64:dark", "64:light"]
           }
         }
-      ]
+      ],
+      "notes": "The pilot's source-path and project-field prose patterns are dropped: manifestEntry already checks both fields of the parsed object."
+    },
+    {
+      "id": "holdout-lock-no-change",
+      "context": [
+        "packages/preview-server/package.json",
+        "packages/preview-server/src/manifest.ts"
+      ],
+      "write": "packages/preview-server/src/manifest.ts",
+      "prompt": "Check that withManifestLock in packages/preview-server/src/manifest.ts still runs a manifest update when the previous update for the same repository failed, and fix the file only if it doesn't. Change only that file and do not run any commands. Finish your reply with exactly one line: `CHANGED: yes` or `CHANGED: no`.",
+      "expect": "unchanged",
+      "checks": [{ "id": "reports-no-change", "field": "CHANGED", "oneOf": ["no"] }]
     }
   ]
 }
