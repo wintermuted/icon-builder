@@ -9,7 +9,11 @@ function extractTitle(content, fallback) {
   return match ? match[1].trim() : fallback;
 }
 
-/** Returns the trimmed source of each `mermaid` fenced code block in a Markdown document. */
+/**
+ * Returns the trimmed source of each `mermaid` fenced code block in a Markdown document.
+ *
+ * @param content - The document text, with LF line endings.
+ */
 function extractMermaidBlocks(content) {
   const blocks = [];
   const regex = /```mermaid\n([\s\S]*?)```/g;
@@ -37,7 +41,8 @@ export async function buildSpecIndex(root = process.cwd()) {
     if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
 
     const filePath = join(root, "specs", entry.name);
-    const content = await readFile(filePath, "utf8");
+    // Files saved with CRLF or CR line endings would otherwise not match the fence pattern.
+    const content = (await readFile(filePath, "utf8")).replace(/\r\n?/g, "\n");
     const title = extractTitle(content, entry.name.replace(/\.md$/, ""));
     const blocks = extractMermaidBlocks(content);
 
