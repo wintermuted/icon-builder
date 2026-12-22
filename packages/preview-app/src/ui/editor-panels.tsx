@@ -42,12 +42,14 @@ export function AnalysisPanel() {
               <div id="asset-detail-colors" className="asset-colors-list" aria-live="polite" />
               <div id="asset-custom-colors" className="asset-colors-list" />
               <form id="asset-custom-color-form" className="asset-custom-color-form">
+                {/* Hidden: the add button opens its picker, so only the button takes focus. */}
                 <input
                   id="asset-custom-color-input"
                   className="asset-custom-color-picker"
                   type="color"
                   defaultValue="#257375"
-                  aria-label={t("asset.analysis.choosePaletteColor")}
+                  tabIndex={-1}
+                  aria-hidden="true"
                 />
                 <IconActionButton
                   id="asset-custom-color-add"
