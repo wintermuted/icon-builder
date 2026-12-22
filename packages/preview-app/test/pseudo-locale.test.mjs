@@ -53,6 +53,14 @@ const states = [
     },
   },
   {
+    name: "asset grouping menu",
+    route: "project",
+    async open(page) {
+      await page.locator('[popovertarget="project-asset-grouping-menu"]').press("ArrowDown");
+      await page.locator("#project-asset-grouping-menu:popover-open").waitFor();
+    },
+  },
+  {
     name: "canvas tooltip",
     route: "asset editor",
     async open(page) {

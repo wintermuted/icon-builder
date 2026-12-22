@@ -164,8 +164,8 @@ export function ProjectSource({ source, projectName, favorites, onFavorite }: Pr
           <p className="source-material-palette-label">{t("sources.projectFavorites")}</p>
           <div className="source-material-swatches">
             {source.palette
-              .slice(0, 10)
               .filter((entry) => /^#[0-9A-F]{6}$/i.test(entry.hex))
+              .slice(0, 10)
               .map((entry) => {
                 const color = entry.hex.toUpperCase(),
                   selected = favorites.includes(color);

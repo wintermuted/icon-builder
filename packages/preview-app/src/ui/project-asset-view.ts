@@ -22,7 +22,7 @@ export function usePreviewUrl() {
 }
 
 /** The filters and grouping of a project's asset list, kept in the URL's query string. */
-interface AssetView {
+export interface AssetView {
   /** The ID of the collection to show, or `""` for all assets. */
   collectionId: string;
   /** The tag to filter by, or `""` for no tag filter. */

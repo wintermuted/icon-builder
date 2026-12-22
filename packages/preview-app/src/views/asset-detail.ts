@@ -337,11 +337,9 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
   const addCustomColor = () => {
     const color = customColorInput.value.toUpperCase();
     const colors = assetCustomColors.get(asset.id) || [];
-    if (!colors.includes(color)) {
-      assetCustomColors.set(asset.id, [...colors, color]);
-      assetModified.add(asset.id);
-      syncSaveButton();
-    }
+    // The asset palette is a working list for this session; it isn't part of the SVG, so adding
+    // a color doesn't leave the asset with unsaved changes.
+    if (!colors.includes(color)) assetCustomColors.set(asset.id, [...colors, color]);
     renderCustomColors();
   };
   renderCustomColors();

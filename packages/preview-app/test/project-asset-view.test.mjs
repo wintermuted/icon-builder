@@ -376,3 +376,36 @@ test("dropping onto New collection asks for a name and only writes on confirmati
   );
   assert.ok(await featured.getByText(tag, { exact: true }).isVisible());
 });
+
+test("a steering image shows its first 10 valid palette colors, skipping malformed ones", async () => {
+  const colors = Array.from(
+    { length: 11 },
+    (_, index) => `#0000${index.toString(16).padStart(2, "0")}`,
+  );
+  const palette = ["#GGGGGG", "teal", ...colors].map((hex) => ({ hex, percentage: 5 }));
+  const [project, ...projects] = fixture.projects;
+  await writeFile(
+    join(root, "manifests", "assets.json"),
+    JSON.stringify({
+      ...fixture,
+      projects: [
+        {
+          ...project,
+          agentSteer: {
+            sources: [
+              { kind: "image", src: "assets/svg/steering.svg", title: "Reference", palette },
+            ],
+          },
+        },
+        ...projects,
+      ],
+    }),
+  );
+  await open();
+  const swatches = page.locator("#project-steer-sources .source-material-swatch");
+  await swatches.first().waitFor({ state: "attached" });
+  assert.deepEqual(
+    await swatches.evaluateAll((items) => items.map((item) => item.dataset.color)),
+    colors.slice(0, 10).map((color) => color.toUpperCase()),
+  );
+});

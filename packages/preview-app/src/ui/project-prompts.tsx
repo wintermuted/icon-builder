@@ -10,10 +10,10 @@ import {
   SplitLayout,
   StatusMessage,
   EmptyState,
-  AnchoredPopover,
 } from "@wm-asset-workflows/ui-components";
 import type { Project, Asset, AssetCollection } from "../types.js";
 import { AssetCard } from "./collection.js";
+import { AssetGroupingMenu } from "./asset-grouping-menu.js";
 import { AssetOrganizationDialog } from "./asset-organization-dialog.js";
 import { NewCollectionDialog } from "./new-collection-dialog.js";
 import { useProjectAssetView } from "./project-asset-view.js";
@@ -47,8 +47,6 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
     setGrouping,
     clearFilters,
   } = useProjectAssetView(project.name, organization);
-  const groupingButton = useRef<HTMLButtonElement>(null);
-  const groupingMenu = useRef<HTMLDivElement>(null);
   const [assetDialog, setAssetDialog] = useState<{
     asset: Asset;
     mode: "organize" | "new-collection";
@@ -305,75 +303,7 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
               )}
               {hasFilters && t("prompts.assetCount", { count: visibleAssets.length })}
             </h5>
-            <button
-              ref={groupingButton}
-              type="button"
-              className="btn btn-sm"
-              popoverTarget="project-asset-grouping-menu"
-              aria-haspopup="menu"
-              aria-expanded="false"
-            >
-              {t("prompts.groupBy", {
-                grouping:
-                  grouping === "collection"
-                    ? t("prompts.groupingCollections")
-                    : t("prompts.groupingNone"),
-              })}
-              <Icon name="ChevronDown" />
-            </button>
-            <AnchoredPopover
-              id="project-asset-grouping-menu"
-              ref={groupingMenu}
-              anchorRef={groupingButton}
-              className="project-asset-grouping-menu"
-              role="menu"
-              aria-label={t("prompts.groupAssetsBy")}
-              onOpenChange={(expanded) => {
-                if (expanded)
-                  groupingMenu.current
-                    ?.querySelector<HTMLButtonElement>('[aria-checked="true"]')
-                    ?.focus();
-              }}
-              onKeyDown={(event) => {
-                const buttons = Array.from(
-                  event.currentTarget.querySelectorAll<HTMLButtonElement>("button"),
-                );
-                const index = buttons.findIndex((button) => button === document.activeElement);
-                const next =
-                  event.key === "Home"
-                    ? 0
-                    : event.key === "End"
-                      ? buttons.length - 1
-                      : event.key === "ArrowDown"
-                        ? (index + 1) % buttons.length
-                        : event.key === "ArrowUp"
-                          ? (index - 1 + buttons.length) % buttons.length
-                          : -1;
-                if (next >= 0) {
-                  event.preventDefault();
-                  buttons[next]?.focus();
-                }
-              }}
-            >
-              {(["none", "collection"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className="btn btn-sm"
-                  role="menuitemradio"
-                  aria-checked={grouping === value}
-                  onClick={() => {
-                    setGrouping(value);
-                    groupingMenu.current?.hidePopover();
-                    groupingButton.current?.focus();
-                  }}
-                >
-                  {value === "collection"
-                    ? t("prompts.groupingCollections")
-                    : t("prompts.groupingNone")}
-                </button>
-              ))}
-            </AnchoredPopover>
+            <AssetGroupingMenu grouping={grouping} onGroupingChange={setGrouping} />
           </div>
           {!!visibleAssets.length && (
             <p className="project-collection-drag-hint">{t("prompts.dragHint")}</p>

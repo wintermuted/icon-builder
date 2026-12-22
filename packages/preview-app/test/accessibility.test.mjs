@@ -51,8 +51,24 @@ const pages = [
       await page.getByRole("dialog").waitFor();
     },
   },
+  {
+    name: "asset grouping menu",
+    path: `/preview/index.html#${projectHash}`,
+    ready: "#project-asset-grid article",
+    open: (page) => openGroupingMenu(page),
+  },
   { name: "landing page", path: "/index.html", ready: ".primary" },
 ];
+
+const groupingTrigger = '[popovertarget="project-asset-grouping-menu"]';
+
+/** Opens the project page's Group by menu with a key and waits for focus to move into it. */
+async function openGroupingMenu(page, key = "ArrowDown") {
+  await page.locator(groupingTrigger).press(key);
+  await page.waitForFunction(() =>
+    document.activeElement?.closest("#project-asset-grouping-menu:popover-open"),
+  );
+}
 
 /** Picks a custom palette color in the asset editor, as the native color picker would. */
 async function addCustomColor(page) {
@@ -158,6 +174,47 @@ test("the asset editor's Colors section only stops on visible controls, and adds
       "asset-custom-color-add",
       "Focus stays on the add button",
     );
+    assert.equal(
+      await page.locator("#asset-save-button").isDisabled(),
+      true,
+      "The asset palette isn't part of the SVG, so adding to it leaves nothing to save",
+    );
+  } finally {
+    await context.close();
+  }
+});
+
+test("the Group by button opens its menu from the arrow keys and reports whether it is open", async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1024 } });
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    await page.goto(`${server.url}/preview/index.html#${projectHash}`);
+    const trigger = page.locator(groupingTrigger);
+    const menu = page.locator("#project-asset-grouping-menu");
+    const expanded = () => trigger.getAttribute("aria-expanded");
+    const focused = () => page.evaluate(() => document.activeElement?.textContent);
+    await trigger.waitFor();
+    assert.equal(await expanded(), "false");
+    assert.equal(await trigger.getAttribute("aria-controls"), "project-asset-grouping-menu");
+
+    await openGroupingMenu(page);
+    assert.equal(await focused(), "None", "ArrowDown focuses the first item");
+    assert.equal(await expanded(), "true");
+    await page.keyboard.press("Escape");
+    await menu.waitFor({ state: "hidden" });
+    await page.waitForFunction((selector) => {
+      const button = document.querySelector(selector);
+      return button?.getAttribute("aria-expanded") === "false" && document.activeElement === button;
+    }, groupingTrigger);
+
+    await openGroupingMenu(page, "ArrowUp");
+    assert.equal(await focused(), "Collections", "ArrowUp focuses the last item");
+    assert.equal(await expanded(), "true");
+    await page.keyboard.press("Home");
+    assert.equal(await focused(), "None");
+    await page.keyboard.press("End");
+    assert.equal(await focused(), "Collections");
   } finally {
     await context.close();
   }
