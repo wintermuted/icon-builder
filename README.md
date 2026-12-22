@@ -512,7 +512,9 @@ contrast, the measured colors and ratio.
 
 Automated checks find only some barriers. They don't verify:
 
-- Keyboard-only use, focus order, or what a screen reader announces.
+- Keyboard-only use, focus order, or what a screen reader announces. The page test
+  only tabs through the asset editor's Colors section, to check that every stop is a
+  visible control and that a palette color can be added from the keyboard.
 - 200% zoom, 320px reflow, mobile layouts (pages are checked at 1440 by 1024), or
   reduced motion.
 - Whether names and text alternatives are meaningful, only that they exist.

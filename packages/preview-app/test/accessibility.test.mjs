@@ -74,6 +74,66 @@ after(async () => {
   await server?.close();
 });
 
+test("the asset editor's Colors section only stops on visible controls, and adds a color from the keyboard", async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1024 } });
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    // Headless Chromium has no color picker UI, so record that the add button asked for one.
+    await page.addInitScript(() => {
+      window.pickerRequests = [];
+      HTMLInputElement.prototype.showPicker = function () {
+        window.pickerRequests.push(this.id);
+      };
+    });
+    await page.goto(`${server.url}/preview/index.html#asset/fixture`);
+    await page.locator("#asset-detail-colors .asset-color").first().waitFor();
+
+    await page.locator("#asset-detail-colors-section > summary").focus();
+    const stops = [];
+    for (let index = 0; index < 20; index += 1) {
+      await page.keyboard.press("Tab");
+      const stop = await page.evaluate(() => {
+        const element = document.activeElement;
+        if (!element?.closest("#asset-detail-colors-section")) return null;
+        const rect = element.getBoundingClientRect();
+        const visible =
+          element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
+          rect.width > 1 &&
+          rect.height > 1;
+        return { id: element.id || element.className, visible };
+      });
+      if (!stop) break;
+      stops.push(stop);
+    }
+    assert.ok(stops.some(({ id }) => id === "asset-custom-color-add"), JSON.stringify(stops));
+    assert.deepEqual(
+      stops.filter(({ visible }) => !visible),
+      [],
+      "Every focus stop in the Colors section is visible",
+    );
+
+    await page.locator("#asset-custom-color-add").focus();
+    await page.keyboard.press("Enter");
+    assert.deepEqual(await page.evaluate(() => window.pickerRequests), [
+      "asset-custom-color-input",
+    ]);
+    // The picker reports the chosen color as a change on the hidden input.
+    await page.locator("#asset-custom-color-input").evaluate((input) => {
+      input.value = "#abcdef";
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await page.locator("#asset-custom-colors").filter({ hasText: "#ABCDEF" }).waitFor();
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.id),
+      "asset-custom-color-add",
+      "Focus stays on the add button",
+    );
+  } finally {
+    await context.close();
+  }
+});
+
 /** Lists each axe violation with its impact and the selectors and failure details of its elements. */
 function describe(violations) {
   return violations.map(

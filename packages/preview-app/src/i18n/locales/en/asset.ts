@@ -36,7 +36,6 @@ export default {
     label: "Asset analysis",
     colors: "Colors",
     assetPalette: "Asset palette",
-    choosePaletteColor: "Choose asset palette color",
     addPaletteColor: "Add asset palette color",
     projectPalette: "Project palette",
     noProjectFavorites: "No project favorites",
