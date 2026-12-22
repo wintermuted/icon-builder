@@ -43,17 +43,30 @@
     "ui-theme:link-local": "cd ../wintermuted-ui-theme && npm link && cd - && npm link @wintermuted/ui-theme --workspace @wm-asset-workflows/preview-app",
     "ui-theme:unlink-local": "npm unlink --no-save @wintermuted/ui-theme --workspace @wm-asset-workflows/preview-app && npm install"
   },
+  "//": [
+    "overrides: nx 24.1.1 and @nx/devkit 24.1.1 pin minimatch 11.0.8, which is vulnerable (GHSA-3924-r96c-gp9w). Remove these overrides when nx depends on minimatch >=11.0.10. nx 24.0.6 pinned minimatch 10.2.5 (alerts 1 and 3, GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4), which the 24.1.1 upgrade fixed.",
+    "overrides: @joshwooding/vite-plugin-react-docgen-typescript 0.7.0 (via @storybook/react-vite 10.6.7) depends on glob ^13.0.1, which is vulnerable (alert 2, GHSA-qxr8-q827-836c) and pulls in a vulnerable minimatch 10. Remove this override when Storybook 11, which drops the plugin, is adopted or the plugin allows glob >=14.0.6."
+  ],
   "overrides": {
-    "@wintermuted/ui-theme": "https://github.com/wintermuted/wintermuted-ui/releases/download/ui-theme%402.3.0/wintermuted-ui-theme-2.3.0.tgz"
+    "@wintermuted/ui-theme": "https://github.com/wintermuted/wintermuted-ui/releases/download/ui-theme%402.3.0/wintermuted-ui-theme-2.3.0.tgz",
+    "nx": {
+      "minimatch": "^11.0.13"
+    },
+    "@nx/devkit": {
+      "minimatch": "^11.0.13"
+    },
+    "@joshwooding/vite-plugin-react-docgen-typescript": {
+      "glob": "^14.0.9"
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@nx/js": "24.0.6",
+    "@nx/js": "24.1.1",
     "@playwright/test": "1.65.1",
     "@types/node": "^26.6.6",
     "@typescript/native": "npm:typescript@^7.0.2",
     "eslint-plugin-jsdoc": "65.8.0",
-    "nx": "24.0.6",
+    "nx": "24.1.1",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0",
     "playwright": "^1.65.1",
