@@ -449,8 +449,18 @@ npm run install:deps -- --package-lock-only --ignore-scripts --include=dev
 npm ci
 ```
 
-Review the intervening Nx migration requirements manually; do not disable
-provenance or TLS checks. CI runs compiler checks and builds.
+Review the intervening Nx migration requirements manually, for example by
+unpacking `npm pack nx@<version> @nx/js@<version>` and reading each package's
+`migrations.json`; do not disable provenance or TLS checks. CI runs compiler
+checks and builds.
+
+When a security fix is blocked because a parent package pins a vulnerable
+transitive dependency, upgrade the parent if a release allows the fix. Otherwise
+add an `overrides` entry scoped to that parent in the root `package.json`. JSON has
+no comments, so add a line to the `"//"` array that names the parent and the
+advisory and says when to remove the override. The current entries pin minimatch
+under `nx` and `@nx/devkit` and glob under
+`@joshwooding/vite-plugin-react-docgen-typescript`.
 
 TypeScript uses the documented dual-compiler layout: `@typescript/native`
 aliases TypeScript 7 and provides `tsc` for typechecking, while `typescript`

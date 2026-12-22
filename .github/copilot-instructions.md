@@ -27,7 +27,7 @@ npm run capture          # preview-light.png and preview-dark.png screenshots
 npm run workflow:logo    # build:specs + generate:png + capture
 ```
 
-After any `npm install` or dependency change, run `npm run lockfile:normalize` before committing: this machine may install through a private registry mirror, and CI (`npm run lockfile:check`) rejects lockfiles that resolve from registries other than the public npm registry.
+After any `npm install` or dependency change, run `npm run lockfile:normalize` before committing: this machine may install through a private registry mirror, and CI (`npm run lockfile:check`) rejects lockfiles that resolve from registries other than the public npm registry. When Dependabot can't fix an alert because a parent pins the vulnerable transitive package, upgrade the parent, or add an `overrides` entry scoped to that parent in the root `package.json` with a line in its `"//"` array that names the parent and advisory and says when to remove it.
 
 ## Testing
 
