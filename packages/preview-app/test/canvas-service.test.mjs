@@ -251,7 +251,7 @@ test("catalog and deep links include asset-derived and unassigned projects", () 
     const projects = (await service.invoke("list_projects", {})).projects;
     assert.deepEqual(
       projects.map((project) => project.name),
-      ["Fixture", "Conway's Game of Life", "Unassigned Project"],
+      ["Fixture", "Conway's Game of Life", "unassigned"],
     );
     for (const project of projects)
       assert.equal(
@@ -261,7 +261,7 @@ test("catalog and deep links include asset-derived and unassigned projects", () 
         `#project/${encodeURIComponent(project.name)}`,
       );
     assert.equal(
-      (await service.invoke("list_assets", { project: "Unassigned Project" })).assets[0].id,
+      (await service.invoke("list_assets", { project: "unassigned" })).assets[0].id,
       "unassigned",
     );
   }));
@@ -305,6 +305,7 @@ test("canvas scaffold rejects redirected directories and preserves the form resp
       await symlink(outside, join(root, "assets", "svg", "linked"), "junction");
       const blocked = await post("/~scaffold", { name: "Linked", slug: "linked" });
       assert.equal(blocked.status, 409);
+      assert.deepEqual(blocked.data, { code: "duplicate_project" });
       assert.deepEqual(await readdir(outside), []);
       assert.equal(events.at(-1).changed, false);
       const created = await post("/~scaffold", { name: "Created", slug: "created" });
@@ -330,6 +331,7 @@ test("legacy mutation failures do not refresh panels and requesters are distinct
   httpFixture(async ({ post, events }) => {
     const failed = await post("/~project", { project: "Missing", name: "Renamed" });
     assert.equal(failed.status, 400);
+    assert.deepEqual(failed.data, { code: "project_not_found", values: { project: "Missing" } });
     assert.equal(events.at(-1).changed, false);
     assert.equal(events.at(-1).requesting, true);
     assert.equal(events.at(-1).saving, false);

@@ -46,7 +46,7 @@ test("shared rename forms retain project/source mutation payloads and visible er
   const mutations = [];
   await page.route("**/~project", (route) => {
     mutations.push(route.request().postDataJSON());
-    return route.fulfill({ status: 400, json: { error: "Project name already exists." } });
+    return route.fulfill({ status: 400, json: { code: "duplicate_project" } });
   });
   await page.locator("#project-rename-button").click();
   const name = page.locator("#project-rename-input");
@@ -55,7 +55,7 @@ test("shared rename forms retain project/source mutation payloads and visible er
   await page.locator("#project-rename-form button[type=submit]").click();
   await page
     .locator("#project-rename-status")
-    .filter({ hasText: "Project name already exists." })
+    .filter({ hasText: "A project with that name or directory already exists." })
     .waitFor();
   assert.deepEqual(mutations, [{ project: "Fixture Project", name: "Renamed Project" }]);
   assert.equal(await page.locator("#project-rename-form button[type=submit]").isEnabled(), true);
@@ -65,14 +65,14 @@ test("shared rename forms retain project/source mutation payloads and visible er
 
   await page.route("**/~grounding-source", (route) => {
     mutations.push(route.request().postDataJSON());
-    return route.fulfill({ status: 400, json: { error: "Source rename failed." } });
+    return route.fulfill({ status: 400, json: { code: "source_not_found" } });
   });
   await page.getByRole("button", { name: "Rename Reference", exact: true }).click();
   await page.getByRole("textbox", { name: "Image name", exact: true }).fill("Renamed source");
   await page.locator(".source-material-editor button[type=submit]").click();
   await page
     .locator(".source-material-status")
-    .filter({ hasText: "Source rename failed." })
+    .filter({ hasText: "That steering image is no longer in this project." })
     .waitFor();
   assert.deepEqual(mutations[1], {
     project: "Fixture Project",
@@ -80,6 +80,26 @@ test("shared rename forms retain project/source mutation payloads and visible er
     action: "rename",
     filename: "Renamed source",
   });
+});
+
+test("assets without a project are listed under a translatable Unassigned label", async () => {
+  await page.route("**/manifests/assets.json", (route) =>
+    route.fulfill({
+      json: {
+        projects: [],
+        assets: [{ id: "loose", label: "Loose", source: "assets/svg/fixture.svg", variants: [] }],
+      },
+    }),
+  );
+  await page.goto(`${server.url}/preview/index.html#logos`);
+  await page.reload();
+  const link = page.locator(".project-title-link");
+  await link.waitFor();
+  assert.equal(await link.textContent(), "Unassigned");
+  assert.equal(await link.getAttribute("translate"), null, "The label is translatable UI text");
+  await link.click();
+  await page.locator("#project-detail-title").filter({ hasText: "Unassigned" }).waitFor();
+  assert.match(page.url(), /#project\/unassigned$/);
 });
 
 test("the shared dropzone leaves image encoding and upload requests in the app", async () => {

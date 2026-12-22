@@ -2,6 +2,8 @@ import { appState } from "../app-state.js";
 import i18n from "../i18n/config.js";
 import { compareText } from "../i18n/format.js";
 import type { Asset } from "../types.js";
+import { readServerResponse } from "../server-errors.js";
+import { UNASSIGNED_PROJECT, assetProjectKey } from "../../../preview-server/src/projects.js";
 
 /** Returns whether an asset's label or ID contains a search query, ignoring case and padding. */
 export function matchesAssetSearch(asset: Asset, query: string) {
@@ -130,9 +132,7 @@ export async function updateProjectFavoriteColor(project, color, selected, custo
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ project, color, selected, custom }),
   });
-  const result = await response.json();
-  if (!response.ok || result.error)
-    throw new Error(result.error || i18n.t("project.favoriteColorFailed"));
+  const result = await readServerResponse(response, i18n.t("project.favoriteColorFailed"));
   const projectMeta = appState.projectMetaByName.get(project);
   if (projectMeta) {
     projectMeta.agentSteer = {
@@ -236,10 +236,25 @@ export function primaryProjectAsset(projectName, projectAssets) {
   return projectAssets[0] || null;
 }
 
-/** Returns an asset's project name, or `"Unassigned Project"` when it has none. */
+/** Returns an asset's project name, or the unassigned project's key when it has none. */
 export function projectForAsset(asset) {
-  const raw = String(asset.project ?? "").trim();
-  return raw || "Unassigned Project";
+  return assetProjectKey(asset);
+}
+
+/**
+ * Returns the name to show for a project: its name, or the unassigned project's label in the
+ * active language.
+ */
+export function projectLabel(project: string) {
+  return project === UNASSIGNED_PROJECT ? i18n.t("project.unassigned") : project;
+}
+
+/**
+ * Returns the `translate` attribute for a project's {@link projectLabel}: `"no"` for a project's
+ * own name, and `undefined` for the unassigned project's translated label.
+ */
+export function projectTranslate(project: string) {
+  return project === UNASSIGNED_PROJECT ? undefined : ("no" as const);
 }
 
 /**

@@ -113,7 +113,9 @@ test("one asset organization submission validates atomically and preserves unrel
   ]) {
     const response = await post(invalid);
     assert.equal(response.status, 400);
-    assert.ok((await response.json()).error);
+    const body = await response.json();
+    assert.match(body.code, /^[a-z_]+$/);
+    assert.equal(body.error, undefined, "Errors are codes, not English text");
     assert.equal(await readFile(manifestPath, "utf8"), original);
   }
   const response = await post(mutation);
@@ -262,10 +264,16 @@ test("failed submits retain drafts, block dismissal while saving, and retry succ
     .fill("retry-tag");
   await dialog().getByRole("button", { name: "Add tag", exact: true }).click();
   await page.route("**/~project-organization", (route) =>
-    route.fulfill({ status: 400, json: { error: "Manifest is locked. Please retry." } }),
+    route.fulfill({
+      status: 400,
+      json: { code: "duplicate_collection", values: { name: "Retry collection" } },
+    }),
   );
   await dialog().getByRole("button", { name: "Submit", exact: true }).click();
-  await dialog().getByRole("alert").filter({ hasText: "Manifest is locked." }).waitFor();
+  await dialog()
+    .getByRole("alert")
+    .filter({ hasText: "A collection named Retry collection already exists in this project." })
+    .waitFor();
   assert.equal(
     await dialog()
       .getByRole("checkbox", { name: "Editor fixture in Signals", exact: true })

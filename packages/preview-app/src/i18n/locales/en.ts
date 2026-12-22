@@ -10,6 +10,7 @@ import sources from "./en/sources.ts";
 import asset from "./en/asset.ts";
 import editor from "./en/editor.ts";
 import canvas from "./en/canvas.ts";
+import serverErrors from "./en/server-errors.ts";
 
 /**
  * The English catalog, the source every other language is translated from. Each section lives in
@@ -28,6 +29,7 @@ const en = {
   asset,
   editor,
   canvas,
+  serverErrors,
 };
 
 export default en;

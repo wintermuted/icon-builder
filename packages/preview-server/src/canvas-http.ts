@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { CanvasService } from "./canvas-service.js";
 import { CanvasFault } from "./canvas-files.js";
+import { errorResponse } from "./errors.js";
 
 /**
  * Reads a request body as JSON.
@@ -30,7 +31,7 @@ async function body(req: IncomingMessage) {
  * `x-icon-canvas-token` header or the `panel` query parameter. Writes require the header.
  * Canvas routes (`/~canvas/*`, `/~asset` and `/~scaffold`) are handled here; other `/~` routes
  * go to `legacy`, and POSTs to them wait until every open panel has no unsaved edits. Errors
- * are sent as JSON with an `error` message and a `code`.
+ * are sent as JSON with a `code` and any `values`, from {@link errorResponse}.
  *
  * @param service - The canvas state that tracks panels and serializes writes.
  * @param legacy - The handler for the preview server's other `/~` routes.
@@ -114,10 +115,9 @@ export function canvasHttp(
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
       res.end(JSON.stringify(result));
     } catch (error) {
-      res.writeHead(error instanceof CanvasFault ? error.status : 500, {
-        "Content-Type": "application/json",
-      });
-      res.end(JSON.stringify({ error: error.message, code: error.code || "canvas_server_error" }));
+      const { status, body } = errorResponse(error);
+      res.writeHead(status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(body));
     }
     return true;
   };

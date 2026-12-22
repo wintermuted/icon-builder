@@ -9,6 +9,7 @@ import {
   assetSourceSizeEdits,
   assetGroupEdits,
 } from "./svg/editor-state.js";
+import { readServerResponse } from "./server-errors.js";
 
 /** Whether the preview runs as the Copilot canvas panel, set by the `canvas=1` query parameter. */
 export const isCopilotCanvas = new URLSearchParams(location.search).get("canvas") === "1";
@@ -72,7 +73,8 @@ function syncFreeze() {
  * @param path - The server path.
  * @param input - The JSON body. When left out, sends a `GET` instead of a `POST`.
  * @returns The parsed response body.
- * @throws `Error` with the server's `error` message if the response status is not OK.
+ * @throws `Error` with the localized message for the server's error code if the response status
+ *   is not OK.
  */
 async function request(path: string, input?: object) {
   const response = await fetch(
@@ -85,12 +87,10 @@ async function request(path: string, input?: object) {
         }
       : undefined,
   );
-  const result = await response.json();
-  if (!response.ok)
-    throw new Error(
-      result.error || i18n.t("app.copilotCanvas.requestFailed", { status: response.status }),
-    );
-  return result;
+  return readServerResponse(
+    response,
+    i18n.t("app.copilotCanvas.requestFailed", { status: response.status }),
+  );
 }
 
 /**

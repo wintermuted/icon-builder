@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { projectRouteHref } from "../project/model.js";
+import { projectLabel, projectRouteHref, projectTranslate } from "../project/model.js";
 import { usePreviewUrl } from "./project-asset-view.js";
 import {
   Icon,
@@ -8,6 +8,7 @@ import {
   InlineRename,
   PageHeader,
 } from "@wm-asset-workflows/ui-components";
+import { readServerResponse } from "../server-errors.js";
 
 /**
  * Shows the project page title with back, rename and deep-link actions.
@@ -32,9 +33,7 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project: name, name: value.trim() }),
       });
-      const result = await response.json();
-      if (!response.ok || result.error)
-        throw new Error(result.error || t("project.header.renameFailed"));
+      const result = await readServerResponse(response, t("project.header.renameFailed"));
       window.location.hash = projectRouteHref(result.name).slice(1);
       window.location.reload();
     } catch (error) {
@@ -46,7 +45,13 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
     <PageHeader
       className="project-detail-header"
       titleRowClassName="project-detail-title-row"
-      title={found ? <span translate="no">{name}</span> : t("project.header.notFound")}
+      title={
+        found ? (
+          <span translate={projectTranslate(name)}>{projectLabel(name)}</span>
+        ) : (
+          t("project.header.notFound")
+        )
+      }
       titleId="project-detail-title"
       leading={
         <a
@@ -73,7 +78,7 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
             className="project-deep-link"
             href={url}
             title={t("project.header.deepLinkTitle")}
-            aria-label={t("project.header.deepLinkLabel", { name })}
+            aria-label={t("project.header.deepLinkLabel", { name: projectLabel(name) })}
           >
             <Icon name="Link" />
           </a>

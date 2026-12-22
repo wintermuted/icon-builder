@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readManifest, writeManifest, withManifestLock } from "./manifest.js";
+import { PreviewError } from "./errors.js";
+import { assetProjectKey } from "./projects.js";
 
 /** A named group of assets within a project. */
 export interface AssetCollection {
@@ -121,10 +123,11 @@ function isObject(value: unknown): value is Record<string, unknown> {
 /**
  * Returns a value unchanged if it is a non-array object.
  *
- * @throws `Error` if it isn't.
+ * @throws `PreviewError` with code `invalid_request` if it isn't.
  */
 function object(value: unknown): Record<string, unknown> {
-  if (!isObject(value)) throw new Error("An organization update object is required.");
+  if (!isObject(value))
+    throw new PreviewError("invalid_request", "An organization update object is required.");
   return value;
 }
 
@@ -132,23 +135,32 @@ function object(value: unknown): Record<string, unknown> {
  * Returns a value trimmed, if it is a string of 1 to `maximum` characters after trimming.
  *
  * @param value - The value to check.
- * @param label - The name of the field, used in the error message.
+ * @param code - The error code for the field: `invalid_project`, `invalid_collection_name` or
+ *   `invalid_tag_name`.
  * @param maximum - The most characters allowed. Defaults to `100`.
- * @throws `Error` if the value is not a string or its trimmed length is out of range.
+ * @throws `PreviewError` with `code` and the `maximum` if the value is not a string or its
+ *   trimmed length is out of range.
  */
-function text(value: unknown, label: string, maximum = 100): string {
+function text(
+  value: unknown,
+  code: "invalid_project" | "invalid_collection_name" | "invalid_tag_name",
+  maximum = 100,
+): string {
   if (typeof value !== "string" || !value.trim() || value.trim().length > maximum)
-    throw new Error(`${label} must be between 1 and ${maximum} characters.`);
+    throw new PreviewError(code, `Names must be between 1 and ${maximum} characters.`, {
+      values: { maximum },
+    });
   return value.trim();
 }
 
 /**
  * Returns a value unchanged if it is a boolean.
  *
- * @throws `Error` if it isn't.
+ * @throws `PreviewError` with code `invalid_request` if it isn't.
  */
 function selected(value: unknown): boolean {
-  if (typeof value !== "boolean") throw new Error("selected must be true or false.");
+  if (typeof value !== "boolean")
+    throw new PreviewError("invalid_request", "selected must be true or false.");
   return value;
 }
 
@@ -166,12 +178,12 @@ function toggle(values: string[], value: string, enabled: boolean) {
  * A project that only exists through its assets' `project` field is added to the manifest.
  *
  * @param root - The repository root.
- * @param projectName - The project's name. Assets with no project belong to
- *   `Unassigned Project`.
+ * @param projectName - The project's key, as {@link assetProjectKey} gives it for its assets.
  * @param input - The mutation, validated here since it comes from a request body.
  * @returns The project's organization after the change.
- * @throws `Error` if the project, a collection, an asset or a tag is unknown, a name is
- *   invalid or taken, the action is unknown, or the stored organization data is malformed.
+ * @throws `PreviewError` if the project, a collection, an asset or a tag is unknown, a name is
+ *   invalid or taken, the request is malformed, or the stored organization data is malformed.
+ *   Its code says which.
  */
 export async function updateProjectOrganization(
   root: string,
@@ -183,18 +195,21 @@ export async function updateProjectOrganization(
 
 /** Applies an organization mutation; {@link updateProjectOrganization} runs it under the lock. */
 async function update(root: string, projectName: unknown, input: unknown) {
-  const name = text(projectName, "Project name");
+  const name = text(projectName, "invalid_project");
   const mutation = object(input);
   const manifest = await readManifest(root);
   const projectAssets = new Set<string>(
     (manifest.assets || [])
-      .filter((asset) => (String(asset.project || "").trim() || "Unassigned Project") === name)
+      .filter((asset) => assetProjectKey(asset) === name)
       .map((asset) => asset.id),
   );
   manifest.projects ||= [];
   let project = manifest.projects.find((item) => item.name === name);
   if (!project) {
-    if (!projectAssets.size) throw new Error(`Unknown project: ${name}`);
+    if (!projectAssets.size)
+      throw new PreviewError("project_not_found", `Unknown project: ${name}`, {
+        values: { project: name },
+      });
     project = { name };
     manifest.projects.push(project);
   }
@@ -210,35 +225,45 @@ async function update(root: string, projectName: unknown, input: unknown) {
     typeof organization.assetTags !== "object" ||
     Array.isArray(organization.assetTags)
   )
-    throw new Error("Project organization data is invalid. Repair it in manifests/assets.json.");
+    throw new PreviewError(
+      "invalid_organization",
+      "Project organization data is invalid. Repair it in manifests/assets.json.",
+    );
   const collection = (id: unknown) => {
     const found = organization.collections.find((item) => item.id === id);
-    if (!found) throw new Error("Collection not found in this project.");
+    if (!found)
+      throw new PreviewError("collection_not_found", "Collection not found in this project.");
     return found;
   };
   const assetId = (id: unknown) => {
     if (typeof id !== "string" || !projectAssets.has(id))
-      throw new Error("Asset not found in this project.");
+      throw new PreviewError("asset_not_in_project", "Asset not found in this project.");
     return id;
   };
   const tag = (value: unknown) => {
     if (typeof value !== "string" || !organization.tags.includes(value))
-      throw new Error("Tag not found in this project.");
+      throw new PreviewError("tag_not_found", "Tag not found in this project.");
     return value;
   };
   const targetTags = (value: unknown): string[] => {
     const target = object(value);
     if (target.type === "collection") return collection(target.id).tags;
-    if (target.type !== "asset") throw new Error("Choose an asset or collection to tag.");
+    if (target.type !== "asset")
+      throw new PreviewError("invalid_request", "Choose an asset or collection to tag.");
     const id = assetId(target.id);
     if (!Object.hasOwn(organization.assetTags, id))
       organization.assetTags = { ...organization.assetTags, [id]: [] };
     return organization.assetTags[id];
   };
   const uniqueName = (value: unknown, names: string[], kind: "Tag" | "Collection") => {
-    const next = text(value, `${kind} name`, kind === "Tag" ? 60 : 100);
+    const next =
+      kind === "Tag" ? text(value, "invalid_tag_name", 60) : text(value, "invalid_collection_name");
     if (names.some((entry) => entry.toLowerCase() === next.toLowerCase()))
-      throw new Error(`${kind} "${next}" already exists in this project.`);
+      throw new PreviewError(
+        kind === "Tag" ? "duplicate_tag" : "duplicate_collection",
+        `${kind} "${next}" already exists in this project.`,
+        { values: { name: next } },
+      );
     return next;
   };
   switch (mutation.action) {
@@ -281,10 +306,13 @@ async function update(root: string, projectName: unknown, input: unknown) {
         !Array.isArray(newCollections) ||
         !Array.isArray(mutation.tags)
       )
-        throw new Error("Collection IDs, new collection names, and tags must be lists.");
+        throw new PreviewError(
+          "invalid_request",
+          "Collection IDs, new collection names, and tags must be lists.",
+        );
       const memberships = new Set(mutation.collectionIds.map((value) => collection(value).id));
       for (const value of newCollections) {
-        const name = text(value, "Collection name");
+        const name = text(value, "invalid_collection_name");
         let item = organization.collections.find(
           (entry) => entry.name.toLowerCase() === name.toLowerCase(),
         );
@@ -296,7 +324,7 @@ async function update(root: string, projectName: unknown, input: unknown) {
       }
       const assignments = new Set<string>();
       for (const value of mutation.tags) {
-        const name = text(value, "Tag name", 60);
+        const name = text(value, "invalid_tag_name", 60);
         const existing = organization.tags.find(
           (entry) => entry.toLowerCase() === name.toLowerCase(),
         );
@@ -338,7 +366,7 @@ async function update(root: string, projectName: unknown, input: unknown) {
       break;
     }
     default:
-      throw new Error("Unknown organization action.");
+      throw new PreviewError("invalid_request", "Unknown organization action.");
   }
   project.organization = organization;
   await writeManifest(root, manifest);

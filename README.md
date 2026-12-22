@@ -96,7 +96,8 @@ Open input is either `{}`, `{ "project": "Project name" }`, or
 | `create_asset`   | Write and register a new SVG with explicit project, ID, label, and size/theme variants. |
 
 Project discovery includes both manifest metadata and project names derived from
-assets, including unassigned assets. Canvas save/create accepts static SVGs;
+assets. Assets without a project are listed under the project `unassigned`.
+Canvas save/create accepts static SVGs;
 scripting, SMIL animation, and external resource URLs (including presentation
 attributes such as cursors and fills) are rejected. Local fragment references
 and embedded raster image data remain supported.
@@ -571,6 +572,17 @@ language means adding a catalog. No other language ships yet.
   canvas guides that the editor places in screen coordinates.
 - **User data.** Asset labels, project, collection and tag names, colors, file paths,
   prompts and diagram contents aren't UI text. They're marked `translate="no"`.
+- **Server errors.** The preview server sends no English. A failed request returns an
+  error code and any values it needs, such as
+  `{ "code": "project_not_found", "values": { "project": "Overworld" } }`. The codes are
+  listed in `packages/preview-server/src/errors.ts`, and `src/server-errors.ts` in the app
+  turns each one into text from the catalog's `serverErrors` section. A response without
+  a code the app knows shows the caller's own fallback message. Errors keep an English
+  `message` on the server for logs and canvas agents.
+- **Unassigned assets.** Assets without a `project` are grouped under the key
+  `unassigned` (`packages/preview-server/src/projects.ts`), and the app shows the
+  catalog's label for it. Uploaded steering images get no generated `alt` text; the app
+  labels them with their title or catalog text.
 
 ### What's checked
 
@@ -578,6 +590,7 @@ language means adding a catalog. No other language ships yet.
 | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Text written directly in JSX, or a string literal in `alt`, `aria-label`, `title`, `placeholder` and similar attributes    | `npm run lint`, through the shared `.oxlintrc.i18n.json` (`react/jsx-no-literals`) |
 | A `t()` key that isn't in the English catalog, or a locale whose keys, plural forms or `{{variables}}` don't match English | `packages/preview-app/test/catalogs.test.mjs`, in `npm run test:i18n`              |
+| A preview server error code with no catalog message, or a message that drops the values the server sends                   | `packages/preview-app/test/server-errors.test.mjs`, in `npm run test:i18n`         |
 | A page with unlocalized text, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                       | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`         |
 
 The page check opens every page in both pseudo-locales: the home and About tabs, a
@@ -602,10 +615,10 @@ npm run preview     # then open http://localhost:4178/preview/index.html?lng=en-
 
 ### What isn't covered
 
-- Text outside JSX that isn't rendered on a checked page: errors the server returns,
-  the Copilot canvas mode, toasts, tooltips, the element editor, shape edit mode, and
-  other states the page check doesn't open. Their text is in the catalog, but nothing
-  fails if new text there isn't.
+- Text outside JSX that isn't rendered on a checked page: the Copilot canvas mode,
+  toasts, tooltips, the element editor, shape edit mode, and other states the page
+  check doesn't open. Their text is in the catalog, but nothing fails if new text
+  there isn't.
 - Keys built at runtime, and lint for physical CSS properties or `toLocale*String()`
   without a locale.
 - Storybook stories render in English only; they aren't checked in pseudo-locales.

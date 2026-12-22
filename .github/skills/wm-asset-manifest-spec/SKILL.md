@@ -48,7 +48,7 @@ The manifest is the central catalog consumed by:
 | `id`               | string   | Kebab-case identifier, must match the SVG filename (without extension)             |
 | `label`            | string   | Human-readable display name shown in preview tiles and PNG sheets                  |
 | `source`           | string   | `assets/svg/<project-slug>/<id>.svg`, relative to the repo root                    |
-| `project`          | string   | The owning project's display `name` (not its slug); missing → "Unassigned Project" |
+| `project`          | string   | The owning project's display `name` (not its slug); missing → project `unassigned` |
 | `logoType`         | string   | Optional free-text classification, e.g. `"Glyph"` or `"Logomark"`                  |
 | `groups`           | string[] | Optional display groups                                                            |
 | `variants`         | array    | List of output variant descriptors                                                 |

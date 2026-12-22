@@ -10,7 +10,7 @@ import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
 
 let loader, updateProjectOrganization, updateProjectColor, updateGroundingSource;
-let scaffoldProject, renameProject, CanvasFiles;
+let scaffoldProject, renameProject, CanvasFiles, uploadGroundingImage;
 before(async () => {
   loader = await createServer({
     root: fileURLToPath(new URL("../../../", import.meta.url)),
@@ -21,9 +21,8 @@ before(async () => {
   ({ updateProjectOrganization } = await loader.ssrLoadModule(
     "/packages/preview-server/src/organization.ts",
   ));
-  ({ updateProjectColor, updateGroundingSource } = await loader.ssrLoadModule(
-    "/packages/preview-server/src/grounding.ts",
-  ));
+  const grounding = await loader.ssrLoadModule("/packages/preview-server/src/grounding.ts");
+  ({ updateProjectColor, updateGroundingSource, uploadGroundingImage } = grounding);
   ({ scaffoldProject, renameProject } = await loader.ssrLoadModule(
     "/packages/preview-server/src/scaffolding.ts",
   ));
@@ -72,6 +71,23 @@ async function fixture(t, run, slug = "fixture") {
     await fs.rm(root, { recursive: true, force: true });
   }
 }
+
+test("uploaded steering images are titled from their file name without English alt text", (t) =>
+  fixture(t, async (root, read) => {
+    // A stand-in analyzer, so the upload doesn't need Pillow.
+    const analyzer = join(root, "packages", "image-generation", "src");
+    await fs.mkdir(analyzer, { recursive: true });
+    await fs.writeFile(join(analyzer, "analyze_palette.py"), 'print("[]")\n');
+    const dataUrl = `data:image/png;base64,${Buffer.from("png").toString("base64")}`;
+    await uploadGroundingImage(root, "Fixture Project", "sunset_sketch.png", dataUrl);
+    const source = (await read()).projects[0].agentSteer.sources.at(-1);
+    assert.deepEqual(source, {
+      kind: "image",
+      title: "sunset sketch",
+      src: "assets/svg/fixture/grounding/sunset_sketch.png",
+      palette: [],
+    });
+  }));
 
 for (const writer of ["color", "scaffold", "rename", "grounding", "asset"]) {
   test(`organization and ${writer} writes retain both mutations`, async (t) => {

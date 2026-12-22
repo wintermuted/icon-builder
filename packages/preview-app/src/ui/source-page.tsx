@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { appState } from "../app-state.js";
-import { projectRouteHref, resolveAssetPath } from "../project/model.js";
+import {
+  projectLabel,
+  projectRouteHref,
+  projectTranslate,
+  resolveAssetPath,
+} from "../project/model.js";
 import {
   CodeBlock,
   Icon,
@@ -30,6 +35,9 @@ export function SourcePage({
   const reference = source
     ? `Steering source: ${window.location.href}\nRepository file: ${source.src}`
     : window.location.href;
+  const project = (
+    <span translate={projectTranslate(projectName)}>{projectLabel(projectName)}</span>
+  );
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(reference);
@@ -61,8 +69,8 @@ export function SourcePage({
           >
             <Trans
               i18nKey="sources.page.backTo"
-              values={{ name: projectName }}
-              components={[<span key="data" translate="no" />]}
+              values={{ name: projectLabel(projectName) }}
+              components={[<span key="data" translate={projectTranslate(projectName)} />]}
             />
           </a>
         }
@@ -85,7 +93,7 @@ export function SourcePage({
           <p id="source-detail-meta" className="asset-detail-meta">
             {source ? (
               <>
-                <span translate="no">{projectName}</span> · <span translate="no">{source.src}</span>
+                {project} · <span translate="no">{source.src}</span>
               </>
             ) : (
               t("sources.page.missing")

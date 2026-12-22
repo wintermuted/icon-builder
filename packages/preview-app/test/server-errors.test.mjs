@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+
+let loader, i18n, serverErrorMessage, PREVIEW_ERROR_CODES;
+before(async () => {
+  // The i18n config sets <html lang> and dir when it loads.
+  globalThis.document ??= { documentElement: {} };
+  loader = await createServer({
+    root: fileURLToPath(new URL("../../../", import.meta.url)),
+    configFile: false,
+    server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+  ({ default: i18n } = await loader.ssrLoadModule("/packages/preview-app/src/i18n/config.ts"));
+  ({ serverErrorMessage } = await loader.ssrLoadModule(
+    "/packages/preview-app/src/server-errors.ts",
+  ));
+  ({ PREVIEW_ERROR_CODES } = await loader.ssrLoadModule("/packages/preview-server/src/errors.ts"));
+  await i18n.changeLanguage("en");
+});
+after(async () => loader?.close());
+
+const values = {
+  assetId: "brand-mark",
+  project: "Overworld",
+  color: "#257375",
+  name: "Signals",
+  maximum: 1000,
+};
+
+test("every preview server error code has its own catalog message", () => {
+  const messages = new Set();
+  for (const code of PREVIEW_ERROR_CODES) {
+    const message = serverErrorMessage({ code, values }, "fallback");
+    assert.notEqual(message, "fallback", code);
+    assert.doesNotMatch(message, /\{\{|serverErrors\./, code);
+    messages.add(message);
+  }
+  assert.equal(messages.size, PREVIEW_ERROR_CODES.length, "Each code has a distinct message");
+});
+
+test("error messages fill in the values the server sends, formatted for the language", () => {
+  const message = (code) => serverErrorMessage({ code, values }, "fallback");
+  assert.equal(message("asset_not_found"), "No asset has the ID brand-mark.");
+  assert.equal(message("project_not_found"), "There's no project named Overworld.");
+  assert.equal(
+    message("color_unavailable"),
+    "#257375 isn't in this project's image palettes or custom colors.",
+  );
+  assert.equal(message("duplicate_tag"), "A tag named Signals already exists in this project.");
+  assert.equal(message("invalid_tag_name"), "Enter a tag name of 1 to 1,000 characters.");
+  assert.equal(
+    serverErrorMessage({ code: "invalid_project" }, "fallback"),
+    "Enter a project name of 1 to 100 characters.",
+  );
+});
+
+test("responses without a known code use the caller's fallback message", () => {
+  for (const body of [undefined, null, "Bad gateway", { error: "English" }, { code: "future" }])
+    assert.equal(serverErrorMessage(body, "Rename failed"), "Rename failed");
+});

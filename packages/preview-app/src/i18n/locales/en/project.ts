@@ -21,6 +21,7 @@ export default {
   addCustomColor: "Add custom color",
   addColor: "Add color",
   favoriteColorFailed: "Favorite color update failed",
+  unassigned: "Unassigned",
   header: {
     renaming: "Renaming...",
     renameFailed: "Project rename failed",

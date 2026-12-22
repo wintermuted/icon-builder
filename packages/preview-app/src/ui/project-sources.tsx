@@ -13,6 +13,7 @@ import {
   StatusMessage,
 } from "@wm-asset-workflows/ui-components";
 import type { SteeringSource } from "../types.js";
+import { readServerResponse } from "../server-errors.js";
 
 /** Props for {@link ProjectSource}. */
 interface Props {
@@ -62,8 +63,7 @@ export function ProjectSource({ source, projectName, favorites, onFavorite }: Pr
           filename: action === "rename" ? name : undefined,
         }),
       });
-      const result = await response.json();
-      if (!response.ok || result.error) throw new Error(result.error || t("sources.updateFailed"));
+      await readServerResponse(response, t("sources.updateFailed"));
       window.location.reload();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error));
@@ -286,9 +286,7 @@ export function GroundingUpload({ projectName }: { projectName: string }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ project: projectName, filename: file.name, dataUrl }),
         });
-        const result = await response.json();
-        if (!response.ok || result.error)
-          throw new Error(result.error || t("sources.uploadFailed"));
+        await readServerResponse(response, t("sources.uploadFailed"));
       }
       setStatus(t("sources.uploaded"));
       timeout.current = window.setTimeout(() => window.location.reload(), 300);

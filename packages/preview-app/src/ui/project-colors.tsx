@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { activeLanguage, compareText } from "../i18n/format.js";
 import { collectColorUsageAcrossAssets } from "../project/icon-colors.js";
-import { projectForAsset, projectRouteHref } from "../project/model.js";
+import {
+  projectForAsset,
+  projectLabel,
+  projectRouteHref,
+  projectTranslate,
+} from "../project/model.js";
 import {
   EmptyState,
   Icon,
@@ -135,7 +140,7 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
                       const count = projects?.get(name)?.length || 0;
                       return {
                         href: projectRouteHref(name),
-                        label: <span translate="no">{name}</span>,
+                        label: <span translate={projectTranslate(name)}>{projectLabel(name)}</span>,
                         metadata: (
                           <span className="project-icon-color-tooltip-count">
                             {t("colors.iconCount", { count })}
