@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Ghost Gate - nested thresholds into cyberspace</title>
-  <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="miter">
-    <path d="M20 110V30l16-16h56l16 16v80"/>
-    <path d="M42 110V44l8-8h28l8 8v66"/>
-    <path d="M64 110V60"/>
-  </g>
-</svg>
