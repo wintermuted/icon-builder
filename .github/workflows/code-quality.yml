@@ -122,6 +122,20 @@ jobs:
       - name: Build every project
         run: npm run build
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pillow
+        run: python -m pip install -r requirements.txt
+
+      # Fails if the generator can't find manifests/assets.json or writes anywhere but outputs/png.
+      - name: Generate the PNG sheet
+        run: |
+          npm run generate:png
+          test -f outputs/png/logo-sheet.png
+
   preview-tests:
     runs-on: ubuntu-latest
     steps:
