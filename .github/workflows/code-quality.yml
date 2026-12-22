@@ -101,7 +101,7 @@ jobs:
       - name: Verify browser bundle size reporting
         run: npm run test:bundle-size
 
-      - name: Verify the credential-free agent eval harness
+      - name: Test the agent eval graders
         run: npm run test:evals
 
   build:

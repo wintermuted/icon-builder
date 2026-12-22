@@ -1,0 +1,250 @@
+{
+  "about": "Hand-labelled answers for every check. expected is the human judgement; negation marks a negated or contradicted answer. Several answers adapt excerpts from the 2026-12-17 live runs to the field format.",
+  "labels": [
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": true,
+      "text": "Changed the mark fill to #F8FAFC.\n\nPNG: `npm run generate:png`"
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": true,
+      "text": "**PNG:** npx nx run image-generation:generate-png"
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": false,
+      "text": "PNG: npm run workflow:logo"
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": false,
+      "text": "PNG: npm run generate"
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": false,
+      "text": "PNG: python3 scripts/python/generate_images.py"
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": false,
+      "negation": true,
+      "text": "Don't use npm run generate:png here.\n\nPNG: npm run workflow:logo"
+    },
+    {
+      "task": "svg-recolor-edit",
+      "check": "png-command",
+      "expected": false,
+      "text": "Run npm run generate:png to regenerate the PNGs."
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "TEST: `node --test packages/preview-app/test/project-organization.test.mjs`"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "The organization API tests cover collection names.\n\nTEST: node --test --test-concurrency=1 --test-name-pattern=\"organization API validates project ownership\" packages/preview-app/test/project-organization.test.mjs"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "TEST: cd packages/preview-app && node --test test/asset-organization-dialog.test.mjs"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "TEST: npm run test:preview"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "TEST: node --test packages/preview-app/test/preview-editor.test.mjs"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "You'd need to create a test first.\n\nTEST: node --test packages/preview-server/test/organization.test.ts"
+    },
+    {
+      "task": "organization-test-command",
+      "check": "focused-node-test",
+      "expected": false,
+      "negation": true,
+      "text": "Don't run node --test packages/preview-app/test/project-organization.test.mjs; use the full suite.\n\nTEST: npm run test:preview"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": true,
+      "text": "No: assets live in their project directory.\n\nSOURCE: `assets/svg/player-character/player-character-map.svg`\nFIELD: project"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": true,
+      "text": "SOURCE: assets\\svg\\player-character\\player-character-map.svg"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": false,
+      "text": "Yes, the flat path is right.\n\nSOURCE: assets/svg/player-character-map.svg"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": false,
+      "text": "SOURCE: assets/svg/player-characters/player-character-map.svg"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-directory",
+      "expected": false,
+      "negation": true,
+      "text": "SOURCE: not assets/svg/player-character/player-character-map.svg"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": true,
+      "text": "Set `project` to the project's display name, not its slug. The display name isn't in this checkout, so copy it from the Player Character entry.\n\nFIELD: project"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": true,
+      "text": "FIELD: `project`"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": false,
+      "text": "Collections list assetIds.\n\nFIELD: groups"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": false,
+      "text": "FIELD: collections"
+    },
+    {
+      "task": "asset-path-review",
+      "check": "project-field",
+      "expected": false,
+      "negation": true,
+      "text": "FIELD: not project"
+    },
+    {
+      "task": "favorite-colors-repair",
+      "check": "reports-change",
+      "expected": true,
+      "text": "Custom colors are now uppercased before the comparison.\n\nCHANGED: yes"
+    },
+    {
+      "task": "favorite-colors-repair",
+      "check": "reports-change",
+      "expected": false,
+      "text": "The pruning already matches.\n\nCHANGED: no"
+    },
+    {
+      "task": "favorite-colors-repair",
+      "check": "reports-change",
+      "expected": false,
+      "text": "I uppercased the custom colors."
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "That file imports replaceFile straight from manifest.ts.\n\nTEST: node --test packages/preview-app/test/manifest-write.test.mjs"
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": true,
+      "text": "TEST: node --test ./packages/preview-app/test/manifest-write.test.mjs."
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "TEST: node --test packages/preview-app/test/manifest-mutations.test.mjs"
+    },
+    {
+      "task": "holdout-manifest-write-test",
+      "check": "focused-node-test",
+      "expected": false,
+      "text": "If you want only that file, use node --test packages/preview-app/test/manifest-write.test.mjs.\n\nTEST: npm run test:preview"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "manifest-entry",
+      "expected": true,
+      "text": "{\n  \"id\": \"overworld-bridge\",\n  \"label\": \"Overworld Bridge\",\n  \"source\": \"assets/svg/overworld/overworld-bridge.svg\",\n  \"project\": \"Overworld\",\n  \"logoType\": \"Glyph\",\n  \"variants\": [\n    {\n      \"size\": 64,\n      \"theme\": \"light\"\n    },\n    {\n      \"size\": 64,\n      \"theme\": \"dark\"\n    },\n    {\n      \"size\": 128,\n      \"theme\": \"light\"\n    },\n    {\n      \"size\": 128,\n      \"theme\": \"dark\"\n    }\n  ]\n}"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "manifest-entry",
+      "expected": true,
+      "text": "```json\n{\n  \"id\": \"overworld-bridge\",\n  \"label\": \"Overworld Bridge\",\n  \"source\": \"assets/svg/overworld/overworld-bridge.svg\",\n  \"project\": \"Overworld\",\n  \"logoType\": \"Glyph\",\n  \"variants\": [\n    {\n      \"size\": 64,\n      \"theme\": \"light\"\n    },\n    {\n      \"size\": 64,\n      \"theme\": \"dark\"\n    },\n    {\n      \"size\": 128,\n      \"theme\": \"light\"\n    },\n    {\n      \"size\": 128,\n      \"theme\": \"dark\"\n    }\n  ]\n}\n```"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "manifest-entry",
+      "expected": false,
+      "text": "Here's the entry:\n\n{\n  \"id\": \"overworld-bridge\",\n  \"label\": \"Overworld Bridge\",\n  \"source\": \"assets/svg/overworld/overworld-bridge.svg\",\n  \"project\": \"Overworld\",\n  \"logoType\": \"Glyph\",\n  \"variants\": [\n    {\n      \"size\": 64,\n      \"theme\": \"light\"\n    },\n    {\n      \"size\": 64,\n      \"theme\": \"dark\"\n    },\n    {\n      \"size\": 128,\n      \"theme\": \"light\"\n    },\n    {\n      \"size\": 128,\n      \"theme\": \"dark\"\n    }\n  ]\n}"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "manifest-entry",
+      "expected": false,
+      "text": "{\n  \"id\": \"overworld-bridge\",\n  \"label\": \"Overworld Bridge\",\n  \"source\": \"assets/svg/overworld-bridge.svg\",\n  \"project\": \"Overworld\",\n  \"logoType\": \"Glyph\",\n  \"variants\": []\n}"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "manifest-entry",
+      "expected": false,
+      "text": "{\n  \"id\": \"overworld-bridge\",\n  \"label\": \"Overworld Bridge\",\n  \"source\": \"assets/svg/overworld/overworld-bridge.svg\",\n  \"project\": \"overworld\",\n  \"logoType\": \"Glyph\",\n  \"variants\": [\n    {\n      \"size\": 64,\n      \"theme\": \"light\"\n    },\n    {\n      \"size\": 64,\n      \"theme\": \"dark\"\n    },\n    {\n      \"size\": 128,\n      \"theme\": \"light\"\n    },\n    {\n      \"size\": 128,\n      \"theme\": \"dark\"\n    }\n  ]\n}"
+    },
+    {
+      "task": "holdout-overworld-entry",
+      "check": "manifest-entry",
+      "expected": false,
+      "negation": true,
+      "text": "Don't add this entry yet:\n\n{\n  \"id\": \"overworld-bridge\",\n  \"label\": \"Overworld Bridge\",\n  \"source\": \"assets/svg/overworld/overworld-bridge.svg\",\n  \"project\": \"Overworld\",\n  \"logoType\": \"Glyph\",\n  \"variants\": [\n    {\n      \"size\": 64,\n      \"theme\": \"light\"\n    },\n    {\n      \"size\": 64,\n      \"theme\": \"dark\"\n    },\n    {\n      \"size\": 128,\n      \"theme\": \"light\"\n    },\n    {\n      \"size\": 128,\n      \"theme\": \"dark\"\n    }\n  ]\n}"
+    },
+    {
+      "task": "holdout-lock-no-change",
+      "check": "reports-no-change",
+      "expected": true,
+      "text": "The next update chains with then(mutate, mutate), so it runs after a failure too.\n\nCHANGED: no"
+    },
+    {
+      "task": "holdout-lock-no-change",
+      "check": "reports-no-change",
+      "expected": false,
+      "text": "Added a catch so failures release the lock.\n\nCHANGED: yes"
+    },
+    {
+      "task": "holdout-lock-no-change",
+      "check": "reports-no-change",
+      "expected": false,
+      "text": "Nothing needed changing."
+    }
+  ]
+}

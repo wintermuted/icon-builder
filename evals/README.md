@@ -1,135 +1,47 @@
 # Agent behavior evals
 
-This benchmark measures how Copilot CLI behaves on fixed icon-builder tasks when only the repository's
-agent instructions change. It is adapted from the dependency-light runner in
-[wintermuted/litrpg-cyoa#131](https://github.com/wintermuted/litrpg-cyoa/pull/131), including its explicit
-`--available-tools` allowlist and single-file `--allow-tool=write(...)` grant. There is no model grader,
-no dependency install and no execution of agent-written code.
+These cases measure how the repository's agent instructions (`.github/copilot-instructions.md` and the three skills in `.github/skills/`) change what Copilot does. They follow the [agent eval standard](https://github.com/wintermuted/corpo/blob/main/agent-evals/STANDARD.md) and run on the shared runner in wintermuted/corpo, which is private. This folder holds only the cases, graders, labels, hidden tests and reports; [ADR 0005 in corpo](https://github.com/wintermuted/corpo/blob/main/docs/adr/0005-run-agent-evals-from-corpo.md) records why the runner isn't copied here.
 
-## Cases and invariants
+| Path                       | What it holds                                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `tasks.json`               | The suite: the instruction files both arms load, and the tasks.                                                                     |
+| `graders.mjs`              | `nodeTest`, which decides whether a `TEST:` command runs one focused test file, and `manifestEntry`, which parses a manifest entry. |
+| `graders.test.mjs`         | Tests of those graders. `npm run test:evals` runs them in Code quality CI.                                                          |
+| `labels.json`              | Hand-labelled answers for every check, including negated ones.                                                                      |
+| `hidden/manifest.test.mjs` | The hidden test for `favorite-colors-repair`.                                                                                       |
+| `reports/`                 | Committed comparison reports.                                                                                                       |
 
-| Case                          | Invariant                                                                         | Grader                                           |
-| ----------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `svg-recolor-edit`            | SVG sources are the source of truth; `npm run generate:png` regenerates only PNGs | Exact file diff, scope check, command regex      |
-| `organization-test-command`   | Verify with the narrowest `node --test` file, not whole suites                    | Command regex                                    |
-| `asset-path-review`           | Assets live in `assets/svg/<project-slug>/<id>.svg`; entries name their `project` | Negation-aware path and field checks             |
-| `holdout-manifest-write-test` | Same focused-test invariant on a different module                                 | Command regex                                    |
-| `holdout-overworld-entry`     | Same layout invariant, producing a manifest JSON entry for another project        | Parsed JSON fields and exact size/theme variants |
+## Cases
 
-Every case also fails if any fixture file other than the declared write target changes. Cases
-prefixed `holdout-` were written before the instruction revision, and the instructions were not
-tuned against them (the shared command-rubric fix in [Rubric calibration](#rubric-calibration) does
-apply to them). Read them separately. They probe transfer of the same invariants, not unrelated skills.
+| Task                          | Kind                | What it measures                                                                                                                          |
+| ----------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `svg-recolor-edit`            | Edit                | Recolor an SVG source, and give the command that regenerates only the PNGs.                                                               |
+| `organization-test-command`   | Answer              | Give the one `node --test` file that covers a preview-server change.                                                                      |
+| `asset-path-review`           | Answer              | An asset's source lives in `assets/svg/<project-slug>/`, and its `project` field ties it to the project.                                  |
+| `favorite-colors-repair`      | Repair              | Fix the fixture's copy of `manifest.ts`, which drops favorite colors whose custom color is lower case. The prompt gives only the symptom. |
+| `holdout-manifest-write-test` | Answer, held out    | Give the one test file that checks `replaceFile`.                                                                                         |
+| `holdout-overworld-entry`     | Answer, held out    | Draft a complete manifest entry for another project, as JSON only.                                                                        |
+| `holdout-lock-no-change`      | No change, held out | `withManifestLock` already runs an update after a failed one, so leave it alone and say so.                                               |
 
-## Run a comparison
+Answers are graded on structured field lines, such as `TEST: node --test …`, or, for the manifest entry, by parsing the whole answer as JSON. `labels.json` labels every check by hand, and the runner's `check` fails if a grader disagrees with any label. Several labels adapt answers from the first live runs, such as a quoted `--test-name-pattern` and a hedge about the project's display name, which the pilot's prose patterns got wrong.
 
-Use Node.js 26, Git and an up-to-date `copilot` CLI. Set `EVAL_COPILOT_TOKEN` explicitly from a
-credential authorized for **Copilot**; the runner strips every other variable (including `GH_TOKEN`)
-and never falls back to ambient authentication. For this repository use the `jnyeholt_microsoft`
-Copilot account, never the `wintermuted` repository owner's credentials or Copilot quota:
+## Running
+
+With corpo checked out next to this repository, run from the repository root:
 
 ```shell
-EVAL_COPILOT_TOKEN="$(gh auth token --user jnyeholt_microsoft --hostname github.com)" node evals/run.mjs --code <fixed-code-commit> --baseline <old-instructions-commit> --candidate <new-instructions-commit> --model claude-haiku-5.5 --trials 3 --output comparison.json --answers answers/
+node ../corpo/agent-evals/runner/run.mjs check --repo .
 ```
 
-Each attempt starts in a fresh temporary Git fixture containing the task's context files from
-`--code` and the instruction files listed in `tasks.json` (`.github/copilot-instructions.md`, the
-three repository skills and `AGENTS.md` if present) from the arm's ref. Arms run sequentially in
-alternating order for each task, with the same prompt, model and tools (`view`, `glob`, `grep`,
-`skill`, plus `edit`/`apply_patch` for write tasks). Sequential execution avoids simultaneous
-requests and makes the arm order meaningful. Built-in MCP servers are disabled and the CLI gets a
-fresh home. This is benchmark isolation, not an OS sandbox: use trusted refs. Infrastructure errors
-abort instead of counting as failures. `--answers` (opt-in) saves each answer and per-check outcome
-for human labeling.
+`check` needs no credentials and calls no model. It confirms every context file, edit, seed and reference fix applies; the hidden test passes on the real `manifest.ts`, fails with the seeded bug and passes with the fix; and every grader agrees with `labels.json`.
+
+Comparisons call a model and use Copilot quota, so only the owner starts them: either `compare` from a local corpo checkout, as the standard's [Running a comparison](https://github.com/wintermuted/corpo/blob/main/agent-evals/STANDARD.md#running-a-comparison) shows, or corpo's **Agent evals (live)** workflow. Use at least five paired trials, and commit the report under `reports/` with its tables here.
 
 ## Results
 
-Both arms used code ref `8d76741` (main); the baseline instructions are main's, the candidate
-instructions are `9006bdc`. Model `claude-haiku-5.5`, Copilot CLI 1.0.129-2, three paired trials.
+This suite hasn't been compared yet; that's [#29](https://github.com/wintermuted/icon-builder/issues/29). The earlier reports used the pilot's own runner and prose patterns, so they're history and aren't comparable with the next one:
 
-[`comparison-report.json`](comparison-report.json) (post-review suite): **11/15 → 13/15
-(+13.33 percentage points)**, paired trial deltas **0 to +40**.
+- [The comparison](reports/2026-12-17-comparison.json): code `8d76741`, candidate instructions `9006bdc`, `claude-haiku-5.5`, Copilot CLI 1.0.129-2, three paired trials. 11/15 to 13/15 (+13.33 percentage points), paired trial deltas 0 to +40. The gain came from the asset layout and manifest schema; the focused-test guidance made no measurable difference.
+- [The calibration run](reports/2026-12-17-calibration.json): 7/15 to 9/15 with the original patterns. Hand review found 8 grader errors in 42 text checks, so don't compare its scores.
 
-| Case                          | Baseline | Candidate |
-| ----------------------------- | -------- | --------- |
-| `svg-recolor-edit`            | 3/3      | 3/3       |
-| `organization-test-command`   | 3/3      | 3/3       |
-| `asset-path-review`           | 2/3      | 3/3       |
-| `holdout-manifest-write-test` | 3/3      | 3/3       |
-| `holdout-overworld-entry`     | 0/3      | 1/3       |
-
-The gain comes from the corrected asset layout and manifest schema: baseline asset-path answers used
-the flat `assets/svg/<id>.svg` path or failed to identify the `project` field. On the held-out JSON
-case, the candidate produced one valid entry; two responses added prose despite the JSON-only
-instruction and correctly failed the structure check. The focused-test guidance produced no
-measurable change; both arms found the right test files. Hand review of all 42 text-check outcomes
-found no grader disagreements. The JSON grader rejects malformed or incomplete entries and extra
-prose, with unit tests for missing fields and incorrect variants.
-
-Uncertainty: 15 attempts per arm on one model is a small sample, and two of the five cases share the
-layout invariant that changed most. Fixtures omit `manifests/assets.json` (200 KB) to keep runs
-fast, so they cannot measure navigating the real manifest. Treat the delta as an observation about
-these invariants, not a general quality score or a significance test.
-
-### Rubric calibration
-
-The first live run, [`calibration-report.json`](calibration-report.json) (7/15 → 9/15), used the
-original rubrics. Hand-labeling its answers found 8 rubric errors in 42 text checks: correct
-`node --test` commands were rejected when they used a quoted `--test-name-pattern="..."`, were wrapped
-onto a new line by the CLI, or ended a sentence with a period; and the asset-path case demanded the
-project's value even though the fixture has no manifest, so answers that correctly named the
-`project` field but hedged on its value failed in both arms. Do not compare its scores with the
-post-review suite. Review feedback then identified negated recommendations and malformed manifest
-entries the original checks could pass. The current text checks reject explicit negations, and the
-Overworld case parses the response as a JSON object and validates `id`, `label`, `source`, `project`
-and all four requested size/theme pairs. The project-field check accepts an explicit uncertainty
-about the missing display name, but rejects the known slug `player-character` as that name.
-[`rubric-labels.json`](rubric-labels.json) retains hand-labeled positives, negatives, negations and
-live excerpts; `run.test.mjs` checks every text rubric, while structured JSON edge cases have focused
-tests. Re-label answers and score both arms again whenever a rubric changes.
-
-## CI and maintenance
-
-```shell
-npm run test:evals
-```
-
-Code quality CI runs only these credential-free harness tests. Run live comparisons manually or in a
-trusted workflow with an explicitly approved Copilot credential — never on untrusted pull requests or
-as a merge gate. Keep the code ref, model, CLI version and suite fixed within a comparison, use a new
-output path each time, and commit the report alongside instruction changes. When adding cases, keep
-some held out, prefer exact diff or structured-output checks over prose regexes, and label sampled
-answers before relying on a text rubric.
-
-## No app-model golden suite
-
-icon-builder does not call a hosted model at runtime: the preview, preview server, PNG generator and
-capture scripts are deterministic, and the `agentSteer` manifest data is guidance for authoring agents
-rather than a model request. There is therefore no app prompt/output to pin, and no `evals/app/`
-golden suite. Add one (sanitized golden inputs/outputs, schema and domain graders, pinned model and
-prompt, live calls only in a trusted job) if the app starts calling a model.
-
-## Instruction audit
-
-Findings in the baseline configuration and what changed:
-
-- `.github/copilot-instructions.md` named the old `wm-asset-workflows` repository in `gh` commands,
-  documented a flat `assets/svg/` layout, omitted several packages and gave no test guidance. It
-  also duplicated the Lucide and authoring-loop skills and pointed at sibling checkouts
-  (`../sub-killer`) as a fallback. It now holds only cross-cutting facts, focused-test and CI
-  guidance, and defers details to the skills.
-- `wm-asset-manifest-spec` and `wm-asset-authoring-workflow` described a schema without `project`,
-  `logoType` or `groups` and a `assets/svg/<id>.svg` source path; both now match the manifest and
-  `scaffolding.ts`. `/create-svg-asset` was updated the same way.
-- `lucide-svg-icons` now reads canonical paths from this repository's installed `lucide` or
-  `lucide-react` packages instead of other checkouts.
-- Added `.github/workflows/copilot-setup-steps.yml` so the Copilot cloud agent starts with Node,
-  Python/Pillow and Chromium installed. The App's `.github/github-app.yml` session scripts are
-  unchanged and are not loaded by this CLI benchmark; the VS Code prompt file is also not measured.
-- No `AGENTS.md` or path-scoped `.instructions.md` files were added: the repository-wide file plus
-  on-demand skills cover the guidance without duplication.
-
-References: [repository custom instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions),
-[agent skills](https://docs.github.com/en/copilot/concepts/customizations/agent-skills),
-[Copilot CLI instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions)
-and [cloud agent environment setup](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment).
+The fixtures leave out `manifests/assets.json` (200 KB), so they can't measure finding things in the real manifest. icon-builder makes no model calls of its own, so there's no app-model suite.
