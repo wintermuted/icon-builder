@@ -1,18 +1,77 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { execFile } from "node:child_process";
+import { once } from "node:events";
+import { createServer as createNetServer } from "node:net";
 import { promisify } from "node:util";
 import { stripTypeScriptTypes, syncBuiltinESMExports } from "node:module";
 import fs from "node:fs/promises";
+import { chromium } from "playwright";
 import { createServer } from "vite";
+import { buildSpecIndex } from "../../workflows/src/build-spec-index.ts";
 import { createReloadGuard } from "../../preview-server/src/reload.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const execute = promisify(execFile);
+
+async function freePort() {
+  const probe = createNetServer().listen(0);
+  await once(probe, "listening");
+  const { port } = probe.address();
+  await new Promise((done) => probe.close(done));
+  return port;
+}
+
+// Creates a repository root whose built preview server is `serverSource`.
+async function captureFixture(t, serverSource) {
+  const fixture = await mkdtemp(join(tmpdir(), "icon-builder-capture-"));
+  t.after(() => rm(fixture, { recursive: true, force: true }));
+  const entry = join(fixture, "dist/packages/preview-server/src/index.js");
+  await mkdir(join(entry, ".."), { recursive: true });
+  await writeFile(entry, serverSource);
+  return fixture;
+}
+
+// A stand-in preview server that starts listening after `startDelay` milliseconds.
+function slowPreviewServer(startDelay) {
+  return `
+const { createServer } = require("node:http");
+const port = Number(process.argv[process.argv.indexOf("--port") + 1]);
+setTimeout(() => {
+  createServer((request, response) => {
+    response.writeHead(200, { "Content-Type": "text/html" });
+    response.end('<div id="logo-groups"><div class="logo-group">Logo</div></div>');
+  }).listen(port);
+}, ${startDelay});
+`;
+}
+
+// Loads the capture workflow through Vite and records every browser it launches.
+async function loadCapturePreview(t) {
+  const loader = await createServer({
+    root,
+    configFile: false,
+    server: { middlewareMode: true, hmr: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+  t.after(() => loader.close());
+  const browsers = [];
+  const launch = chromium.launch.bind(chromium);
+  t.mock.method(chromium, "launch", async (options) => {
+    const browser = await launch(options);
+    browsers.push(browser);
+    return browser;
+  });
+  t.after(() => Promise.all(browsers.map((browser) => browser.close())));
+  const { capturePreview } = await loader.ssrLoadModule(
+    "/packages/workflows/src/capture-preview.ts",
+  );
+  return { capturePreview, browsers };
+}
 
 test("reload suppression covers overlapping slow mutations without shortening the drain window", (t) => {
   let now = 0;
@@ -61,6 +120,53 @@ test("the compatibility spec-index entrypoint rebuilds and reports errors", asyn
   } finally {
     await rm(fixture, { recursive: true });
   }
+});
+
+test("spec files with CRLF line endings are indexed like LF files", async (t) => {
+  const fixture = await mkdtemp(join(tmpdir(), "icon-builder-spec-crlf-"));
+  t.after(() => rm(fixture, { recursive: true, force: true }));
+  await mkdir(join(fixture, "specs"));
+  await mkdir(join(fixture, "preview"));
+  const spec = "# Flow\n\n```mermaid\nflowchart LR\n  A-->B\n```\n";
+  await writeFile(join(fixture, "specs/lf.md"), spec);
+  await writeFile(join(fixture, "specs/crlf.md"), spec.replaceAll("\n", "\r\n"));
+  await buildSpecIndex(fixture);
+  const index = JSON.parse(await readFile(join(fixture, "preview/spec-index.json"), "utf8"));
+  const diagrams = index.diagrams
+    .map(({ id, title, code }) => ({ id, title, code }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  assert.deepEqual(diagrams, [
+    { id: "crlf-1", title: "Flow", code: "flowchart LR\n  A-->B" },
+    { id: "lf-1", title: "Flow", code: "flowchart LR\n  A-->B" },
+  ]);
+});
+
+test("preview capture waits for a server that is slower than 900 ms to start", async (t) => {
+  const { capturePreview } = await loadCapturePreview(t);
+  const fixture = await captureFixture(t, slowPreviewServer(1500));
+  await capturePreview({ root: fixture, port: await freePort() });
+  await access(join(fixture, "outputs/screenshots/preview-light.png"));
+  await access(join(fixture, "outputs/screenshots/preview-dark.png"));
+});
+
+test("a failed preview capture still closes the browser", async (t) => {
+  const { capturePreview, browsers } = await loadCapturePreview(t);
+  const fixture = await captureFixture(t, slowPreviewServer(0));
+  // A directory where the screenshot goes makes the first capture fail.
+  await mkdir(join(fixture, "outputs/screenshots/preview-light.png"), { recursive: true });
+  await assert.rejects(capturePreview({ root: fixture, port: await freePort() }));
+  assert.equal(browsers.length, 1);
+  assert.equal(browsers[0].isConnected(), false, "An open browser keeps the process alive");
+});
+
+test("preview capture fails fast when the server exits before it answers", async (t) => {
+  const { capturePreview, browsers } = await loadCapturePreview(t);
+  const fixture = await captureFixture(t, "process.exit(3);");
+  await assert.rejects(
+    capturePreview({ root: fixture, port: await freePort() }),
+    /preview server exited \(3\)/,
+  );
+  assert.equal(browsers.length, 0);
 });
 
 test("API writes suppress watcher reloads before the write promise resolves but external edits still reload", async (t) => {
