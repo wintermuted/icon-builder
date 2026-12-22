@@ -1,5 +1,6 @@
 import { useImperativeHandle, useRef } from "react";
 import type { ComponentPropsWithRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "./icon.js";
 import { stepNumber } from "./number-step.js";
 
@@ -15,9 +16,15 @@ export interface RangeNumberControlProps {
   label: string;
   /** The number input's accessible name. Defaults to `label`. */
   inputLabel?: string;
-  /** The decrease button's accessible name. Defaults to "Decrease `label`". */
+  /**
+   * The decrease button's accessible name. Defaults to "Decrease `label`" in the active
+   * language.
+   */
   decreaseLabel?: string;
-  /** The increase button's accessible name. Defaults to "Increase `label`". */
+  /**
+   * The increase button's accessible name. Defaults to "Increase `label`" in the active
+   * language.
+   */
   increaseLabel?: string;
   /** The value, for a controlled control. Leave out to let the inputs keep their own value. */
   value?: number;
@@ -52,8 +59,8 @@ export interface RangeNumberControlProps {
 export function RangeNumberControl({
   label,
   inputLabel = label,
-  decreaseLabel = `Decrease ${label}`,
-  increaseLabel = `Increase ${label}`,
+  decreaseLabel,
+  increaseLabel,
   value,
   defaultValue,
   min = 0,
@@ -76,6 +83,9 @@ export function RangeNumberControl({
     throw new RangeError(
       "RangeNumberControl requires finite ascending bounds and a positive finite step.",
     );
+  const { t } = useTranslation();
+  const decreaseName = decreaseLabel ?? t("components.stepper.decrease", { label });
+  const increaseName = increaseLabel ?? t("components.stepper.increase", { label });
   const number = useRef<HTMLInputElement | null>(null);
   const slider = useRef<HTMLInputElement | null>(null);
   const {
@@ -134,7 +144,7 @@ export function RangeNumberControl({
       <span>{label}</span>
       <button
         type="button"
-        aria-label={decreaseLabel}
+        aria-label={decreaseName}
         disabled={disabled || readOnly}
         onClick={() => move(-1)}
       >
@@ -167,7 +177,7 @@ export function RangeNumberControl({
       />
       <button
         type="button"
-        aria-label={increaseLabel}
+        aria-label={increaseName}
         disabled={disabled || readOnly}
         onClick={() => move(1)}
       >

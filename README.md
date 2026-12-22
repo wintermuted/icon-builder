@@ -558,7 +558,10 @@ language means adding a catalog. No other language ships yet.
 - **Typed keys.** `i18n/i18next.d.ts` types every `t()` key against the English catalog.
 - **Messages.** Use interpolation (`"Back to {{name}}"`), never concatenation, and
   plural keys (`_one`, `_other`) with `count`. React code calls `t()` from
-  `useTranslation()`; the editor's DOM modules call `i18n.t()`.
+  `useTranslation()`; the editor's DOM modules call `i18n.t()`. Code inside a sentence,
+  such as an SVG element name, goes in `<name>` tags
+  (`"Element {{number}} · <name>{{element}}</name>"`), and DOM code renders the message
+  with `appendTranslation` from `i18n/markup.ts`, which marks it `translate="no"`.
 - **Language.** The language comes from `?lng=`, then a language the reader saved,
   then the browser. Only `chooseLanguage()` saves one; the detector doesn't
   (`caches: []`). `<html lang>` and `dir` follow the language the app shows. The app
@@ -595,11 +598,14 @@ language means adding a catalog. No other language ships yet.
 | A page with unlocalized text, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                       | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`         |
 
 The page check opens every page in both pseudo-locales: the home and About tabs, a
-project page, the asset editor and a steering source page, plus the New Project and
-Organize dialogs. It runs against a minified `vite build --mode e2e` bundle in
+project page, the asset editor and a steering source page. It checks them again with the
+New Project and Organize dialogs open, a project color's tooltip, the canvas tooltip,
+shape edit mode, the element editor, a color highlight, and the toasts for adding and
+combining elements. It runs against a minified `vite build --mode e2e` bundle in
 `dist/preview-app-e2e`, because production builds leave the pseudo-locales out. It also checks
 that a directional icon is mirrored in `en-Arab`. The fixture's asset, project and source names are
-user data, so the test allows them in attributes that interpolate them.
+user data, and the element editor's SVG attribute names are code, so the test allows them in
+attributes, such as an `aria-label`, that interpolate them.
 
 `.oxlintrc.i18n.json`, `i18n/pseudo-locale.ts`, `i18n/catalog-check.ts` and
 `test/pseudo-locale-page.ts` are copied unchanged from corpo. Oxfmt skips them; don't
@@ -617,9 +623,8 @@ npm run preview     # then open http://localhost:4178/preview/index.html?lng=en-
 ### What isn't covered
 
 - Text outside JSX that isn't rendered on a checked page: the Copilot canvas mode,
-  toasts, tooltips, the element editor, shape edit mode, and other states the page
-  check doesn't open. Their text is in the catalog, but nothing fails if new text
-  there isn't.
+  other toasts and states the page check doesn't open. Their text is in the catalog,
+  but nothing fails if new text there isn't.
 - Keys built at runtime, and lint for physical CSS properties or `toLocale*String()`
   without a locale.
 - Storybook stories render in English only; they aren't checked in pseudo-locales.

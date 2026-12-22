@@ -3,6 +3,7 @@ import { parseSvgPoints, POINT_EDITABLE_SHAPES, serializeSvgPoints } from "../sv
 import { updateAssetLayerEdits, applyAssetLayerEdits } from "../svg/apply-edits.js";
 import type { CanvasBindings } from "../controller-types.js";
 import i18n from "../i18n/config.js";
+import { appendTranslation } from "../i18n/markup.js";
 
 /**
  * Creates the shape edit mode controller, which lets the user double-click an element and drag
@@ -203,11 +204,14 @@ export function createShapeEditing(
     }
     const label = document.createElement("span");
     const bannerValues = { number: context.shapeEditLayerNumber, element: element.localName };
-    label.textContent = POINT_EDITABLE_SHAPES.has(element.localName)
-      ? i18n.t("canvas.shapeEdit.bannerVertices", bannerValues)
-      : element.localName === "line"
-        ? i18n.t("canvas.shapeEdit.bannerEndpoints", bannerValues)
-        : i18n.t("canvas.shapeEdit.bannerGeometry", bannerValues);
+    appendTranslation(
+      label,
+      POINT_EDITABLE_SHAPES.has(element.localName)
+        ? i18n.t("canvas.shapeEdit.bannerVertices", bannerValues)
+        : element.localName === "line"
+          ? i18n.t("canvas.shapeEdit.bannerEndpoints", bannerValues)
+          : i18n.t("canvas.shapeEdit.bannerGeometry", bannerValues),
+    );
     const controls = document.createElement("span");
     controls.textContent = POINT_EDITABLE_SHAPES.has(element.localName)
       ? i18n.t("canvas.shapeEdit.dragVertices")
