@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileDropzone, type FileDropzoneProps } from "@wm-asset-workflows/ui-components";
+import { catalogText, useStoryText } from "./story-text";
 
 function DropzoneExample(args: FileDropzoneProps) {
   const [names, setNames] = useState<string[]>([]);
   const [selection, setSelection] = useState(0);
+  const { sample } = useStoryText();
   return (
     <div style={{ maxWidth: 420 }}>
       <FileDropzone
@@ -16,7 +18,9 @@ function DropzoneExample(args: FileDropzoneProps) {
       />
       <p>
         <output>
-          {names.length ? `Selection ${selection}: ${names.join(", ")}` : "No files selected."}
+          {names.length
+            ? sample("Selection {{selection}}: {{names}}", { selection, names: names.join(", ") })
+            : sample("No files selected.")}
         </output>
       </p>
     </div>
@@ -30,8 +34,8 @@ const meta = {
   args: {
     accept: "image/png,image/jpeg,image/webp,image/gif",
     multiple: true,
-    label: "Drop images here or choose files",
-    hint: "PNG, JPEG, WebP, or GIF",
+    label: catalogText("sources.dropLabel"),
+    hint: catalogText("sources.dropHint"),
     onFilesSelected: () => {},
   },
   render: (args) => <DropzoneExample {...args} />,

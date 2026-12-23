@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ActionGroup } from "@wm-asset-workflows/ui-components";
+import { CatalogText, SampleText } from "./story-text";
 
 const meta = {
   id: "shared-actiongroup",
@@ -9,10 +10,10 @@ const meta = {
     children: (
       <>
         <button type="button" className="btn btn-primary btn-sm">
-          Save changes
+          <SampleText english="Save changes" />
         </button>
         <button type="button" className="btn btn-sm">
-          Cancel
+          <CatalogText messageKey="editor.cancel" />
         </button>
       </>
     ),

@@ -5,10 +5,12 @@ import {
   RangeNumberControl,
   type AnchoredPopoverProps,
 } from "@wm-asset-workflows/ui-components";
+import { SampleText, sampleText, useStoryText } from "./story-text";
 
 function PopoverExample({ edge = false, ...args }: AnchoredPopoverProps & { edge?: boolean }) {
   const anchor = useRef<HTMLButtonElement | null>(null);
   const id = useId();
+  const { sample } = useStoryText();
   return (
     <div style={edge ? { position: "fixed", bottom: 8, right: 8 } : undefined}>
       <button
@@ -18,10 +20,22 @@ function PopoverExample({ edge = false, ...args }: AnchoredPopoverProps & { edge
         aria-controls={id}
         aria-expanded="false"
       >
-        Open controls
+        {sample("Open controls")}
       </button>
       <AnchoredPopover {...args} id={id} anchorRef={anchor} />
     </div>
+  );
+}
+function OpacityControl() {
+  const { t } = useStoryText();
+  return (
+    <RangeNumberControl
+      label={t("editor.element.opacityLabel")}
+      min={0}
+      max={1}
+      step={0.01}
+      defaultValue={0.5}
+    />
   );
 }
 const meta = {
@@ -30,8 +44,8 @@ const meta = {
   component: AnchoredPopover,
   args: {
     anchorRef: { current: null },
-    "aria-label": "Preview controls",
-    children: <RangeNumberControl label="Opacity" min={0} max={1} step={0.01} defaultValue={0.5} />,
+    "aria-label": sampleText("Preview controls"),
+    children: <OpacityControl />,
   },
   argTypes: {
     anchorRef: { control: false },
@@ -52,10 +66,14 @@ export const LongContent: Story = {
     style: { width: 360 },
     children: (
       <div>
-        <h3>Preview controls</h3>
+        <h3>
+          <SampleText english="Preview controls" />
+        </h3>
         {Array.from({ length: 20 }, (_, index) => (
           <p key={index}>
-            Additional setting {index + 1}: scrollable content stays within the available viewport.
+            <SampleText
+              english={`Additional setting ${index + 1}: scrollable content stays within the available viewport.`}
+            />
           </p>
         ))}
       </div>

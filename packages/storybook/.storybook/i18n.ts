@@ -1,13 +1,41 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { components } from "@wm-asset-workflows/ui-components/i18n";
+import en from "../../preview-app/src/i18n/locales/en.ts";
+import { addPseudoLocales } from "../../preview-app/src/i18n/pseudo-locale.ts";
 
-// The stories render the shared components in English, the app's source language, with the same
-// catalog section the app gives them.
+/** The language the stories are written in, and the one missing text falls back to. */
+export const sourceLanguage = "en";
+
+// The stories use the app's catalog, which includes the shared components' `components` section,
+// plus the en-XA and en-Arab pseudo-locales generated from it, so every story can be checked for
+// unlocalized text, the wrong direction and overflow.
+const resources = addPseudoLocales({ en: { translation: en } }, sourceLanguage);
+
+// English and both pseudo-locales.
+const storyLanguages = Object.keys(resources);
+
+// `?lng=` on the preview iframe picks the starting language, as it does in the app.
+const requested = new URLSearchParams(window.location.search).get("lng");
+
+/** Sets `<html lang>` and `dir` to the language the stories show. */
+function syncDocumentLanguage() {
+  const language = i18n.resolvedLanguage ?? i18n.language;
+  document.documentElement.lang = language;
+  document.documentElement.dir = i18n.dir(language);
+}
+
+i18n.on("languageChanged", syncDocumentLanguage);
+
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: { components } } },
-  lng: "en",
-  fallbackLng: "en",
+  resources,
+  supportedLngs: storyLanguages,
+  lng: requested && storyLanguages.includes(requested) ? requested : sourceLanguage,
+  fallbackLng: sourceLanguage,
   interpolation: { escapeValue: false },
   initAsync: false,
 });
+
+syncDocumentLanguage();
+
+/** The stories' i18next instance, with English and both pseudo-locales loaded. */
+export default i18n;

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SplitLayout } from "@wm-asset-workflows/ui-components";
+import { SampleText } from "./story-text";
 
 const meta = {
   id: "shared-splitlayout",
@@ -8,12 +9,20 @@ const meta = {
   args: {
     children: [
       <section key="primary">
-        <h4>Primary content</h4>
-        <p>Assets or editable preview.</p>
+        <h4>
+          <SampleText english="Primary content" />
+        </h4>
+        <p>
+          <SampleText english="Assets or editable preview." />
+        </p>
       </section>,
       <aside key="secondary">
-        <h4>Supporting content</h4>
-        <p>References and guidance.</p>
+        <h4>
+          <SampleText english="Supporting content" />
+        </h4>
+        <p>
+          <SampleText english="References and guidance." />
+        </p>
       </aside>,
     ],
   },

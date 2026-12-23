@@ -1,12 +1,14 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FormField, type FormFieldProps } from "@wm-asset-workflows/ui-components";
+import { catalogText, sampleText, useStoryText } from "./story-text";
 
 function ValidatedField(args: FormFieldProps) {
   const [value, setValue] = useState("");
+  const { sample } = useStoryText();
   const error = value
     ? value.trim().length < 3
-      ? "Use at least three characters."
+      ? sample("Use at least three characters.")
       : undefined
     : args.error;
   return (
@@ -35,9 +37,9 @@ const meta = {
     },
   },
   args: {
-    label: "Project name",
+    label: catalogText("project.header.nameLabel"),
     required: true,
-    hint: "Choose a short, recognizable name.",
+    hint: sampleText("Choose a short, recognizable name."),
     children: <input className="wm-input" defaultValue="Geometric marks" />,
   },
   argTypes: { label: { control: "text" }, hint: { control: "text" }, children: { control: false } },
@@ -49,13 +51,13 @@ export const WithError: Story = {
   args: {
     hintId: "project-hint",
     errorId: "project-error",
-    error: "Use at least three characters.",
+    error: sampleText("Use at least three characters."),
   },
   render: (args) => <ValidatedField {...args} />,
 };
 export const Inline: Story = {
   args: {
-    label: "Grid spacing",
+    label: catalogText("asset.preview.gridSpacing"),
     inline: true,
     required: false,
     hint: undefined,

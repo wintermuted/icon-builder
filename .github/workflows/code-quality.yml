@@ -197,6 +197,9 @@ jobs:
       - name: Verify Storybook stories and their axe checks
         run: npm run test:storybook-pages
 
+      - name: Check every story in the en-XA and en-Arab pseudo-locales
+        run: npm run test:storybook-i18n
+
   # The one check the "Green builds" ruleset requires. It runs even when another job fails or is
   # skipped, and fails unless every job it needs succeeded or was skipped. It checks the results
   # with the runner's jq, so it needs no checkout or Node setup.

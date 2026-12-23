@@ -1,15 +1,17 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { InlineRename, type InlineRenameProps } from "@wm-asset-workflows/ui-components";
+import { catalogText, sampleText, useStoryText } from "./story-text";
 
 function RenameExample(args: InlineRenameProps) {
   const [open, setOpen] = useState(args.open);
   const [value, setValue] = useState(args.value);
   const [status, setStatus] = useState(args.status);
+  const { sample } = useStoryText();
   return (
     <div style={{ maxWidth: 540 }}>
       <button className="btn btn-sm" type="button" onClick={() => setOpen(true)}>
-        Rename item
+        {sample("Rename item")}
       </button>
       <InlineRename
         {...args}
@@ -19,7 +21,7 @@ function RenameExample(args: InlineRenameProps) {
         onValueChange={setValue}
         onSubmit={(event) => {
           event.preventDefault();
-          setStatus(`Saved "${value}".`);
+          setStatus(sample('Saved "{{name}}".', { name: value }));
         }}
         onCancel={() => {
           setOpen(false);
@@ -38,7 +40,7 @@ const meta = {
   args: {
     open: true,
     value: "Reference",
-    label: "Item name",
+    label: sampleText("Item name"),
     status: "",
     onValueChange: () => {},
     onSubmit: () => {},
@@ -51,4 +53,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Editable: Story = {};
-export const Busy: Story = { args: { busy: true, status: "Saving..." } };
+export const Busy: Story = {
+  args: { busy: true, status: catalogText("organization.dialog.saving") },
+};

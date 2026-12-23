@@ -4,14 +4,22 @@ import {
   SelectableListItem,
   type SelectableListItemProps,
 } from "@wm-asset-workflows/ui-components";
+import { useStoryText } from "./story-text";
+
+// Each shape's catalog key, and the SVG element it adds, which translators leave as it is.
+const shapes = [
+  { name: "Rectangle", messageKey: "editor.actions.shapes.rect", element: "rect" },
+  { name: "Circle", messageKey: "editor.actions.shapes.circle", element: "circle" },
+];
 
 function SelectionExample(args: SelectableListItemProps) {
   const [selected, setSelected] = useState("Rectangle");
   const [active, setActive] = useState<string | null>(null);
   const [marked, setMarked] = useState<Set<string>>(new Set());
+  const { t, sample } = useStoryText();
   return (
     <ul
-      aria-label="Shapes"
+      aria-label={sample("Shapes")}
       style={{
         display: "grid",
         gap: "0.35rem",
@@ -21,7 +29,7 @@ function SelectionExample(args: SelectableListItemProps) {
         maxWidth: "100%",
       }}
     >
-      {["Rectangle", "Circle"].map((shape) => (
+      {shapes.map(({ name: shape, messageKey, element }) => (
         <SelectableListItem
           {...args}
           key={shape}
@@ -33,7 +41,7 @@ function SelectionExample(args: SelectableListItemProps) {
         >
           <input
             type="checkbox"
-            aria-label={`Mark ${shape}`}
+            aria-label={sample("Mark {{shape}}", { shape: t(messageKey) })}
             checked={marked.has(shape)}
             onChange={(event) => {
               const checked = event.target.checked;
@@ -50,9 +58,9 @@ function SelectionExample(args: SelectableListItemProps) {
             aria-pressed={selected === shape}
             onClick={() => setSelected(shape)}
           >
-            {shape}
+            {t(messageKey)}
           </button>
-          <code>{shape === "Rectangle" ? "rect" : "circle"}</code>
+          <code translate="no">{element}</code>
         </SelectableListItem>
       ))}
     </ul>

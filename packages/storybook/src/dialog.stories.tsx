@@ -1,20 +1,22 @@
 import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Dialog, type DialogProps } from "@wm-asset-workflows/ui-components";
+import { sampleText, useStoryText } from "./story-text";
 
 function DialogExample(args: DialogProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const { t, sample } = useStoryText();
   return (
     <>
       <button className="btn btn-sm" type="button" onClick={() => setOpen(true)}>
-        Open dialog
+        {sample("Open dialog")}
       </button>
       {open && (
         <Dialog {...args} initialFocus={input} onClose={() => setOpen(false)}>
           <label>
-            Name
+            {sample("Name")}
             <input
               ref={input}
               className="wm-input"
@@ -23,7 +25,7 @@ function DialogExample(args: DialogProps) {
             />
           </label>
           <button className="btn btn-sm" type="button" onClick={() => setOpen(false)}>
-            Done
+            {t("newProject.done")}
           </button>
         </Dialog>
       )}
@@ -43,7 +45,7 @@ const meta = {
       },
     },
   },
-  args: { title: "New item", children: null, onClose: () => {} },
+  args: { title: sampleText("New item"), children: null, onClose: () => {} },
   render: (args) => <DialogExample {...args} />,
 } satisfies Meta<typeof Dialog>;
 

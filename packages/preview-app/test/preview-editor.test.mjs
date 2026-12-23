@@ -416,6 +416,7 @@ test("shared diagrams receive data and renderer props and recover from rendering
   await page.evaluate(() => {
     window.mermaid.initialize = (config) => {
       window.diagramTheme = config.theme;
+      window.diagramSuppressesErrors = config.suppressErrorRendering;
     };
     window.mermaid.render = async (id, code) => ({
       svg: `<svg data-render-id="${id}" data-source="${code}" data-theme="${window.diagramTheme}"></svg>`,
@@ -428,6 +429,7 @@ test("shared diagrams receive data and renderer props and recover from rendering
   assert.equal(await diagram.getAttribute("data-source"), "graph TD; A-->B");
   assert.equal(await diagram.getAttribute("data-render-id"), "diagram-0");
   assert.equal(await diagram.getAttribute("data-theme"), "default");
+  assert.equal(await page.evaluate(() => window.diagramSuppressesErrors), true);
   await page.locator("#theme-toggle").click();
   await page.waitForFunction(
     () => document.querySelector("#diagram-grid svg")?.getAttribute("data-theme") === "dark",
@@ -441,6 +443,10 @@ test("shared diagrams receive data and renderer props and recover from rendering
   await page.locator("#diagram-grid [role=alert]").waitFor();
   assert.equal(
     await page.locator("#diagram-grid [role=alert]").textContent(),
+    "This diagram couldn't be rendered: Fixture diagram failed",
+  );
+  assert.equal(
+    await page.locator("#diagram-grid [role=alert] [translate=no]").textContent(),
     "Fixture diagram failed",
   );
   await page.evaluate(() => {
