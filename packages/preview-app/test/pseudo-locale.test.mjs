@@ -221,3 +221,18 @@ for (const [locale, transform] of [
     }
   });
 }
+
+for (const locale of locales) {
+  test(`landing page is fully localized and fits in ${locale}`, async () => {
+    const { context, page } = await openPage();
+    try {
+      // The build puts each language's landing page in a folder beside preview/.
+      await expectPseudoLocalized(page, `../${locale}/`, {
+        locale,
+        ready: () => page.locator("main h1").waitFor(),
+      });
+    } finally {
+      await context.close();
+    }
+  });
+}

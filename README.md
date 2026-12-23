@@ -40,7 +40,7 @@ packages/preview-server/ TypeScript preview HTTP server
 packages/workflows/  TypeScript workflow CLIs and shared paths
 packages/image-generation/ TypeScript CLI around deterministic Pillow generators
 preview/             Static browser output and preview assets
-site/                Pages landing page served at the site root
+site/                Pages landing page template; the build fills it in from the catalog
 scripts/node/        CLI compatibility entrypoints for package workflows/server
 scripts/python/      Python compatibility entrypoints for image generation
 outputs/png/         Generated PNG assets (git-ignored except .gitkeep)
@@ -393,13 +393,16 @@ reports the unavailable assets instead of hiding all results.
 
 ### Pages landing page
 
-`https://wintermuted.github.io/icon-builder/` serves `site/index.html`, a static
-landing page that links into the app at `/icon-builder/preview/`. The app stays at
-that path because its asset and data URLs resolve one level below the site root.
-Both pages carry the same title, description, Open Graph and Twitter card tags,
-and the canonical URL `https://wintermuted.github.io/icon-builder/`. The Pages
-workflow runs `scripts/node/site-metadata.test.mjs` against the assembled site
-before deploying; run it without `SITE_DIR` to check the source files.
+`https://wintermuted.github.io/icon-builder/` serves a static landing page that
+links into the app at `/icon-builder/preview/`. The app stays at that path because
+its asset and data URLs resolve one level below the site root. The app's build
+writes the landing page from the template `site/index.html` and the catalog (see
+[Internationalization](#internationalization)), so `dist/preview-app/` holds the
+whole site root. Both pages carry the same title, description, Open Graph and
+Twitter card tags, and the canonical URL `https://wintermuted.github.io/icon-builder/`.
+The Pages workflow runs `scripts/node/site-metadata.test.mjs` against the assembled
+site before deploying; without `SITE_DIR`, it renders the landing page from the
+template and the catalog and checks that.
 
 ### Storybook publishing
 
@@ -503,7 +506,7 @@ Storybook story, or an axe violation on a preview page.
   with fixture data and runs `@axe-core/playwright` with the same tags on the
   home and About tabs, a project page, the asset editor with a custom palette
   color added, a steering source page, the New Project and Organize dialogs, and
-  the landing page (`site/index.html`), in the light and dark themes. Any
+  the English landing page built from `site/index.html`, in the light and dark themes. Any
   violation fails the test. A keyboard check in the same file confirms that the
   color swatches on asset cards and in the editor show their hex values without
   hover, and that Tab reaches each of the asset's own swatches. CI runs it against
@@ -577,6 +580,15 @@ language means adding a catalog. No other language ships yet.
   in stories, such as asset IDs, SVG source and icon names, `translate="no"`. The Controls
   panel shows args' placeholders, such as `sample:Project assets`, rather than their
   text.
+- **Landing page.** `site/index.html` is a template. `{{t:key}}` inserts a catalog
+  message, mostly from the `landing` section, and `{{t:key|a href="..."}}` gives the element
+  for the message's `<0>` tag. The build (`vite-landing.ts` and `src/landing-page.ts` in
+  `packages/preview-app`) writes one page per language in `resources.ts`: the source
+  language at the site root and each other language in its own folder, such as `fr/`. Each
+  page sets `lang` and `dir` and lists every page with `hreflang` alternates. Production
+  builds write only the languages the app ships; other builds, such as the `--mode e2e`
+  bundle the page check runs against, also write `en-XA/` and `en-Arab/`. A placeholder or
+  key the catalog doesn't have fails the build.
 - **Messages.** Use interpolation (`"Back to {{name}}"`), never concatenation, and
   plural keys (`_one`, `_other`) with `count`. React code calls `t()` from
   `useTranslation()`; the editor's DOM modules call `i18n.t()`. Code inside a sentence,
@@ -623,7 +635,7 @@ language means adding a catalog. No other language ships yet.
 | A page with unlocalized text, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                                                                              | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`                                   |
 | A story with unlocalized text, a wrong `lang` or `dir`, sideways scrolling or an axe violation in `en-XA` or `en-Arab`                                                            | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n`                           |
 
-The page check opens every page in both pseudo-locales: the home and About tabs, a
+The page check opens every page in both pseudo-locales: the landing page, the home and About tabs, a
 project page, the asset editor and a steering source page. It checks them again with the
 New Project and Organize dialogs open, a project color's tooltip, the canvas tooltip,
 shape edit mode, the element editor, a color highlight, and the toasts for adding and
@@ -669,8 +681,9 @@ npm run storybook   # then pick a language from the Locale toolbar menu
 - Story states that need interaction, such as an open dialog, menu or popover, and
   Storybook's generated Docs pages. The story check only sees each story as it first
   renders.
-- The landing page (`site/index.html`) is static HTML outside the app, and stays
-  English with `lang="en"`.
+- Choosing the landing page's language. The site root is always the source language,
+  and nothing links between the languages' pages except their `hreflang` alternates.
+  Its inline styles aren't linted either, since Stylelint reads only CSS files.
 - The SVG assets, the generated PNGs, Mermaid diagram contents, and the spec text.
 - How real languages behave: their lengths, fonts, line breaking and plural rules.
   Before a public release, work through the standard's manual checklist in both

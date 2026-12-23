@@ -1,16 +1,22 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
+import { buildLandingPages } from "../src/landing-page.ts";
 
 // WCAG 2.2 Level AA, per the wintermuted accessibility standard.
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const file = (path) => fileURLToPath(new URL(path, import.meta.url));
 // Serves the pinned Mermaid build instead of the CDN copy so diagrams render offline.
 const mermaid = file("../../../node_modules/mermaid/dist/mermaid.min.js");
-const landingPage = file("../../../site/index.html");
+// The English landing page as a production build renders it from site/index.html and the catalog.
+const landingPage = buildLandingPages({
+  template: await readFile(file("../../../site/index.html"), "utf8"),
+  pseudo: false,
+}).find(({ path }) => path === "index.html").html;
 const projectHash = "project/Fixture%20Project";
 const pages = [
   { name: "home", path: "/preview/index.html#logos", ready: "#new-project-btn" },
@@ -249,7 +255,7 @@ for (const theme of ["light", "dark"]) {
         const landing = `${new URL(server.url).pathname.replace(/\/$/, "")}/index.html`;
         await page.route(
           (url) => url.pathname === landing,
-          (route) => route.fulfill({ path: landingPage, contentType: "text/html" }),
+          (route) => route.fulfill({ body: landingPage, contentType: "text/html" }),
         );
         const [pathname, hash = ""] = path.split("#");
         await page.goto(`${server.url}${pathname}?theme=${theme}${hash ? `#${hash}` : ""}`, {

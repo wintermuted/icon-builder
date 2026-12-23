@@ -11,6 +11,7 @@ import asset from "./en/asset.ts";
 import editor from "./en/editor.ts";
 import canvas from "./en/canvas.ts";
 import serverErrors from "./en/server-errors.ts";
+import landing from "./en/landing.ts";
 
 /**
  * The English catalog, the source every other language is translated from. Each section lives in
@@ -30,6 +31,7 @@ const en = {
   editor,
   canvas,
   serverErrors,
+  landing,
 };
 
 export default en;
