@@ -1,0 +1,6 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{f as t,t as n}from"./src-BhNlzfC3.js";import{c as r,n as i,o as a}from"./iframe-D7MiTLhq.js";function o(){let{sample:e}=r();return(0,s.jsx)(`img`,{src:c,alt:e(`Geometric mark`)})}var s,c,l,u,d,f;function p(){return(p=e((()=>{n(),a(),s=i(),c=`data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%3Crect%20x%3D%2230%22%20y%3D%2230%22%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2232%22%20fill%3D%22%236b5cff%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2248%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E`,l={id:`shared-previewsurface`,title:`Shared/Display/PreviewSurface`,component:t,args:{children:(0,s.jsx)(o,{})},argTypes:{children:{control:!1}}},u={},d={args:{maxImageHeight:`360px`,imageWidth:`100%`}},f=[`Icon`,`LargeImage`],u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:`{}`,...u.parameters?.docs?.source}}},d.parameters={...d.parameters,docs:{...d.parameters?.docs,source:{originalSource:`{
+  args: {
+    maxImageHeight: "360px",
+    imageWidth: "100%"
+  }
+}`,...d.parameters?.docs?.source}}}})))()}p();export{u as Icon,d as LargeImage,f as __namedExportsOrder,l as default};
