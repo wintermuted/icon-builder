@@ -6,7 +6,7 @@
   position: fixed;
   z-index: 1000;
   top: 4.5rem;
-  /* Physical so the translate below centers the toast in both directions. */
+  /* stylelint-disable-next-line property-disallowed-list -- Physical so the translate below centers the toast in both directions. */
   left: 50%;
   transform: translateX(-50%);
   max-width: min(90vw, 28rem);

@@ -686,8 +686,7 @@ html {
 }
 
 .asset-alignment-guide--h {
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   height: 1px;
   transform: translateY(-0.5px);
 }
@@ -728,7 +727,8 @@ html {
 .asset-rotate-handle-line {
   position: absolute;
   width: 0;
-  border-left: 1px dashed rgba(255, 45, 45, 0.7);
+  /* The line has no width, so it's in the same place on either side. */
+  border-inline-start: 1px dashed rgba(255, 45, 45, 0.7);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -802,7 +802,7 @@ html {
 .asset-primary-shape-mode {
   position: absolute;
   top: 0.5rem;
-  /* Physical so the translate below centers the badge in both directions. */
+  /* stylelint-disable-next-line property-disallowed-list -- Physical so the translate below centers the badge in both directions. */
   left: 50%;
   z-index: 8;
   display: flex;
@@ -883,9 +883,11 @@ html {
   inset: 0;
   z-index: 3;
   pointer-events: none;
+  /* stylelint-disable declaration-property-value-disallowed-list -- The grid lines up with the SVG's screen coordinates, which don't mirror. */
   background-image:
     linear-gradient(to right, rgba(124, 58, 237, 0.35) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(124, 58, 237, 0.35) 1px, transparent 1px);
+  /* stylelint-enable declaration-property-value-disallowed-list */
   background-size: var(--asset-grid-size-x, 8px) var(--asset-grid-size-y, 8px);
   background-position: var(--asset-grid-origin-x, 0px) var(--asset-grid-origin-y, 0px);
 }
