@@ -169,14 +169,14 @@ npm run test:toolchain  # Verify native CLI and Nx compiler API compatibility
 npm run test:preview    # Exercise React editing/navigation and Vite APIs without a build
 npm run test:a11y       # Run axe WCAG 2.2 AA checks on the preview pages (see Accessibility)
 npm run test:file-size  # Verify Oxlint's exact boundary (CI; invokes the linter)
-npm run lint            # Lint JavaScript/TypeScript with Oxlint
+npm run lint            # Lint JavaScript/TypeScript with Oxlint, then CSS with Stylelint
 npm run lint:fix        # Apply safe Oxlint fixes
 npm run format          # Format supported source/config/docs with Oxfmt
 npm run format:check    # Check formatting without writing files
 ```
 
-Oxlint and Oxfmt are root development tools configured by `.oxlintrc.json`
-and `.oxfmtrc.json`. Generated bundles, build outputs, and captures are excluded;
+Oxlint, Stylelint and Oxfmt are root development tools configured by `.oxlintrc.json`,
+`.stylelintrc.json` and `.oxfmtrc.json`. Generated bundles, build outputs, and captures are excluded;
 Oxfmt also leaves the npm-managed lockfile and `manifests/assets.json` untouched.
 The preview server writes the manifest using two-space `JSON.stringify` formatting.
 Atomic file replacements retry transient permission/busy errors for up to about
@@ -592,9 +592,11 @@ language means adding a catalog. No other language ships yet.
   (`compareText` in `i18n/format.ts`).
 - **Layout.** The CSS uses logical properties (`margin-inline-start`,
   `inset-inline-end`, `text-align: start`), and arrows and chevrons that point
-  sideways mirror in right-to-left layouts, through `[dir="rtl"]` selectors on the `dir` the app sets. Don't use `:dir(rtl)`: Vite's CSS minifier rewrites it as a `:lang()` list that leaves out `en-Arab`. A few rules stay physical on purpose, each
-  with a comment: elements centered with `left: 50%` and `translateX(-50%)`, and the
-  canvas guides that the editor places in screen coordinates.
+  sideways mirror in right-to-left layouts, through `[dir="rtl"]` selectors on the `dir` the app sets. Don't use `:dir(rtl)`: Vite's CSS minifier rewrites it as a `:lang()` list that leaves out `en-Arab`. Stylelint fails on physical CSS. A few rules stay physical on purpose, each
+  behind a `stylelint-disable` comment that gives the reason: the toast and the shape-mode
+  badge, centered with `left: 50%` and `translateX(-50%)`, and the editor's grid, which
+  lines up with the SVG's screen coordinates. The editor also places its guides and handles
+  in screen coordinates from script.
 - **User data.** Asset labels, project, collection and tag names, colors, file paths,
   prompts and diagram contents aren't UI text. They're marked `translate="no"`.
 - **Server errors.** The preview server sends no English. A failed request returns an
@@ -611,13 +613,15 @@ language means adding a catalog. No other language ships yet.
 
 ### What's checked
 
-| Problem                                                                                                                    | Check                                                                              |
-| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Text written directly in JSX, or a string literal in `alt`, `aria-label`, `title`, `placeholder` and similar attributes    | `npm run lint`, through the shared `.oxlintrc.i18n.json` (`react/jsx-no-literals`) |
-| A `t()` key that isn't in the English catalog, or a locale whose keys, plural forms or `{{variables}}` don't match English | `packages/preview-app/test/catalogs.test.mjs`, in `npm run test:i18n`              |
-| A preview server error code with no catalog message, or a message that drops the values the server sends                   | `packages/preview-app/test/server-errors.test.mjs`, in `npm run test:i18n`         |
-| A page with unlocalized text, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                       | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`         |
-| A story with unlocalized text, a wrong `lang` or `dir`, sideways scrolling or an axe violation in `en-XA` or `en-Arab`     | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n` |
+| Problem                                                                                                                                                                           | Check                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Text written directly in JSX, or a string literal in `alt`, `aria-label`, `title`, `placeholder` and similar attributes                                                           | `npm run lint`, through the shared `.oxlintrc.i18n.json` (`react/jsx-no-literals`)                           |
+| `toLocaleString()`, `toLocaleDateString()`, `toLocaleTimeString()` or an `Intl` formatter called without a locale, with `undefined` or `[]`, or with a hard-coded `en` or `en-US` | `npm run lint`, through `.oxlintrc.i18n.json` and `tools/i18n-plugin.mjs` (`wintermuted-i18n/active-locale`) |
+| Physical CSS that doesn't mirror in right-to-left locales, such as `margin-left`, `left`, `text-align: right` or `linear-gradient(to right, ...)`                                 | `npm run lint`, through Stylelint and the shared `.stylelintrc.i18n.json`                                    |
+| A `t()` key that isn't in the English catalog, or a locale whose keys, plural forms or `{{variables}}` don't match English                                                        | `packages/preview-app/test/catalogs.test.mjs`, in `npm run test:i18n`                                        |
+| A preview server error code with no catalog message, or a message that drops the values the server sends                                                                          | `packages/preview-app/test/server-errors.test.mjs`, in `npm run test:i18n`                                   |
+| A page with unlocalized text, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                                                                              | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`                                   |
+| A story with unlocalized text, a wrong `lang` or `dir`, sideways scrolling or an axe violation in `en-XA` or `en-Arab`                                                            | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n`                           |
 
 The page check opens every page in both pseudo-locales: the home and About tabs, a
 project page, the asset editor and a steering source page. It checks them again with the
@@ -634,16 +638,18 @@ each first renders, and runs the story's axe checks again. It allows the frame's
 Storybook sets to the story ID, until the check can skip a `<title translate="no">`
 ([wintermuted/corpo#332](https://github.com/wintermuted/corpo/issues/332)).
 
-`.oxlintrc.i18n.json`, `i18n/pseudo-locale.ts`, `i18n/catalog-check.ts` and
-`test/pseudo-locale-page.ts` are copied unchanged from corpo. Oxfmt skips them; don't
-edit them here. Tests and their fixtures (`*.test.tsx`) may contain literal English.
+`.oxlintrc.i18n.json`, `tools/i18n-plugin.mjs`, `.stylelintrc.i18n.json`,
+`i18n/pseudo-locale.ts`, `i18n/catalog-check.ts` and `test/pseudo-locale-page.ts` are
+copied unchanged from corpo. Oxfmt skips them; don't edit them here. `.stylelintrc.json`
+extends the shared Stylelint configuration and skips build output. Tests and their
+fixtures (`*.test.tsx`) may contain literal English and format without a locale.
 Stories may too as far as lint goes, but the story check fails on any English they show in
 a pseudo-locale.
 
 ### Running the checks locally
 
 ```bash
-npm run lint        # react/jsx-no-literals
+npm run lint        # react/jsx-no-literals and active-locale, then Stylelint
 npm run test:i18n   # catalog check, then every page in en-XA and en-Arab
 npm run preview     # then open http://localhost:4178/preview/index.html?lng=en-XA or ?lng=en-Arab
 npm run build:storybook && npm run test:storybook-i18n   # every story in en-XA and en-Arab
@@ -655,8 +661,11 @@ npm run storybook   # then pick a language from the Locale toolbar menu
 - Text outside JSX that isn't rendered on a checked page: the Copilot canvas mode,
   other toasts and states the page check doesn't open. Their text is in the catalog,
   but nothing fails if new text there isn't.
-- Keys built at runtime, and lint for physical CSS properties or `toLocale*String()`
-  without a locale.
+- Keys built at runtime.
+- Physical positions set from script or in `style` attributes, such as the canvas guides
+  and handles. Stylelint reads only CSS files.
+- A locale passed in a variable. The formatting lint can't tell whether it holds the
+  active language.
 - Story states that need interaction, such as an open dialog, menu or popover, and
   Storybook's generated Docs pages. The story check only sees each story as it first
   renders.
