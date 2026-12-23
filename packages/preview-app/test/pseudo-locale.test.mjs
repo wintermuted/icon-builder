@@ -112,16 +112,6 @@ const states = [
     },
   },
 ];
-// The fixture's asset labels, project name and steering source title are user data, and the element
-// editor's SVG attribute names are code. Text nodes that show them are marked translate="no"; these
-// cover the attributes, such as an aria-label, that interpolate them: "Element 1 width".
-const allow = [
-  "Fixture Project",
-  "Editor fixture",
-  "Other asset",
-  "Reference",
-  /(?<=\d )(?:x|y|width|height|rx|ry|points)\b/,
-];
 const locales = ["en-XA", "en-Arab"];
 
 const file = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -171,7 +161,6 @@ for (const locale of locales) {
       try {
         await expectPseudoLocalized(page, route.path, {
           locale,
-          allow,
           ready: async () => {
             await page.locator(route.ready).first().waitFor({ state: "attached" });
             await page.waitForLoadState("networkidle");
@@ -190,12 +179,11 @@ for (const locale of locales) {
       try {
         await expectPseudoLocalized(page, route.path, {
           locale,
-          allow,
           ready: () => page.locator(route.ready).first().waitFor({ state: "attached" }),
         });
         await state.open(page);
         await page.waitForLoadState("networkidle");
-        assert.deepEqual(await findPseudoLocaleProblems(page, { locale, allow }), []);
+        assert.deepEqual(await findPseudoLocaleProblems(page, { locale }), []);
       } finally {
         await context.close();
       }

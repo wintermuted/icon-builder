@@ -10,11 +10,6 @@ import { readStories, serveStorybook, storybookRoot, waitForStory } from "./stat
 // Both pseudo-locales, which the Storybook preview generates from the app's English catalog.
 const locales = ["en-XA", "en-Arab"];
 
-/** Escapes a string for use inside a regular expression. */
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 let browser;
 let site;
 before(async () => {
@@ -47,12 +42,8 @@ for (const locale of locales) {
           failures.push(`${id} (${locale}): the story failed to render`);
         failures.push(...(await storyAccessibilityFailures(page, id, locale)));
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
-        const problems = await findPseudoLocaleProblems(page, {
-          locale,
-          // Storybook titles the preview frame with the story ID. Remove this entry once the check
-          // skips a `<title translate="no">`: https://github.com/wintermuted/corpo/issues/332.
-          allow: [new RegExp(`^${escapeRegExp(id)}$`)],
-        });
+        // `preview-head.html` marks the frame's title, the story ID, `translate="no"`.
+        const problems = await findPseudoLocaleProblems(page, { locale });
         failures.push(...problems.map((problem) => `${id} (${locale}): ${problem}`));
       }
     } finally {
