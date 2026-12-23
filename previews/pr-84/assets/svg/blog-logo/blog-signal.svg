@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Signal - a stepped waveform built from solid bars</title>
+  <g fill="#FFFFFF">
+    <path d="M15 54h14v20H15Z"/>
+    <path d="M36 35h14v58H36Z"/>
+    <path d="M57 16h14v96H57Z"/>
+    <path d="M78 35h14v58H78Z"/>
+    <path d="M99 54h14v20H99Z"/>
+  </g>
+</svg>

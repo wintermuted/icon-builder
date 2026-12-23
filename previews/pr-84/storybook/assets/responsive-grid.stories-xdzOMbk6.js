@@ -1,0 +1,5 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{P as t,t as n}from"./src-CpLlMPYk.js";import{i as r,n as i,o as a}from"./iframe-DqtzH-j6.js";var o,s,c,l,u;function d(){return(d=e((()=>{n(),a(),o=i(),s={id:`shared-responsivegrid`,title:`Shared/Layout/ResponsiveGrid`,component:t,args:{minItemWidth:`180px`,gap:`12px`,children:Array.from({length:4},(e,t)=>(0,o.jsx)(`article`,{style:{padding:`1rem`,border:`1px solid var(--wm-color-border)`},children:(0,o.jsx)(r,{english:`Asset ${t+1}`})},t))},argTypes:{children:{control:!1},mode:{control:`select`,options:[`auto-fit`,`auto-fill`]}}},c={},l={args:{mode:`auto-fill`}},u=[`Fit`,`Fill`],c.parameters={...c.parameters,docs:{...c.parameters?.docs,source:{originalSource:`{}`,...c.parameters?.docs?.source}}},l.parameters={...l.parameters,docs:{...l.parameters?.docs,source:{originalSource:`{
+  args: {
+    mode: "auto-fill"
+  }
+}`,...l.parameters?.docs?.source}}}})))()}d();export{l as Fill,c as Fit,u as __namedExportsOrder,s as default};
