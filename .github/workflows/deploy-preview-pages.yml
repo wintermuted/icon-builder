@@ -95,7 +95,6 @@ jobs:
           mkdir -p _site/storybook
           cp -R dist/storybook/. _site/storybook/
           touch _site/.nojekyll
-          cp site/index.html _site/index.html
 
       - name: Verify site landing page and metadata
         run: node --test scripts/node/site-metadata.test.mjs

@@ -4,14 +4,25 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { buildLandingPages } from "../../packages/preview-app/src/landing-page.ts";
+import { resources, sourceLanguage } from "../../packages/preview-app/src/i18n/resources.ts";
 
 // Checks the Pages root and the app share the product copy and one canonical URL.
-// Set SITE_DIR to the assembled Pages site to check the deployed files instead of the sources.
+// Set SITE_DIR to the assembled Pages site to check the deployed files. Without it, the root page
+// is rendered from site/index.html and the catalog the way a production build renders it.
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const siteDir = process.env.SITE_DIR && resolve(process.env.SITE_DIR);
-const pages = siteDir
-  ? { root: resolve(siteDir, "index.html"), app: resolve(siteDir, "preview/index.html") }
-  : { root: resolve(repo, "site/index.html"), app: resolve(repo, "preview/index.html") };
+const pages = {
+  root: async () =>
+    siteDir
+      ? readFile(resolve(siteDir, "index.html"), "utf8")
+      : buildLandingPages({
+          template: await readFile(resolve(repo, "site/index.html"), "utf8"),
+          pseudo: false,
+        }).find(({ language }) => language === sourceLanguage).html,
+  app: () => readFile(resolve(siteDir ?? repo, "preview/index.html"), "utf8"),
+};
+const pseudoLocales = ["en-XA", "en-Arab"];
 
 const TITLE = "Icon Builder | Review SVG icons like code";
 const DESCRIPTION =
@@ -42,9 +53,9 @@ function head(html) {
   };
 }
 
-for (const [name, path] of Object.entries(pages)) {
+for (const [name, read] of Object.entries(pages)) {
   test(`${name} page has the Icon Builder title, description, link preview tags and canonical URL`, async () => {
-    const page = head(await readFile(path, "utf8"));
+    const page = head(await read());
     assert.deepEqual(page.titles, [TITLE]);
     assert.deepEqual(page.meta("name", "description"), [DESCRIPTION]);
     assert.deepEqual(page.canonicals, [CANONICAL]);
@@ -61,18 +72,42 @@ for (const [name, path] of Object.entries(pages)) {
 }
 
 test("root page is real content that leads into the app", async () => {
-  const html = await readFile(pages.root, "utf8");
+  const html = await pages.root();
   assert.doesNotMatch(html, /Redirecting|Agentic Icon Builder/);
   assert.match(html, /<h1\b[^>]*>Icon Builder<\/h1>/);
   assert.match(html, /<a\b[^>]*href="\.\/preview\/"[^>]*>Open Icon Builder<\/a>/);
 });
 
 test("root page relative links resolve inside the assembled site", { skip: !siteDir }, async () => {
-  const html = await readFile(pages.root, "utf8");
+  const html = await pages.root();
   const targets = [...html.matchAll(/\b(?:href|src)="(\.\/[^"#?]*)"/g)].map((m) => m[1]);
   assert.ok(targets.length > 0);
   for (const target of targets) {
     const file = resolve(siteDir, target.endsWith("/") ? `${target}index.html` : target);
     assert.ok(existsSync(file), `${target} should exist in the Pages site`);
+  }
+});
+
+test("root page is in the source language and links to the page in each shipped language", async () => {
+  const html = await pages.root();
+  const root = attributes(html.match(/<html\b[^>]*>/)[0]);
+  assert.deepEqual([root.lang, root.dir], [sourceLanguage, "ltr"]);
+  const alternates = [...html.matchAll(/<link\b[^>]*\brel="alternate"[^>]*>/g)]
+    .map(([tag]) => attributes(tag))
+    .map(({ hreflang, href }) => [hreflang, href]);
+  const languages = Object.keys(resources);
+  assert.deepEqual(alternates, [
+    ...languages.map((language) => [
+      language,
+      language === sourceLanguage ? CANONICAL : `${CANONICAL}${language}/`,
+    ]),
+    ["x-default", CANONICAL],
+  ]);
+  if (!siteDir) return;
+  for (const language of languages.filter((language) => language !== sourceLanguage)) {
+    assert.ok(existsSync(resolve(siteDir, language, "index.html")), `${language}/ should exist`);
+  }
+  for (const locale of pseudoLocales) {
+    assert.ok(!existsSync(resolve(siteDir, locale)), `The ${locale} pseudo-locale isn't published`);
   }
 });

@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve, sep, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -113,9 +114,13 @@ export async function startPreviewTestServer({
         vite.middlewares(request, response, () => response.writeHead(404).end());
         return;
       }
-      const relative = pathname.startsWith("/preview/")
-        ? `${bundleDir}${pathname}${pathname.endsWith("/") ? "index.html" : ""}`
-        : pathname.slice(1);
+      // The bundle has the app in preview/ and the landing pages at the site root. Other files, such
+      // as the SVGs the landing page shows, come from the repository.
+      const built = `${bundleDir}${pathname}${pathname.endsWith("/") ? "index.html" : ""}`;
+      const relative =
+        pathname.startsWith("/preview/") || existsSync(resolve(root, built))
+          ? built
+          : pathname.slice(1);
       const path = resolve(root, relative);
       if (!path.startsWith(resolve(root) + sep)) {
         response.writeHead(403).end();

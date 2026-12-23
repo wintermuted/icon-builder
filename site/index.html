@@ -1,33 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}" dir="{{dir}}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Icon Builder | Review SVG icons like code</title>
-    <meta
-      name="description"
-      content="Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark screenshots for review."
-    />
-    <link rel="canonical" href="https://wintermuted.github.io/icon-builder/" />
+    <title>{{t:app.documentTitle}}</title>
+    <meta name="description" content="{{t:landing.description}}" />
+    <link rel="canonical" href="{{url}}" />
+    {{alternates}}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Icon Builder" />
-    <meta property="og:title" content="Icon Builder | Review SVG icons like code" />
-    <meta
-      property="og:description"
-      content="Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark screenshots for review."
-    />
-    <meta property="og:url" content="https://wintermuted.github.io/icon-builder/" />
+    <meta property="og:site_name" content="{{t:app.productName}}" />
+    <meta property="og:title" content="{{t:app.documentTitle}}" />
+    <meta property="og:description" content="{{t:landing.description}}" />
+    <meta property="og:url" content="{{url}}" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Icon Builder | Review SVG icons like code" />
-    <meta
-      name="twitter:description"
-      content="Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark screenshots for review."
-    />
+    <meta name="twitter:title" content="{{t:app.documentTitle}}" />
+    <meta name="twitter:description" content="{{t:landing.description}}" />
     <meta name="color-scheme" content="light dark" />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="./assets/svg/wintermuted-brand/wm-wintermuted-mark.svg"
+      href="{{base}}assets/svg/wintermuted-brand/wm-wintermuted-mark.svg"
     />
     <style>
       :root {
@@ -157,41 +149,38 @@
   <body>
     <main>
       <section class="hero" aria-labelledby="page-title">
-        <img src="./assets/svg/wm-assets-workflows/wm-assets-workflows-icon.svg" alt="" />
-        <h1 id="page-title">Icon Builder</h1>
-        <p class="tagline">Review SVG icons like code</p>
-        <p class="lede">
-          Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark
-          screenshots for review.
-        </p>
+        <img src="{{base}}assets/svg/wm-assets-workflows/wm-assets-workflows-icon.svg" alt="" />
+        <h1 id="page-title" translate="no">{{t:app.productName}}</h1>
+        <p class="tagline">{{t:landing.tagline}}</p>
+        <p class="lede">{{t:landing.description}}</p>
         <div class="actions">
-          <a class="primary" href="./preview/">Open Icon Builder</a>
-          <a href="https://github.com/wintermuted/icon-builder">View source on GitHub</a>
+          <a class="primary" href="{{app}}">{{t:landing.openApp}}</a>
+          <a href="https://github.com/wintermuted/icon-builder">{{t:app.viewSource}}</a>
         </div>
       </section>
-      <ol aria-label="How it works">
+      <ol aria-label="{{t:landing.steps.label}}">
         <li>
-          <h2>Prompt</h2>
-          <p>Describe an icon to Copilot and get an editable SVG in the repository.</p>
+          <h2>{{t:landing.steps.prompt.title}}</h2>
+          <p>{{t:landing.steps.prompt.body}}</p>
         </li>
         <li>
-          <h2>Preview</h2>
-          <p>Inspect and adjust the SVG in the browser, in light and dark themes.</p>
+          <h2>{{t:landing.steps.preview.title}}</h2>
+          <p>{{t:landing.steps.preview.body}}</p>
         </li>
         <li>
-          <h2>Export</h2>
-          <p>Generate PNG exports with deterministic sizes and file names.</p>
+          <h2>{{t:landing.steps.export.title}}</h2>
+          <p>{{t:landing.steps.export.body}}</p>
         </li>
         <li>
-          <h2>Review</h2>
-          <p>Capture light and dark screenshots to review alongside the change.</p>
+          <h2>{{t:landing.steps.review.title}}</h2>
+          <p>{{t:landing.steps.review.body}}</p>
         </li>
       </ol>
     </main>
     <footer>
       <p>
-        A <a href="https://github.com/wintermuted">Wintermuted</a> project ·
-        <a href="./storybook/">Component catalog</a>
+        {{t:landing.footer.project|a href="https://github.com/wintermuted" translate="no"}} ·
+        <a href="{{base}}storybook/">{{t:landing.footer.catalog}}</a>
       </p>
     </footer>
   </body>
