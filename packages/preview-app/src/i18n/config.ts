@@ -2,12 +2,16 @@ import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 import { resources, sourceLanguage } from "./resources.js";
-import { addPseudoLocales } from "./pseudo-locale.js";
+import { addPseudoLocales, installPseudoFormats } from "./pseudo-locale.js";
 
 export { resources, sourceLanguage } from "./resources.js";
 
 /** A language the app ships a catalog for. */
 export type SupportedLanguage = keyof typeof resources;
+
+// Outside production, dates and numbers in the pseudo-locales format unlike US English, so the page
+// check can tell a value formatted for the active language from one hard-coded to `en-US`.
+if (import.meta.env.MODE !== "production") installPseudoFormats();
 
 /**
  * The catalogs i18next loads. Development, test and `--mode e2e` builds also get the `en-XA` and

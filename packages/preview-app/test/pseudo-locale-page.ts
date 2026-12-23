@@ -47,9 +47,13 @@ const ATTRIBUTES = [
  * - `<html lang>` isn't the pseudo-locale, or `<html dir>` isn't its direction;
  * - the document title, or visible text, or a visible element's user-facing attribute such as
  *   `aria-label` or `placeholder`, has ASCII letters, so it wasn't pseudo-localized. Text inside
- *   `translate="no"`, and the `allow` strings and patterns, are skipped. So are values that a
+ *   `translate="no"`, including a `<title translate="no">`, and the `allow` strings and patterns, are skipped. So are values that a
  *   catalog message interpolates into an attribute or the title, such as the name in
  *   `"Edit {{name}}"`, because `translate="no"` can't mark them there;
+ * - any of that text has a number or date that's formatted for `en-US`, such as `1,234` or
+ *   `12/20/2026`, so it doesn't follow the active locale. This needs the generator's
+ *   `installPseudoFormats()`. A value that a message interpolates into an attribute or the title is
+ *   reported only when all of it is such a number, date or time, such as `Dec 20, 2026`;
  * - the page scrolls sideways, with up to five elements that stick out of the viewport.
  * @param page - The Playwright page.
  * @param options - The pseudo-locale and the text that may stay unlocalized.
@@ -70,23 +74,43 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
 
       const patterns = allow.map(({ source, flags }) => new RegExp(source, flags));
       const withoutAllowed = (text: string) => patterns.reduce((rest, pattern) => rest.replace(pattern, ""), text);
-      const unlocalized = (text: string) => /[A-Za-z]/.test(withoutAllowed(text));
+      const quote = (text: string) => JSON.stringify(text.replace(/\s+/g, " ").trim().slice(0, 80));
+
+      // Numbers and dates that only en-US formats like this. The pseudo-locales format as 1’234.5 and
+      // 20.12.2026. A date without a year isn't here, because 1/2 may be a fraction.
+      const usNumber = "[1-9]\\d{0,2}(?:,\\d{3})+(?:\\.\\d+)?";
+      const usDate = "(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\\d|3[01])/(?:\\d{4}|\\d{2})";
+      const usLongDate = "(?:[A-Z][a-z]+, )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \\d{1,2}, \\d{4}";
+      const usTime = "\\d{1,2}:\\d{2}(?::\\d{2})?\\s?[AP]M";
+      const usText = new RegExp(`(?<![\\d.,/])(?:${usDate}|${usNumber})(?![\\d/]|,\\d)`);
+      const usValue = new RegExp(`^(?:[-+]?\\p{Sc}?${usNumber}%?|(?:${usDate}|${usLongDate})(?:(?:,| at) ${usTime})?|${usTime})$`, "u");
+
+      /** Returns what's wrong with text that isn't an interpolated value, or an empty string. */
+      const textProblem = (text: string) => {
+        if (/[A-Za-z]/.test(text)) return "isn't pseudo-localized";
+        const match = usText.exec(text);
+        return match ? `has ${quote(match[0])}, which is formatted for en-US` : "";
+      };
+      const visibleProblem = (text: string) => textProblem(withoutAllowed(text));
       // The generator wraps each interpolated value in isolates. Values can contain other messages, so
       // this removes the innermost values first.
-      const unlocalizedAroundValues = (text: string) => {
+      const attributeProblem = (text: string) => {
         let rest = withoutAllowed(text);
+        let usFormatted = "";
         for (let before = ""; before !== rest; ) {
           before = rest;
-          rest = rest.replace(/\u2068[^\u2068\u2069]*\u2069/g, "");
+          rest = rest.replace(/\u2068([^\u2068\u2069]*)\u2069/g, (_match, value: string) => {
+            if (usValue.test(value.trim())) usFormatted ||= `has ${quote(value)}, which is formatted for en-US`;
+            return "";
+          });
         }
-        return /[A-Za-z]/.test(rest);
+        return textProblem(rest) || usFormatted;
       };
       const describe = (element: Element) => {
         const id = element.id ? `#${element.id}` : "";
         const classes = [...element.classList].slice(0, 2).map((name) => `.${name}`).join("");
         return `${element.tagName.toLowerCase()}${id}${classes}`;
       };
-      const quote = (text: string) => JSON.stringify(text.replace(/\s+/g, " ").trim().slice(0, 80));
       const skipped = (element: Element) => element.closest('[translate="no"], script, style, noscript, template') !== null;
       // Newer browsers name the options opacityProperty and visibilityProperty; older ones the others.
       const visible = (element: Element) =>
@@ -97,7 +121,10 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
           visibilityProperty: true,
         }) && [...element.getClientRects()].some((rect) => rect.width > 0 && rect.height > 0);
 
-      if (document.title && unlocalizedAroundValues(document.title)) problems.push(`title ${quote(document.title)} isn't pseudo-localized`);
+      // document.title is the first <title>. Storybook sets it to the story ID, which readers never see.
+      const titleElement = document.querySelector("title");
+      const titleProblem = titleElement?.closest('[translate="no"]') ? "" : attributeProblem(document.title);
+      if (titleProblem) problems.push(`title ${quote(document.title)} ${titleProblem}`);
 
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -107,14 +134,16 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
         const range = document.createRange();
         range.selectNodeContents(node);
         if (![...range.getClientRects()].some((rect) => rect.width > 0 && rect.height > 0)) continue;
-        if (unlocalized(text)) problems.push(`text ${quote(text)} in ${describe(parent)} isn't pseudo-localized`);
+        const problem = visibleProblem(text);
+        if (problem) problems.push(`text ${quote(text)} in ${describe(parent)} ${problem}`);
       }
 
       for (const element of document.body.querySelectorAll(attributes.map((name) => `[${name}]`).join(", "))) {
         if (skipped(element) || !visible(element)) continue;
         for (const name of attributes) {
-          const value = element.getAttribute(name);
-          if (value?.trim() && unlocalizedAroundValues(value)) problems.push(`${name} ${quote(value)} on ${describe(element)} isn't pseudo-localized`);
+          const value = element.getAttribute(name) ?? "";
+          const problem = attributeProblem(value);
+          if (problem) problems.push(`${name} ${quote(value)} on ${describe(element)} ${problem}`);
         }
       }
 

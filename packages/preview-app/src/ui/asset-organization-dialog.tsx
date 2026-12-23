@@ -99,7 +99,7 @@ export function AssetOrganizationDialog({
               maxImageHeight="240px"
               imageWidth="100%"
             >
-              <img src={`../${asset.source}`} alt={asset.label} />
+              <img src={`../${asset.source}`} alt={asset.label} translate="no" />
             </PreviewSurface>
             <figcaption translate="no">{asset.label}</figcaption>
           </figure>

@@ -1,14 +1,19 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import en from "../../preview-app/src/i18n/locales/en.ts";
-import { addPseudoLocales } from "../../preview-app/src/i18n/pseudo-locale.ts";
+import {
+  addPseudoLocales,
+  installPseudoFormats,
+} from "../../preview-app/src/i18n/pseudo-locale.ts";
 
 /** The language the stories are written in, and the one missing text falls back to. */
 export const sourceLanguage = "en";
 
 // The stories use the app's catalog, which includes the shared components' `components` section,
 // plus the en-XA and en-Arab pseudo-locales generated from it, so every story can be checked for
-// unlocalized text, the wrong direction and overflow.
+// unlocalized text, the wrong direction and overflow. Every Storybook build has the pseudo-locales,
+// so their dates and numbers always format unlike US English, which shows a hard-coded `en-US`.
+installPseudoFormats();
 const resources = addPseudoLocales({ en: { translation: en } }, sourceLanguage);
 
 // English and both pseudo-locales.

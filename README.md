@@ -601,7 +601,10 @@ language means adding a catalog. No other language ships yet.
   has no language picker yet, since English is the only language.
 - **Formatting and sorting.** Numbers go through `Intl` or i18next's `{{count, number}}`
   with the active language, and asset and project lists sort with `Intl.Collator`
-  (`compareText` in `i18n/format.ts`).
+  (`compareText` in `i18n/format.ts`). Outside production, `config.ts` calls
+  `installPseudoFormats()`, and Storybook's `i18n.ts` always does, so the pseudo-locales
+  format dates and numbers like Swiss English with accents (`20.12.2026`, `1’234.5`), and a
+  value hard-coded to `en-US` stands out.
 - **Layout.** The CSS uses logical properties (`margin-inline-start`,
   `inset-inline-end`, `text-align: start`), and arrows and chevrons that point
   sideways mirror in right-to-left layouts, through `[dir="rtl"]` selectors on the `dir` the app sets. Don't use `:dir(rtl)`: Vite's CSS minifier rewrites it as a `:lang()` list that leaves out `en-Arab`. Stylelint fails on physical CSS. A few rules stay physical on purpose, each
@@ -632,8 +635,8 @@ language means adding a catalog. No other language ships yet.
 | Physical CSS that doesn't mirror in right-to-left locales, such as `margin-left`, `left`, `text-align: right` or `linear-gradient(to right, ...)`                                 | `npm run lint`, through Stylelint and the shared `.stylelintrc.i18n.json`                                    |
 | A `t()` key that isn't in the English catalog, or a locale whose keys, plural forms or `{{variables}}` don't match English                                                        | `packages/preview-app/test/catalogs.test.mjs`, in `npm run test:i18n`                                        |
 | A preview server error code with no catalog message, or a message that drops the values the server sends                                                                          | `packages/preview-app/test/server-errors.test.mjs`, in `npm run test:i18n`                                   |
-| A page with unlocalized text, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                                                                              | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`                                   |
-| A story with unlocalized text, a wrong `lang` or `dir`, sideways scrolling or an axe violation in `en-XA` or `en-Arab`                                                            | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n`                           |
+| A page with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                                      | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`                                   |
+| A story with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, sideways scrolling or an axe violation in `en-XA` or `en-Arab`                    | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n`                           |
 
 The page check opens every page in both pseudo-locales: the landing page, the home and About tabs, a
 project page, the asset editor and a steering source page. It checks them again with the
@@ -641,14 +644,15 @@ New Project and Organize dialogs open, a project color's tooltip, the canvas too
 shape edit mode, the element editor, a color highlight, and the toasts for adding and
 combining elements. It runs against a minified `vite build --mode e2e` bundle in
 `dist/preview-app-e2e`, because production builds leave the pseudo-locales out. It also checks
-that a directional icon is mirrored in `en-Arab`. The fixture's asset, project and source names are
-user data, and the element editor's SVG attribute names are code, so the test allows them in
-attributes, such as an `aria-label`, that interpolate them.
+that a directional icon is mirrored in `en-Arab`. It has no `allow` entries. The fixture's asset,
+project and source names are user data, and the element editor's SVG attribute names are code: text
+that shows one by itself is marked `translate="no"`, and the check skips a value that a message
+interpolates into an attribute, such as the name in an `aria-label`.
 
 The story check opens every story in the static Storybook build in both pseudo-locales, as
-each first renders, and runs the story's axe checks again. It allows the frame's title, which
-Storybook sets to the story ID, until the check can skip a `<title translate="no">`
-([wintermuted/corpo#332](https://github.com/wintermuted/corpo/issues/332)).
+each first renders, and runs the story's axe checks again. Storybook sets the frame's title to the
+story ID, so `packages/storybook/.storybook/preview-head.html` marks that `<title>`
+`translate="no"`, which the check skips.
 
 `.oxlintrc.i18n.json`, `tools/i18n-plugin.mjs`, `.stylelintrc.i18n.json`,
 `i18n/pseudo-locale.ts`, `i18n/catalog-check.ts` and `test/pseudo-locale-page.ts` are
