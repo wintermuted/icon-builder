@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Colophon Knot</title>
-  <desc>Four original leaf-like printer's ornaments turn around a small diamond counterpoint.</desc>
-  <g fill="#FFFFFF">
-    <path id="petal" d="M64 52C26 46 20 14 42 18c16 2 22 22 22 34Z"/>
-    <use href="#petal" transform="rotate(90 64 64)"/><use href="#petal" transform="rotate(180 64 64)"/><use href="#petal" transform="rotate(270 64 64)"/>
-    <path d="m64 56 8 8-8 8-8-8Z"/>
-  </g>
-</svg>
