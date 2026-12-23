@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ResourceLinkList } from "@wm-asset-workflows/ui-components";
+import { CatalogText, sampleText } from "./story-text";
 
 const meta = {
   id: "shared-resourcelinklist",
@@ -9,12 +10,12 @@ const meta = {
     items: [
       {
         href: "https://github.com/wintermuted/icon-builder",
-        label: "Project source",
+        label: sampleText("Project source"),
         external: true,
       },
       {
         href: "https://wintermuted.github.io/icon-builder/preview/",
-        label: "Asset preview",
+        label: sampleText("Asset preview"),
         external: true,
       },
     ],
@@ -26,8 +27,27 @@ export const Documentation: Story = {};
 export const Internal: Story = {
   args: {
     items: [
-      { href: "#project/Marks", label: "Marks", metadata: <small> · 4 icons</small> },
-      { href: "#project/Symbols", label: "Symbols", metadata: <small> · 2 icons</small> },
+      // Project names are the user's data, which translators leave as they are.
+      {
+        href: "#project/Marks",
+        label: <span translate="no">Marks</span>,
+        metadata: (
+          <small>
+            {" · "}
+            <CatalogText messageKey="colors.iconCount" values={{ count: 4 }} />
+          </small>
+        ),
+      },
+      {
+        href: "#project/Symbols",
+        label: <span translate="no">Symbols</span>,
+        metadata: (
+          <small>
+            {" · "}
+            <CatalogText messageKey="colors.iconCount" values={{ count: 2 }} />
+          </small>
+        ),
+      },
     ],
   },
 };

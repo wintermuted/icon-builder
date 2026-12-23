@@ -12,13 +12,19 @@ export interface PseudoLocaleCheckOptions {
   /**
    * Visible text that may stay unlocalized, such as a product name, sample data or a user's input.
    * Each string or pattern is removed from text before it's checked. Prefer marking such elements
-   * with `translate="no"`, which the check skips.
+   * with `translate="no"`, which the check skips. A value interpolated into an attribute or the
+   * document title doesn't need an entry.
    */
   allow?: (string | RegExp)[];
 }
 
 /** Options for {@link expectPseudoLocalized}. */
 export interface PseudoLocalizedOptions extends PseudoLocaleCheckOptions {
+  /**
+   * The HTTP status the route answers with, for a page that reports an error on purpose, such as
+   * 404 for a page that wasn't found. Without it, any status outside 200 to 299 fails the test.
+   */
+  status?: number;
   /** Waits until the page is ready to check, after it loads and `<html lang>` changes. */
   ready?: (page: Page) => Promise<void>;
 }
@@ -41,7 +47,9 @@ const ATTRIBUTES = [
  * - `<html lang>` isn't the pseudo-locale, or `<html dir>` isn't its direction;
  * - the document title, or visible text, or a visible element's user-facing attribute such as
  *   `aria-label` or `placeholder`, has ASCII letters, so it wasn't pseudo-localized. Text inside
- *   `translate="no"`, and the `allow` strings and patterns, are skipped;
+ *   `translate="no"`, and the `allow` strings and patterns, are skipped. So are values that a
+ *   catalog message interpolates into an attribute or the title, such as the name in
+ *   `"Edit {{name}}"`, because `translate="no"` can't mark them there;
  * - the page scrolls sideways, with up to five elements that stick out of the viewport.
  * @param page - The Playwright page.
  * @param options - The pseudo-locale and the text that may stay unlocalized.
@@ -61,7 +69,18 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
       if (html.dir !== direction) problems.push(`<html dir> is "${html.dir}", not "${direction}"`);
 
       const patterns = allow.map(({ source, flags }) => new RegExp(source, flags));
-      const unlocalized = (text: string) => /[A-Za-z]/.test(patterns.reduce((rest, pattern) => rest.replace(pattern, ""), text));
+      const withoutAllowed = (text: string) => patterns.reduce((rest, pattern) => rest.replace(pattern, ""), text);
+      const unlocalized = (text: string) => /[A-Za-z]/.test(withoutAllowed(text));
+      // The generator wraps each interpolated value in isolates. Values can contain other messages, so
+      // this removes the innermost values first.
+      const unlocalizedAroundValues = (text: string) => {
+        let rest = withoutAllowed(text);
+        for (let before = ""; before !== rest; ) {
+          before = rest;
+          rest = rest.replace(/\u2068[^\u2068\u2069]*\u2069/g, "");
+        }
+        return /[A-Za-z]/.test(rest);
+      };
       const describe = (element: Element) => {
         const id = element.id ? `#${element.id}` : "";
         const classes = [...element.classList].slice(0, 2).map((name) => `.${name}`).join("");
@@ -78,7 +97,7 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
           visibilityProperty: true,
         }) && [...element.getClientRects()].some((rect) => rect.width > 0 && rect.height > 0);
 
-      if (document.title && unlocalized(document.title)) problems.push(`title ${quote(document.title)} isn't pseudo-localized`);
+      if (document.title && unlocalizedAroundValues(document.title)) problems.push(`title ${quote(document.title)} isn't pseudo-localized`);
 
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -95,7 +114,7 @@ export async function findPseudoLocaleProblems(page: Page, options: PseudoLocale
         if (skipped(element) || !visible(element)) continue;
         for (const name of attributes) {
           const value = element.getAttribute(name);
-          if (value?.trim() && unlocalized(value)) problems.push(`${name} ${quote(value)} on ${describe(element)} isn't pseudo-localized`);
+          if (value?.trim() && unlocalizedAroundValues(value)) problems.push(`${name} ${quote(value)} on ${describe(element)} isn't pseudo-localized`);
         }
       }
 
@@ -136,13 +155,15 @@ function withLanguage(route: string, locale: PseudoLocale): string {
 
 /**
  * Loads a route in a pseudo-locale, by adding `?lng=<locale>` to it, and fails the test with every
- * problem {@link findPseudoLocaleProblems} finds.
+ * problem {@link findPseudoLocaleProblems} finds. It fails before checking the page if the server
+ * answers with an error status, because an error page can be pseudo-localized too.
  * @param page - The Playwright page.
  * @param route - The route. A relative route, such as `./` or `about`, is resolved against
  *   `baseURL` and keeps its path, such as Vite's `base` or a GitHub Pages subpath, so give
  *   `baseURL` a trailing slash. A route that starts with `/` starts at the origin, as in
  *   `page.goto`.
- * @param options - The pseudo-locale, the text that may stay unlocalized and how to wait for the page.
+ * @param options - The pseudo-locale, the text that may stay unlocalized, the status to expect and how
+ *   to wait for the page.
  * @example
  * for (const route of ["./", "about"]) {
  *   for (const locale of ["en-XA", "en-Arab"] as const) {
@@ -153,7 +174,11 @@ function withLanguage(route: string, locale: PseudoLocale): string {
  * }
  */
 export async function expectPseudoLocalized(page: Page, route: string, options: PseudoLocalizedOptions): Promise<void> {
-  await page.goto(withLanguage(route, options.locale));
+  // There's no response when only the hash changes.
+  const response = await page.goto(withLanguage(route, options.locale));
+  if (response && (options.status === undefined ? !response.ok() : response.status() !== options.status)) {
+    throw new Error(`${response.url()} answered ${response.status()}, not ${options.status ?? "a status from 200 to 299"}, so the page wasn't checked`);
+  }
   // i18next sets <html lang> once it has loaded the locale. A wrong lang is reported below.
   await page
     .locator(`html[lang="${options.locale}"]`)

@@ -1,9 +1,11 @@
 import { useCallback, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Toast, type ToastProps } from "@wm-asset-workflows/ui-components";
+import { catalogText, useStoryText } from "./story-text";
 
 function ToastExample(args: ToastProps) {
   const [notice, setNotice] = useState({ message: args.message, revision: 0 });
+  const { sample } = useStoryText();
   const dismiss = useCallback(() => setNotice((notice) => ({ ...notice, message: "" })), []);
   return (
     <>
@@ -14,7 +16,7 @@ function ToastExample(args: ToastProps) {
           setNotice((notice) => ({ message: args.message, revision: notice.revision + 1 }))
         }
       >
-        Show notification
+        {sample("Show notification")}
       </button>
       <Toast {...args} message={notice.message} resetKey={notice.revision} onDismiss={dismiss} />
     </>
@@ -33,7 +35,7 @@ const meta = {
       },
     },
   },
-  args: { message: "Link copied.", duration: 2400 },
+  args: { message: catalogText("sources.linkCopied"), duration: 2400 },
   render: (args) => <ToastExample {...args} />,
 } satisfies Meta<typeof Toast>;
 

@@ -43,8 +43,12 @@ const FILLER = "ŀǿřḗḿ īƥşŭḿ ḓǿŀǿř şīŧ ȧḿḗŧ ƈǿƞş�
 const EXPANSION = 0.4;
 const RLO = "\u202E";
 const PDF = "\u202C";
+// Invisible isolates around each interpolated value. The page check uses them to tell a value, such as
+// a user's name, from catalog text, and they keep the value's own direction from reordering the message.
+const FSI = "\u2068";
+const PDI = "\u2069";
 
-// Parts of a message that i18next or React reads, so they must stay unchanged: interpolation
+// Parts of a message that i18next or React reads, so their text must stay unchanged: interpolation
 // (`{{name}}`, `{{- html}}`, `{{value, number}}`), nesting (`$t(key)`, `$t(key, { "count": {{n}} })`),
 // `<Trans>` and HTML tags (`<1>`, `</1>`, `<br/>`, `<strong>`) and HTML entities. Interpolation stops at
 // the next brace, and nesting allows one level of parentheses inside, as i18next does, so a message full
@@ -53,6 +57,9 @@ const PROTECTED = /\{\{[^{}]*\}\}|\$t\([^()]*(?:\([^()]*\)[^()]*)*\)|<\/?[A-Za-z
 
 /** Replaces every ASCII letter with an accented one. */
 const accent = (text: string): string => text.replace(/[A-Za-z]/g, (letter) => ACCENTED[letter] ?? letter);
+
+/** Wraps an interpolation in isolates, and returns any other protected part unchanged. */
+const isolate = (part: string): string => (part.startsWith("{{") ? `${FSI}${part}${PDI}` : part);
 
 /** Returns `length` characters of filler that don't end in a space. */
 function fill(length: number): string {
@@ -76,6 +83,8 @@ function split(message: string): { text: string; isProtected: boolean }[] {
 
 /**
  * Pseudo-localizes one message, keeping its interpolation, nesting, tags and entities unchanged.
+ * Each interpolation is wrapped in invisible isolates (U+2068 and U+2069), which mark where the
+ * value starts and ends. An interpolation inside a tag or nesting isn't.
  *
  * - `en-XA`: replaces every ASCII letter with an accented one, adds filler worth 40% of the text's
  *   length (at least one character, after a space from four characters on) and wraps the result
@@ -87,21 +96,24 @@ function split(message: string): { text: string; isProtected: boolean }[] {
  * @param message - The English message.
  * @param locale - The pseudo-locale to generate.
  * @returns The pseudo-localized message.
- * @example pseudoLocalize("Hello {{name}}", "en-XA") // "[Ħḗŀŀǿ {{name}}ŀǿ]"
+ * @example pseudoLocalize("Hello {{name}}", "en-XA") // "[Ħḗŀŀǿ {{name}}ŀǿ]", with isolates around {{name}}
  */
 export function pseudoLocalize(message: string, locale: PseudoLocale): string {
   if (message === "") return message;
   const parts = split(message);
   if (locale === PSEUDO_LOCALES.rtl) {
     const body = parts
-      .map(({ text, isProtected }) => (isProtected || text.trim() === "" ? text : `${RLO}${accent(text)}${PDF}`))
+      .map(({ text, isProtected }) => {
+        if (isProtected) return isolate(text);
+        return text.trim() === "" ? text : `${RLO}${accent(text)}${PDF}`;
+      })
       .join("");
     return `[${body}]`;
   }
   const textLength = parts.reduce((length, { text, isProtected }) => length + (isProtected ? 0 : text.length), 0);
   const padding = Math.max(1, Math.round(textLength * EXPANSION));
   const filler = padding < 4 ? fill(padding) : ` ${fill(padding - 1)}`;
-  const body = parts.map(({ text, isProtected }) => (isProtected ? text : accent(text))).join("");
+  const body = parts.map(({ text, isProtected }) => (isProtected ? isolate(text) : accent(text))).join("");
   return `[${body}${filler}]`;
 }
 

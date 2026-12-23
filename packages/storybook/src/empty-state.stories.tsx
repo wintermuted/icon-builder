@@ -1,17 +1,22 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EmptyState } from "@wm-asset-workflows/ui-components";
+import { CatalogText, SampleText, sampleText } from "./story-text";
 
 const meta = {
   id: "shared-emptystate",
   title: "Shared/Feedback/EmptyState",
   component: EmptyState,
   args: {
-    heading: "No assets yet",
+    heading: sampleText("No assets yet"),
     icon: "ImagePlus",
-    children: <p>Add the first editable SVG to this project.</p>,
+    children: (
+      <p>
+        <SampleText english="Add the first editable SVG to this project." />
+      </p>
+    ),
     action: (
       <a href="#add-asset" className="btn btn-primary btn-sm">
-        Add first asset
+        <CatalogText messageKey="home.addFirstAsset" />
       </a>
     ),
   },
@@ -31,6 +36,6 @@ export const Compact: Story = {
     heading: undefined,
     icon: undefined,
     action: undefined,
-    children: "No source assigned.",
+    children: sampleText("No source assigned."),
   },
 };

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useArgs } from "storybook/preview-api";
 import { ToggleButton, type ToggleButtonProps } from "@wm-asset-workflows/ui-components";
+import { catalogText } from "./story-text";
 
 const meta = {
   id: "shared-togglebutton",
@@ -14,7 +15,7 @@ const meta = {
       },
     },
   },
-  args: { pressed: false, children: "Show grid", icon: "Grid2x2" },
+  args: { pressed: false, children: catalogText("asset.preview.showGrid"), icon: "Grid2x2" },
   render: function Render(args) {
     const [{ pressed }, updateArgs] = useArgs<ToggleButtonProps>();
     return (

@@ -496,7 +496,8 @@ Storybook story, or an axe violation on a preview page.
   and `wcag22aa` tags. `npm run test:storybook-pages` reads each story's a11y report
   from the static build and fails on any violation: all 73 stories in the light
   theme at both the production and PR paths, and again in the dark theme at the
-  production path. A story can't turn the check off; exclude a single axe rule
+  production path. `npm run test:storybook-i18n` reads them again in both
+  pseudo-locales. A story can't turn the check off; exclude a single axe rule
   with `parameters.a11y.config.rules` and a comment instead.
 - **Pages.** `packages/preview-app/test/accessibility.test.mjs` loads the preview
   with fixture data and runs `@axe-core/playwright` with the same tags on the
@@ -562,10 +563,20 @@ language means adding a catalog. No other language ships yet.
   built from one module per area under `locales/en/`. The shared components in
   `packages/ui-components` use the same i18next instance, and keep their text in
   `packages/ui-components/src/i18n/en.ts`, which the app's catalog includes as its
-  `components` section. Storybook (`packages/storybook/.storybook/i18n.ts`) loads that
-  section in English. `resources.ts` lists the languages the app ships; add a locale
+  `components` section. `resources.ts` lists the languages the app ships; add a locale
   there.
 - **Typed keys.** `i18n/i18next.d.ts` types every `t()` key against the English catalog.
+- **Storybook.** `packages/storybook/.storybook/i18n.ts` loads the app's whole English
+  catalog, so stories show the app's own messages, and generates `en-XA` and `en-Arab`
+  from it. The **Locale** toolbar menu, or `?lng=` on a story's iframe URL, picks the
+  language, and `<html lang>` and `dir` follow it. Stories get their text from
+  `packages/storybook/src/story-text.tsx`: in args, `catalogText(key, values)` for a
+  catalog message and `sampleText(english)` for example text the catalog doesn't have;
+  in JSX, `<CatalogText>`, `<SampleText>` and `useStoryText()`. Sample text is
+  pseudo-localized in the pseudo-locales and English otherwise. Mark user data and code
+  in stories, such as asset IDs, SVG source and icon names, `translate="no"`. The Controls
+  panel shows args' placeholders, such as `sample:Project assets`, rather than their
+  text.
 - **Messages.** Use interpolation (`"Back to {{name}}"`), never concatenation, and
   plural keys (`_one`, `_other`) with `count`. React code calls `t()` from
   `useTranslation()`; the editor's DOM modules call `i18n.t()`. Code inside a sentence,
@@ -606,6 +617,7 @@ language means adding a catalog. No other language ships yet.
 | A `t()` key that isn't in the English catalog, or a locale whose keys, plural forms or `{{variables}}` don't match English | `packages/preview-app/test/catalogs.test.mjs`, in `npm run test:i18n`              |
 | A preview server error code with no catalog message, or a message that drops the values the server sends                   | `packages/preview-app/test/server-errors.test.mjs`, in `npm run test:i18n`         |
 | A page with unlocalized text, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                       | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`         |
+| A story with unlocalized text, a wrong `lang` or `dir`, sideways scrolling or an axe violation in `en-XA` or `en-Arab`     | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n` |
 
 The page check opens every page in both pseudo-locales: the home and About tabs, a
 project page, the asset editor and a steering source page. It checks them again with the
@@ -617,10 +629,16 @@ that a directional icon is mirrored in `en-Arab`. The fixture's asset, project a
 user data, and the element editor's SVG attribute names are code, so the test allows them in
 attributes, such as an `aria-label`, that interpolate them.
 
+The story check opens every story in the static Storybook build in both pseudo-locales, as
+each first renders, and runs the story's axe checks again. It allows the frame's title, which
+Storybook sets to the story ID, until the check can skip a `<title translate="no">`
+([wintermuted/corpo#332](https://github.com/wintermuted/corpo/issues/332)).
+
 `.oxlintrc.i18n.json`, `i18n/pseudo-locale.ts`, `i18n/catalog-check.ts` and
 `test/pseudo-locale-page.ts` are copied unchanged from corpo. Oxfmt skips them; don't
-edit them here. Tests, stories and their fixtures (`*.test.tsx`) may contain literal
-English.
+edit them here. Tests and their fixtures (`*.test.tsx`) may contain literal English.
+Stories may too as far as lint goes, but the story check fails on any English they show in
+a pseudo-locale.
 
 ### Running the checks locally
 
@@ -628,6 +646,8 @@ English.
 npm run lint        # react/jsx-no-literals
 npm run test:i18n   # catalog check, then every page in en-XA and en-Arab
 npm run preview     # then open http://localhost:4178/preview/index.html?lng=en-XA or ?lng=en-Arab
+npm run build:storybook && npm run test:storybook-i18n   # every story in en-XA and en-Arab
+npm run storybook   # then pick a language from the Locale toolbar menu
 ```
 
 ### What isn't covered
@@ -637,7 +657,9 @@ npm run preview     # then open http://localhost:4178/preview/index.html?lng=en-
   but nothing fails if new text there isn't.
 - Keys built at runtime, and lint for physical CSS properties or `toLocale*String()`
   without a locale.
-- Storybook stories render in English only; they aren't checked in pseudo-locales.
+- Story states that need interaction, such as an open dialog, menu or popover, and
+  Storybook's generated Docs pages. The story check only sees each story as it first
+  renders.
 - The landing page (`site/index.html`) is static HTML outside the app, and stays
   English with `lang="en"`.
 - The SVG assets, the generated PNGs, Mermaid diagram contents, and the spec text.

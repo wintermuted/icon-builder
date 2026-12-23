@@ -33,6 +33,7 @@
     "storybook": "nx run storybook:serve",
     "build:storybook": "nx run storybook:build",
     "test:storybook-pages": "node --test packages/storybook/test/pages.test.mjs",
+    "test:storybook-i18n": "node --test packages/storybook/test/pseudo-locale.test.mjs",
     "ensure:deps": "node scripts/node/ensure-deps.mjs",
     "lockfile:normalize": "node scripts/lockfile-registry.mjs",
     "lockfile:check": "node scripts/lockfile-registry.mjs --check",

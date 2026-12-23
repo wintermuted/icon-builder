@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Icon, PreviewCard } from "@wm-asset-workflows/ui-components";
+import { SampleText, sampleText } from "./story-text";
 
 const preview = (
   <div style={{ display: "grid", placeItems: "center", height: 120 }}>
@@ -12,11 +13,16 @@ const meta = {
   title: "Shared/Display/PreviewCard",
   component: PreviewCard,
   args: {
-    title: "Geometric mark",
+    title: sampleText("Geometric mark"),
     titleHref: "#example",
     preview,
-    children: <p>Editable SVG asset</p>,
-    footer: <small>mark-primary</small>,
+    children: (
+      <p>
+        <SampleText english="Editable SVG asset" />
+      </p>
+    ),
+    // The asset's ID, which translators leave as it is.
+    footer: <small translate="no">mark-primary</small>,
   },
   argTypes: {
     header: { control: false },
@@ -38,10 +44,18 @@ export const Asset: Story = {};
 export const Source: Story = {
   args: {
     className: "source-material-card",
-    header: <h5>Source material</h5>,
+    header: (
+      <h5>
+        <SampleText english="Source material" />
+      </h5>
+    ),
     title: undefined,
     titleHref: undefined,
-    children: <p>Reference image supplied by the project.</p>,
+    children: (
+      <p>
+        <SampleText english="Reference image supplied by the project." />
+      </p>
+    ),
     footer: null,
   },
 };

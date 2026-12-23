@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 /** A Mermaid renderer, such as the `mermaid` module, that {@link Diagram} draws with. */
 export interface MermaidRenderer {
@@ -26,7 +26,7 @@ export interface DiagramSpec {
 }
 
 /**
- * Shows one Mermaid diagram, or the error message if it fails to render.
+ * Shows one Mermaid diagram, or a message with Mermaid's error if it fails to render.
  *
  * It re-renders when `id`, `code`, `theme` or `renderer` change. `theme` is the page theme;
  * `"dark"` uses Mermaid's dark theme and any other value its default theme.
@@ -42,6 +42,7 @@ export function Diagram({
   theme: string;
   renderer: MermaidRenderer;
 }) {
+  const { t } = useTranslation();
   const root = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -49,6 +50,8 @@ export function Diagram({
     renderer.initialize({
       startOnLoad: false,
       securityLevel: "loose",
+      // Without this, Mermaid leaves its own English error graphic at the end of the page.
+      suppressErrorRendering: true,
       theme: theme === "dark" ? "dark" : "default",
     });
     renderer.render(id, code).then(
@@ -71,7 +74,14 @@ export function Diagram({
     <>
       <div ref={root} className="mermaid" translate="no" />
       <p role="alert" hidden={!error}>
-        {error}
+        {error && (
+          <Trans
+            t={t}
+            i18nKey="components.diagrams.renderFailed"
+            values={{ error }}
+            components={{ detail: <span translate="no" /> }}
+          />
+        )}
       </p>
     </>
   );

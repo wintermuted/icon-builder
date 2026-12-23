@@ -2,15 +2,33 @@ import { useState } from "react";
 import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SplitButton, type SplitButtonProps } from "@wm-asset-workflows/ui-components";
+import { catalogText, sampleText, useStoryText } from "./story-text";
+
+/** Shows the last shape added, by its SVG element name, or a hint before the first. */
+function LastAction({
+  value,
+}: {
+  /** The SVG element name of the last shape added, or `null` before the first. */
+  value: string | null;
+}) {
+  const { sample } = useStoryText();
+  return (
+    <p>
+      <output>
+        {value
+          ? sample("Added {{shape}}", { shape: value })
+          : sample("Choose a shape, then add it.")}
+      </output>
+    </p>
+  );
+}
 
 function SplitExample(args: SplitButtonProps) {
   const [lastAction, setLastAction] = useState<string | null>(null);
   return (
     <div>
       <SplitButton {...args} onAction={(value) => setLastAction(value)} />
-      <p>
-        <output>{lastAction ? `Added ${lastAction}` : "Choose a shape, then add it."}</output>
-      </p>
+      <LastAction value={lastAction} />
     </div>
   );
 }
@@ -18,6 +36,7 @@ function SplitExample(args: SplitButtonProps) {
 function ChangingOptionsExample(args: SplitButtonProps) {
   const [options, setOptions] = useState(args.options);
   const [lastAction, setLastAction] = useState<string | null>(null);
+  const { sample } = useStoryText();
   return (
     <div>
       <SplitButton {...args} options={options} onAction={setLastAction} />
@@ -28,17 +47,15 @@ function ChangingOptionsExample(args: SplitButtonProps) {
           setOptions((current) => current.filter((option) => option.value !== "circle"))
         }
       >
-        Remove Circle
+        {sample("Remove Circle")}
       </button>
       <button className="btn btn-sm" type="button" onClick={() => setOptions([])}>
-        Clear options
+        {sample("Clear options")}
       </button>
       <button className="btn btn-sm" type="button" onClick={() => setOptions(args.options)}>
-        Restore options
+        {sample("Restore options")}
       </button>
-      <p>
-        <output>{lastAction ? `Added ${lastAction}` : "Choose a shape, then add it."}</output>
-      </p>
+      <LastAction value={lastAction} />
     </div>
   );
 }
@@ -47,13 +64,13 @@ const meta = {
   title: "Shared/Controls/SplitButton",
   component: SplitButton,
   args: {
-    actionLabel: "Add element",
-    menuLabel: "Choose shape",
+    actionLabel: catalogText("editor.actions.addElement"),
+    menuLabel: sampleText("Choose shape"),
     value: "rect",
     options: [
-      { value: "rect", label: "Rectangle", icon: "Square" },
-      { value: "circle", label: "Circle", icon: "Circle" },
-      { value: "path", label: "Path", icon: "PenLine" },
+      { value: "rect", label: catalogText("editor.actions.shapes.rect"), icon: "Square" },
+      { value: "circle", label: catalogText("editor.actions.shapes.circle"), icon: "Circle" },
+      { value: "path", label: catalogText("editor.actions.shapes.path"), icon: "PenLine" },
     ],
   },
   argTypes: {

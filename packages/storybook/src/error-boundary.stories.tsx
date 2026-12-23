@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PreviewBoundary } from "@wm-asset-workflows/ui-components";
+import { SampleText } from "./story-text";
 
 function FailedPreview(): never {
   throw new Error("Example preview failure");
@@ -19,7 +20,9 @@ type Story = StoryObj<typeof meta>;
 export const Healthy: Story = {
   render: () => (
     <PreviewBoundary>
-      <p>The preview rendered successfully.</p>
+      <p>
+        <SampleText english="The preview rendered successfully." />
+      </p>
     </PreviewBoundary>
   ),
 };

@@ -25,10 +25,11 @@ export async function recordStoryReports(context) {
 
 /**
  * Waits for the a11y addon to report on the story open in `page` and returns a message for each
- * axe violation, a failed axe run or a missing report. With `parameters.a11y.test: "error"`, any
- * axe violation fails the report.
+ * axe violation, a failed axe run or a missing report, labelled with the story and `variant`, such
+ * as `dark theme` or `en-XA`. With `parameters.a11y.test: "error"`, any axe violation fails the
+ * report.
  */
-export async function storyAccessibilityFailures(page, storyId, theme) {
+export async function storyAccessibilityFailures(page, storyId, variant) {
   const handle = await page.waitForFunction((id) => {
     const event = window.__storyFinished[id];
     if (!event) return null;
@@ -48,7 +49,7 @@ export async function storyAccessibilityFailures(page, storyId, theme) {
       }));
   }, storyId);
   const reports = await handle.jsonValue();
-  const label = `${storyId} (${theme} theme)`;
+  const label = `${storyId} (${variant})`;
   if (reports.length === 0) return [`${label}: the a11y addon didn't report`];
   return reports
     .filter((report) => report.status === "failed")

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ResponsiveGrid } from "@wm-asset-workflows/ui-components";
+import { SampleText } from "./story-text";
 
 const meta = {
   id: "shared-responsivegrid",
@@ -10,7 +11,7 @@ const meta = {
     gap: "12px",
     children: Array.from({ length: 4 }, (_, index) => (
       <article key={index} style={{ padding: "1rem", border: "1px solid var(--wm-color-border)" }}>
-        Asset {index + 1}
+        <SampleText english={`Asset ${index + 1}`} />
       </article>
     )),
   },

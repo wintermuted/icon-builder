@@ -40,7 +40,8 @@ const meta = {
   render: (args) => (
     <button className="btn" type="button">
       <Icon {...args} />
-      <span>{args.name}</span>
+      {/* Lucide's name for the icon, which translators leave as it is. */}
+      <span translate="no">{args.name}</span>
     </button>
   ),
 } satisfies Meta<typeof Icon>;

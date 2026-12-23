@@ -11,7 +11,10 @@ function PreviewFailure({ error }: { error: Error }) {
           <h3>{t("components.errorBoundary.heading")}</h3>
         </div>
         <div className="card-body">
-          <p role="alert">{error.message}</p>
+          {/* The error's own message is diagnostic text from the code, which isn't translated. */}
+          <p role="alert" translate="no">
+            {error.message}
+          </p>
           <button type="button" className="btn btn-sm" onClick={() => window.location.reload()}>
             {t("components.errorBoundary.reload")}
           </button>

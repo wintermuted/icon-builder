@@ -7,6 +7,7 @@ export const components = {
   diagrams: {
     heading: "Markdown Diagram Specs",
     unavailable: "Diagrams unavailable: Mermaid failed to load. Reload the page to retry.",
+    renderFailed: "This diagram couldn't be rendered: <detail>{{error}}</detail>",
   },
   errorBoundary: {
     heading: "Preview failed",

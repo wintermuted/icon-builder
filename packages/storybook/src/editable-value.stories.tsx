@@ -6,10 +6,12 @@ import {
   FormField,
   type EditableValueProps,
 } from "@wm-asset-workflows/ui-components";
+import { catalogText, sampleText, useStoryText } from "./story-text";
 
 function Example(args: EditableValueProps) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(args.value);
+  const { t, sample } = useStoryText();
   return (
     <div style={{ width: 320, maxWidth: "100%" }}>
       <EditableValue {...args} value={value} onEdit={() => setEditing(true)} />
@@ -21,7 +23,7 @@ function Example(args: EditableValueProps) {
             setEditing(false);
           }}
         >
-          <FormField label="Value">
+          <FormField label={sample("Value")}>
             <input
               ref={(input) => input?.focus()}
               className="wm-input"
@@ -31,10 +33,10 @@ function Example(args: EditableValueProps) {
           </FormField>
           <ActionGroup>
             <button className="btn btn-sm" type="button" onClick={() => setEditing(false)}>
-              Cancel
+              {t("editor.cancel")}
             </button>
             <button className="btn btn-sm" type="submit">
-              Apply
+              {t("editor.apply")}
             </button>
           </ActionGroup>
         </form>
@@ -46,7 +48,13 @@ const meta = {
   id: "shared-editablevalue",
   title: "Shared/Controls/EditableValue",
   component: EditableValue,
-  args: { label: "ViewBox", value: "0 0 240 240", editLabel: "Edit ViewBox" },
+  args: {
+    label: catalogText("asset.analysis.viewBox"),
+    value: "0 0 240 240",
+    editLabel: catalogText("asset.analysis.editViewBox"),
+    // The value is the user's data, which translators leave as it is.
+    valueProps: { translate: "no" },
+  },
   argTypes: {
     onEdit: { control: false },
     valueProps: { control: false },
@@ -59,8 +67,8 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const LongValue: Story = {
   args: {
-    label: "Title",
+    label: sampleText("Title"),
     value: "A geometric mark with a deliberately long accessible title",
-    editLabel: "Edit title",
+    editLabel: sampleText("Edit title"),
   },
 };
