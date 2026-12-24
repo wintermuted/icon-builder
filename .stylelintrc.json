@@ -1,4 +1,5 @@
 {
   "extends": ["./.stylelintrc.i18n.json"],
+  "overrides": [{ "files": ["**/*.html"], "customSyntax": "postcss-html" }],
   "ignoreFiles": ["node_modules/**", ".nx/**", "dist/**", "outputs/**"]
 }

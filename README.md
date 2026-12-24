@@ -169,7 +169,7 @@ npm run test:toolchain  # Verify native CLI and Nx compiler API compatibility
 npm run test:preview    # Exercise React editing/navigation and Vite APIs without a build
 npm run test:a11y       # Run axe WCAG 2.2 AA checks on the preview pages (see Accessibility)
 npm run test:file-size  # Verify Oxlint's exact boundary (CI; invokes the linter)
-npm run lint            # Lint JavaScript/TypeScript with Oxlint, then CSS with Stylelint
+npm run lint            # Lint JavaScript/TypeScript with Oxlint, then CSS and HTML <style> blocks with Stylelint
 npm run lint:fix        # Apply safe Oxlint fixes
 npm run format          # Format supported source/config/docs with Oxfmt
 npm run format:check    # Check formatting without writing files
@@ -632,7 +632,7 @@ language means adding a catalog. No other language ships yet.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Text written directly in JSX, or a string literal in `alt`, `aria-label`, `title`, `placeholder` and similar attributes                                                           | `npm run lint`, through the shared `.oxlintrc.i18n.json` (`react/jsx-no-literals`)                           |
 | `toLocaleString()`, `toLocaleDateString()`, `toLocaleTimeString()` or an `Intl` formatter called without a locale, with `undefined` or `[]`, or with a hard-coded `en` or `en-US` | `npm run lint`, through `.oxlintrc.i18n.json` and `tools/i18n-plugin.mjs` (`wintermuted-i18n/active-locale`) |
-| Physical CSS that doesn't mirror in right-to-left locales, such as `margin-left`, `left`, `text-align: right` or `linear-gradient(to right, ...)`                                 | `npm run lint`, through Stylelint and the shared `.stylelintrc.i18n.json`                                    |
+| Physical CSS that doesn't mirror in right-to-left locales, such as `margin-left`, `left`, `text-align: right` or `linear-gradient(to right, ...)`                                 | `npm run lint`, through Stylelint and `.stylelintrc.i18n.json`, in CSS files and HTML `<style>` blocks       |
 | A `t()` key that isn't in the English catalog, or a locale whose keys, plural forms or `{{variables}}` don't match English                                                        | `packages/preview-app/test/catalogs.test.mjs`, in `npm run test:i18n`                                        |
 | A preview server error code with no catalog message, or a message that drops the values the server sends                                                                          | `packages/preview-app/test/server-errors.test.mjs`, in `npm run test:i18n`                                   |
 | A page with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                                      | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`                                   |
@@ -657,7 +657,8 @@ story ID, so `packages/storybook/.storybook/preview-head.html` marks that `<titl
 `.oxlintrc.i18n.json`, `tools/i18n-plugin.mjs`, `.stylelintrc.i18n.json`,
 `i18n/pseudo-locale.ts`, `i18n/catalog-check.ts` and `test/pseudo-locale-page.ts` are
 copied unchanged from corpo. Oxfmt skips them; don't edit them here. `.stylelintrc.json`
-extends the shared Stylelint configuration and skips build output. Tests and their
+extends the shared Stylelint configuration, reads HTML files with `postcss-html` so the
+landing page template's `<style>` is checked too, and skips build output. Tests and their
 fixtures (`*.test.tsx`) may contain literal English and format without a locale.
 Stories may too as far as lint goes, but the story check fails on any English they show in
 a pseudo-locale.
@@ -678,8 +679,8 @@ npm run storybook   # then pick a language from the Locale toolbar menu
   other toasts and states the page check doesn't open. Their text is in the catalog,
   but nothing fails if new text there isn't.
 - Keys built at runtime.
-- Physical positions set from script or in `style` attributes, such as the canvas guides
-  and handles. Stylelint reads only CSS files.
+- Physical positions set from script or in JSX `style` props, such as the canvas guides
+  and handles. Stylelint reads only CSS and HTML files.
 - A locale passed in a variable. The formatting lint can't tell whether it holds the
   active language.
 - Story states that need interaction, such as an open dialog, menu or popover, and
@@ -687,7 +688,6 @@ npm run storybook   # then pick a language from the Locale toolbar menu
   renders.
 - Choosing the landing page's language. The site root is always the source language,
   and nothing links between the languages' pages except their `hreflang` alternates.
-  Its inline styles aren't linted either, since Stylelint reads only CSS files.
 - The SVG assets, the generated PNGs, Mermaid diagram contents, and the spec text.
 - How real languages behave: their lengths, fonts, line breaking and plural rules.
   Before a public release, work through the standard's manual checklist in both
