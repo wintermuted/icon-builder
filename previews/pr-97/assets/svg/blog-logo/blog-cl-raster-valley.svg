@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Raster Valley</title>
+  <desc>Six sampled columns create a deep valley in their shared negative silhouette.</desc>
+  <path fill="#FFFFFF" d="M10 24h14v80H10Zm18 18h14v62H28Zm18 26h14v36H46Zm22 0h14v36H68Zm18-26h14v62H86Zm18-18h14v80h-14Z"/>
+</svg>
