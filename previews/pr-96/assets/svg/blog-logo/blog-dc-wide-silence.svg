@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Wide Silence</title>
-  <desc>A broad missing channel separates two bold circular segments, with one final short dropout below.</desc>
-  <defs><clipPath id="disc"><circle cx="64" cy="64" r="48"/></clipPath></defs>
-  <path fill="#FFFFFF" clip-path="url(#disc)" d="M16 16h96v32H16Zm0 62h96v12H16Zm0 20h50v14H16Zm62 0h34v14H78Z"/>
-</svg>
