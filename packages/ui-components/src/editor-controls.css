@@ -1,21 +1,40 @@
+/* The label wraps onto its own line only when the controls can't fit beside it, even with the
+   slider at its narrowest. */
 .wm-range-number-control {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem;
+  max-width: 100%;
   color: var(--wm-color-text-muted);
 }
 
+/* The flex basis is the narrowest the controls get: both buttons, the number field, the slider at
+   its minimum and the gaps between them. A label too long to fit beside that wraps above it. */
+.wm-range-number-inputs {
+  display: inline-flex;
+  flex: 1 1 calc(2 * 1.8rem + 4.75rem + 3rem + 3 * 0.3rem);
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
 .wm-range-number-control input {
-  width: 3.7rem;
+  flex: none;
+  /* Wide enough to show a value such as 0.55 beside the spin buttons with the theme's padding. */
+  width: 4.75rem;
   min-width: 0;
 }
 
 .wm-range-number-control input[type="range"] {
+  flex: 1 1 7rem;
   width: 7rem;
+  min-width: 3rem;
 }
 
 .wm-range-number-control button {
   display: inline-grid;
+  flex: none;
   width: 1.8rem;
   height: 1.8rem;
   padding: 0;
@@ -104,8 +123,14 @@
   outline-offset: -2px;
 }
 
+/* The browser's popover style sets `inset: 0`. A fixed box with both `left` and `right` set keeps
+   `right` in right-to-left text, which would pin the popover to the window's edge, so position()
+   sets `top` and `left` against an `auto` inset. A `max-content` width, capped at the window by the
+   inline `max-width`, keeps the popover's size from depending on where position() puts it. */
 .wm-anchored-popover {
   position: fixed;
+  inset: auto;
+  width: max-content;
   box-sizing: border-box;
   margin: 0;
   padding: 0.55rem;

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 
 export async function verifyEditorControlInteractions(page, base) {
-  const open = async (id) => {
-    await page.goto(`${base}iframe.html?id=${id}&viewMode=story`);
+  const open = async (id, lng) => {
+    await page.goto(`${base}iframe.html?id=${id}&viewMode=story${lng ? `&lng=${lng}` : ""}`);
     await page.locator("#storybook-root > *").first().waitFor();
   };
   const numericValue = (label, value) =>
@@ -16,6 +16,10 @@ export async function verifyEditorControlInteractions(page, base) {
   const range = page.getByRole("slider", { name: "Opacity", exact: true });
   await number.fill("0.29");
   await numericValue("Opacity", "0.29");
+  // The number field shows a two-decimal value in full beside its spin buttons.
+  await number.hover();
+  const field = await number.evaluate((input) => [input.scrollWidth, input.clientWidth]);
+  assert.ok(field[0] <= field[1], `The number field shows ${field[0]}px of text in ${field[1]}px`);
   await page.getByRole("button", { name: "Increase Opacity", exact: true }).click();
   await numericValue("Opacity", "0.3");
   assert.equal(await range.inputValue(), "0.3");
@@ -80,6 +84,56 @@ export async function verifyEditorControlInteractions(page, base) {
     );
     assert.equal(await trigger.getAttribute("aria-expanded"), "false");
   }
+
+  const openPopover = async (lng) => {
+    await open("shared-anchoredpopover--default", lng);
+    await page.locator("button[popovertarget]").click();
+    await page.locator(".wm-anchored-popover:popover-open").waitFor();
+    await page.waitForFunction(() => document.querySelector(".wm-anchored-popover").style.left);
+  };
+  // The popover lines up with its button's start edge: its left edge in left-to-right text and its
+  // right edge in right-to-left text.
+  for (const [lng, edge] of [
+    ["en", "left"],
+    ["en-Arab", "right"],
+  ]) {
+    await openPopover(lng);
+    const gap = await page.evaluate(
+      (edge) =>
+        document.querySelector(".wm-anchored-popover").getBoundingClientRect()[edge] -
+        document.querySelector("button[popovertarget]").getBoundingClientRect()[edge],
+      edge,
+    );
+    assert.ok(Math.abs(gap) <= 1, `The popover's ${edge} edge is ${gap}px from its button's in ${lng}`);
+  }
+  // In a 320px window the opacity control fits inside its popover's padding, in a longer language too.
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const lng of ["en", "en-XA", "en-Arab"]) {
+    await openPopover(lng);
+    const overflow = await page.evaluate(() => {
+      const panel = document.querySelector(".wm-anchored-popover");
+      const style = getComputedStyle(panel);
+      const box = panel.getBoundingClientRect();
+      const start = box.left + panel.clientLeft + parseFloat(style.paddingInlineStart);
+      const end = box.right - panel.clientLeft - parseFloat(style.paddingInlineEnd);
+      return [panel, ...panel.querySelectorAll("button, input")]
+        .filter((node) => {
+          const { left, right } = node.getBoundingClientRect();
+          return node === panel
+            ? panel.scrollWidth > panel.clientWidth
+            : left < start - 0.5 || right > end + 0.5;
+        })
+        .map((node) => node.getAttribute("aria-label") ?? "the popover scrolls sideways");
+    });
+    assert.deepEqual(overflow, [], `The opacity control fits its popover at 320px in ${lng}`);
+    for (const story of ["default", "disabled"]) {
+      await open(`shared-rangenumbercontrol--${story}`, lng);
+      const width = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+      assert.ok(width[0] <= width[1], `The ${story} range control scrolls sideways at 320px in ${lng}`);
+    }
+  }
+  await page.setViewportSize(viewport);
 
   await open("shared-splitbutton--default");
   const menu = page.getByLabel("Choose shape", { exact: true });

@@ -52,8 +52,8 @@ const meta = {
     label: catalogText("asset.analysis.viewBox"),
     value: "0 0 240 240",
     editLabel: catalogText("asset.analysis.editViewBox"),
-    // The value is the user's data, which translators leave as it is.
-    valueProps: { translate: "no" },
+    // The value is the user's data, which translators leave as it is and which keeps its own direction.
+    valueProps: { translate: "no", dir: "auto" },
   },
   argTypes: {
     onEdit: { control: false },

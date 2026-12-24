@@ -12,7 +12,7 @@ function PopoverExample({ edge = false, ...args }: AnchoredPopoverProps & { edge
   const id = useId();
   const { sample } = useStoryText();
   return (
-    <div style={edge ? { position: "fixed", bottom: 8, right: 8 } : undefined}>
+    <div style={edge ? { position: "fixed", insetBlockEnd: 8, insetInlineEnd: 8 } : undefined}>
       <button
         className="btn btn-sm"
         ref={anchor}

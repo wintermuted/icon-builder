@@ -142,47 +142,50 @@ export function RangeNumberControl({
       onKeyDown={stopPropagation ? (event) => event.stopPropagation() : undefined}
     >
       <span>{label}</span>
-      <button
-        type="button"
-        aria-label={decreaseName}
-        disabled={disabled || readOnly}
-        onClick={() => move(-1)}
-      >
-        <Icon name="Minus" />
-      </button>
-      <input
-        {...rangeProps}
-        {...shared}
-        ref={slider}
-        type="range"
-        aria-label={label}
-        className={`wm-range-number-slider ${sliderClass}`}
-        disabled={disabled || readOnly}
-        onChange={(event) => {
-          sliderChange?.(event);
-          if (!event.defaultPrevented) update(event.currentTarget.valueAsNumber);
-        }}
-      />
-      <input
-        {...numberProps}
-        {...shared}
-        ref={number}
-        type="number"
-        aria-label={inputLabel}
-        className={`wm-range-number-input ${numberClass}`}
-        onChange={(event) => {
-          numberChange?.(event);
-          if (!event.defaultPrevented) update(event.currentTarget.valueAsNumber);
-        }}
-      />
-      <button
-        type="button"
-        aria-label={increaseName}
-        disabled={disabled || readOnly}
-        onClick={() => move(1)}
-      >
-        <Icon name="Plus" />
-      </button>
+      {/* Kept on one line, so when the row doesn't fit, the label wraps rather than a button. */}
+      <span className="wm-range-number-inputs">
+        <button
+          type="button"
+          aria-label={decreaseName}
+          disabled={disabled || readOnly}
+          onClick={() => move(-1)}
+        >
+          <Icon name="Minus" />
+        </button>
+        <input
+          {...rangeProps}
+          {...shared}
+          ref={slider}
+          type="range"
+          aria-label={label}
+          className={`wm-range-number-slider ${sliderClass}`}
+          disabled={disabled || readOnly}
+          onChange={(event) => {
+            sliderChange?.(event);
+            if (!event.defaultPrevented) update(event.currentTarget.valueAsNumber);
+          }}
+        />
+        <input
+          {...numberProps}
+          {...shared}
+          ref={number}
+          type="number"
+          aria-label={inputLabel}
+          className={`wm-range-number-input ${numberClass}`}
+          onChange={(event) => {
+            numberChange?.(event);
+            if (!event.defaultPrevented) update(event.currentTarget.valueAsNumber);
+          }}
+        />
+        <button
+          type="button"
+          aria-label={increaseName}
+          disabled={disabled || readOnly}
+          onClick={() => move(1)}
+        >
+          <Icon name="Plus" />
+        </button>
+      </span>
     </span>
   );
 }
