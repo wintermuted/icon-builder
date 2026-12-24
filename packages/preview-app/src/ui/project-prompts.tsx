@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { normalizeProjectPrompt, showToast, slugify } from "../app-shell.js";
+import { errorMessage, LocalizedError } from "../server-errors.js";
 import { matchesAssetSearch, resolveAssetPath } from "../project/model.js";
 import {
   Icon,
@@ -78,14 +79,20 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
       const saved = localStorage.getItem(favoritesKey);
       const ids: unknown = saved === null ? [] : JSON.parse(saved);
       if (!Array.isArray(ids) || !ids.every((id): id is string => typeof id === "string")) {
-        throw new Error(t("prompts.favoritesInvalid"));
+        throw new LocalizedError(t("prompts.favoritesInvalid"));
       }
       return { ids, error: "" };
     } catch (error) {
       return {
         ids: [],
         error: t("prompts.favoritesLoadFailed", {
-          message: error instanceof Error ? error.message : String(error),
+          // JSON.parse's error means the saved value isn't a list; anything else came from storage.
+          message: errorMessage(
+            error,
+            error instanceof SyntaxError
+              ? t("prompts.favoritesInvalid")
+              : t("prompts.storageUnavailable"),
+          ),
         }),
       };
     }
@@ -179,7 +186,7 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
       setFavorites({
         ...favorites,
         error: t("prompts.favoritesSaveFailed", {
-          message: error instanceof Error ? error.message : String(error),
+          message: errorMessage(error, t("prompts.storageUnavailable")),
         }),
       });
     }

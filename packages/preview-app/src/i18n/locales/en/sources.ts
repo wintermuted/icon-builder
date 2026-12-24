@@ -22,6 +22,7 @@ export default {
   imageName: "Image name",
   selectSwatch: "Select {{color}} as a project favorite; {{percentage}} of image",
   removeSwatch: "Remove {{color}} as a project favorite; {{percentage}} of image",
+  swatchTitle: "{{color}}, {{percentage}} of image",
   favoriteAdded: "{{color}} added to project favorites.",
   favoriteRemoved: "{{color}} removed from project favorites.",
   uploading_one: "Uploading {{count, number}} image...",

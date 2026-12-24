@@ -11,7 +11,7 @@ import {
   ResourceLinkList,
   StatusMessage,
 } from "@wm-asset-workflows/ui-components";
-import { readServerResponse } from "../server-errors.js";
+import { errorMessage, fetchServer, readServerResponse } from "../server-errors.js";
 
 /** The manifest's repository-relative path. */
 const manifestPath = "manifests/assets.json";
@@ -60,7 +60,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/~scaffold", {
+      const response = await fetchServer("/~scaffold", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: submittedName, slug: directory }),
@@ -70,7 +70,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
       setSlug(directory);
       setResult(value);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorMessage(reason, t("newProject.scaffoldFailed")));
     } finally {
       setBusy(false);
     }

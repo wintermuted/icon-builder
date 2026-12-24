@@ -4,6 +4,9 @@ export default {
   productName: "Icon Builder",
   loading: "Loading preview...",
   loadFailed: "Preview failed",
+  fileMissing: "Couldn't load {{path}}. The server responded with status {{status}}.",
+  fileInvalid: "{{path}} isn't valid JSON.",
+  loadFailedDetail: "The preview couldn't load its data.",
   brandMarkAlt: "Wintermuted mark",
   primaryNavigation: "Primary navigation",
   nav: {
@@ -28,10 +31,12 @@ export default {
     recoveredConflict:
       "Recovered draft conflicts with disk changes. Copy the draft before discarding it.",
     requestFailed: "Canvas request failed ({{status}}).",
+    actionFailed: "The canvas couldn't finish that action. Keep this panel open and try again.",
     waitToSave: "Wait for the canvas to reconnect or finish writing.",
     copyRecovery: "Copy recovery SVG",
     noSvg: "No SVG is available to copy.",
     recoveryCopied: "Copied the in-memory SVG. Keep it safe before reopening the canvas.",
-    recoveryCopyFailed: "Could not copy recovery SVG: {{message}}",
+    recoveryCopyFailed:
+      "Couldn't copy the recovery SVG. Allow clipboard access for this page, then try again.",
   },
 };

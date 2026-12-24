@@ -10,6 +10,7 @@ import {
   discardCanvasDraft,
 } from "../copilot-canvas.js";
 import { showToast } from "../app-shell.js";
+import { errorMessage } from "../server-errors.js";
 import { AnalysisPanel, LayerPanel } from "./editor-panels.js";
 import {
   ActionGroup,
@@ -37,7 +38,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
           if (!cancelled && prepared) renderAssetDetail(assetId, presentation);
         })
         .catch((error) => {
-          if (!cancelled) setFailure(error.message);
+          if (!cancelled) setFailure(errorMessage(error, t("asset.prepareFailed")));
         });
     } else renderAssetDetail(assetId, presentation);
     return () => {
@@ -87,7 +88,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
                       void navigator.clipboard
                         .writeText(new XMLSerializer().serializeToString(svg))
                         .then(() => showToast(t("asset.copiedSvg")))
-                        .catch((error) => showToast(error.message));
+                        .catch(() => showToast(t("asset.copySvgFailed")));
                   }}
                 >
                   {t("asset.copySvg")}
@@ -96,7 +97,9 @@ export function AssetPage({ assetId }: { assetId: string }) {
                   type="button"
                   className="btn btn-sm"
                   onClick={() => {
-                    void discardCanvasDraft().catch((error) => showToast(error.message));
+                    void discardCanvasDraft().catch((error) =>
+                      showToast(errorMessage(error, t("asset.discardFailed"))),
+                    );
                   }}
                 >
                   {t("asset.discardDraft")}

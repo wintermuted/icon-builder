@@ -35,7 +35,12 @@ const project = {
         kind: "image",
         src: "assets/svg/steering.svg",
         title: "Reference",
-        palette: [{ hex: "#445566", percentage: 40 }],
+        // A color with letters, so the pseudo-locale check sees whether the swatch's title is
+        // localized; one without letters looks the same in every language.
+        palette: [
+          { hex: "#445566", percentage: 40 },
+          { hex: "#A1B2C3", percentage: 25 },
+        ],
       },
     ],
   },

@@ -1,4 +1,7 @@
-/** The English text for each preview server error code, keyed by the code in camelCase. */
+/**
+ * The English text for each preview server error code, keyed by the code in camelCase, and for a
+ * request that couldn't reach the server.
+ */
 export default {
   serverError: "The preview server couldn't finish the request. Check its log for details.",
   invalidJson: "The preview server couldn't read the request.",
@@ -45,4 +48,5 @@ export default {
   tagNotFound: "That tag is no longer in this project.",
   duplicateCollection: "A collection named {{name}} already exists in this project.",
   duplicateTag: "A tag named {{name}} already exists in this project.",
+  unreachable: "Couldn't reach the preview server. Check that it's running, then try again.",
 };

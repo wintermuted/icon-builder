@@ -13,6 +13,7 @@ export default {
   favoritesInvalid: "Saved favorites are not a list of asset IDs.",
   favoritesLoadFailed: "Unable to load asset favorites: {{message}}",
   favoritesSaveFailed: "Unable to save asset favorites: {{message}}",
+  storageUnavailable: "The browser's storage for this page is full or turned off.",
   favoritesNoMatch: "No favorites match these filters.",
   favoritesEmpty: "Use the star on any asset to add it here.",
   taggedAssets: "Tagged Assets",

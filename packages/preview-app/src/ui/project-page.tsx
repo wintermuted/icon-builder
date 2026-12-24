@@ -9,6 +9,7 @@ import {
   resolveSlotPreview,
 } from "../project/model.js";
 import { showToast } from "../app-shell.js";
+import { errorMessage } from "../server-errors.js";
 import { compareText } from "../i18n/format.js";
 import {
   EmptyState,
@@ -47,7 +48,7 @@ export function ProjectPage({ projectName }: { projectName: string }) {
     try {
       await updateColor(color, false, steer.customColors.includes(color));
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error));
+      setStatus(errorMessage(error, t("project.favoriteColorFailed")));
     }
   };
   return (
@@ -181,7 +182,7 @@ export function ProjectPage({ projectName }: { projectName: string }) {
                           setStatus("");
                           showToast(t("project.colorAdded", { color: customColor.toUpperCase() }));
                         } catch (error) {
-                          setStatus(error instanceof Error ? error.message : String(error));
+                          setStatus(errorMessage(error, t("project.favoriteColorFailed")));
                         } finally {
                           setBusy(false);
                         }
