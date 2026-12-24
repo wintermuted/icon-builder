@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 128" role="img" aria-labelledby="title">
+  <title id="title">Facet Grotesk</title>
+  <desc>Lowercase wintermuted uses solid chamfered silhouettes and crisp open counters.</desc>
+  <defs>
+    <path id="w" d="M0 46h12l8 34 12-24 12 24 8-34h12L52 98H40L32 80 24 98H12Z"/>
+    <path id="i" d="M0 48h12v48H0Zm0-22h12v12H0Z"/>
+    <path id="n" d="M0 96V48h30l14 14v34H32V66l-6-6H12v36Z"/>
+    <path id="t" d="M10 24h12v24h14v12H22v22l4 4h10v10H20L10 86V60H0V48h10Z"/>
+    <path id="e" fill-rule="evenodd" d="M44 84v12H14L0 82V62l14-14h30v30H12l6 6ZM12 66h20v-8H20Z"/>
+    <path id="r" d="M0 96V48h30l10 10-8 8-8-6H12v36Z"/>
+    <path id="m" d="M0 96V48h24l10 10 10-10h24v48H56V60h-8l-8 8v28H28V68l-8-8h-8v36Z"/>
+    <path id="u" d="M0 48h12v30l6 6h14V48h12v48H14L0 82Z"/>
+    <path id="d" fill-rule="evenodd" d="M32 24h12v72H14L0 82V62l14-14h18Zm0 36H18l-6 6v12l6 6h14Z"/>
+  </defs>
+  <g fill="#FFFFFF">
+    <use href="#w" x="20"/><use href="#i" x="96"/><use href="#n" x="120"/>
+    <use href="#t" x="176"/><use href="#e" x="224"/><use href="#r" x="280"/>
+    <use href="#m" x="328"/><use href="#u" x="408"/><use href="#t" x="464"/>
+    <use href="#e" x="512"/><use href="#d" x="568"/>
+  </g>
+</svg>
