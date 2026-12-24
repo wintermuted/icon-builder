@@ -23,6 +23,7 @@ html {
 .app-footer-inner {
   display: flex;
   box-sizing: border-box;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   width: 100%;
@@ -46,7 +47,9 @@ html {
   font-size: 0.72rem;
 }
 
+/* ui-theme makes topbar actions full width and unshrinkable on phones, which widened every page. */
 .app-footer-actions {
+  width: auto;
   margin-inline-start: 0;
 }
 
@@ -2593,10 +2596,20 @@ button.asset-layer-number {
   box-shadow: var(--wm-shadow-sm);
   opacity: 0;
   pointer-events: none;
+  /* The bottom inline-start corner, which sits on the chip; mirrored below for right to left. */
+  transform-origin: 0 100%;
   transition:
     opacity 120ms ease,
-    transform 120ms ease;
+    transform 120ms ease,
+    scale 0s 120ms;
   transform: translateY(0.2rem);
+  /* A hidden tooltip near the end of a row would otherwise widen the page on phones. Scaling it
+     to nothing removes it from the page's width while its links stay focusable. */
+  scale: 0;
+}
+
+[dir="rtl"] .project-icon-color-tooltip {
+  transform-origin: 100% 100%;
 }
 
 /* Invisible bridge spanning the gap between the chip and the popover so the pointer
@@ -2614,6 +2627,8 @@ button.asset-layer-number {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
+  scale: 1;
+  transition-delay: 0s;
 }
 
 .project-icon-color-tooltip-heading {
