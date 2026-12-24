@@ -1,6 +1,9 @@
 /* The label wraps onto its own line only when the controls can't fit beside it, even with the
    slider at its narrowest. */
 .wm-range-number-control {
+  /* The number field's width: four characters, such as 0.55, measured in `ch` so they fit in
+     whatever font the browser uses, plus the field's padding, border and spin buttons. */
+  --wm-range-number-width: calc(4ch + 2 * 0.45rem + 2px + 1.25rem);
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -13,7 +16,7 @@
    its minimum and the gaps between them. A label too long to fit beside that wraps above it. */
 .wm-range-number-inputs {
   display: inline-flex;
-  flex: 1 1 calc(2 * 1.8rem + 4.75rem + 3rem + 3 * 0.3rem);
+  flex: 1 1 calc(2 * 1.8rem + var(--wm-range-number-width) + 3rem + 3 * 0.3rem);
   align-items: center;
   gap: 0.3rem;
   min-width: 0;
@@ -21,9 +24,13 @@
 
 .wm-range-number-control input {
   flex: none;
-  /* Wide enough to show a value such as 0.55 beside the spin buttons with the theme's padding. */
-  width: 4.75rem;
   min-width: 0;
+}
+
+.wm-range-number-control input[type="number"] {
+  box-sizing: border-box;
+  width: var(--wm-range-number-width);
+  padding-inline: 0.45rem;
 }
 
 .wm-range-number-control input[type="range"] {

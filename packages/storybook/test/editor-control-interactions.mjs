@@ -104,7 +104,10 @@ export async function verifyEditorControlInteractions(page, base) {
         document.querySelector("button[popovertarget]").getBoundingClientRect()[edge],
       edge,
     );
-    assert.ok(Math.abs(gap) <= 1, `The popover's ${edge} edge is ${gap}px from its button's in ${lng}`);
+    assert.ok(
+      Math.abs(gap) <= 1,
+      `The popover's ${edge} edge is ${gap}px from its button's in ${lng}`,
+    );
   }
   // In a 320px window the opacity control fits inside its popover's padding, in a longer language too.
   const viewport = page.viewportSize();
@@ -130,7 +133,10 @@ export async function verifyEditorControlInteractions(page, base) {
     for (const story of ["default", "disabled"]) {
       await open(`shared-rangenumbercontrol--${story}`, lng);
       const width = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
-      assert.ok(width[0] <= width[1], `The ${story} range control scrolls sideways at 320px in ${lng}`);
+      assert.ok(
+        width[0] <= width[1],
+        `The ${story} range control scrolls sideways at 320px in ${lng}`,
+      );
     }
   }
   await page.setViewportSize(viewport);
