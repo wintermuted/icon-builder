@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Muted W - a sharp monogram interrupted by a silent channel</title>
-  <defs>
-    <clipPath id="signal-break">
-      <path d="M0 0h128v59H0Zm0 68h128v60H0Z"/>
-    </clipPath>
-  </defs>
-  <path fill="#FFFFFF" clip-path="url(#signal-break)" d="M8 24h22l16 46 12-32h12l12 32 16-46h22l-28 80H76L64 76l-12 28H36Z"/>
-</svg>

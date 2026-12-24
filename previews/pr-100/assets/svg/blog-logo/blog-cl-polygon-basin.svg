@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Polygon Basin</title>
-  <desc>An irregular triangulated terrain surrounds a central triangular basin.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" d="m64 12 48 28-6 54-50 20-42-46Zm0 0-20 40 38 8 30-20M14 68l30-16 12 62m26-54 24 34M44 52l20 34 18-26M64 86l-8 28"/>
-</svg>
