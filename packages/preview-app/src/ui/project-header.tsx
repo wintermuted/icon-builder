@@ -8,7 +8,7 @@ import {
   InlineRename,
   PageHeader,
 } from "@wm-asset-workflows/ui-components";
-import { readServerResponse } from "../server-errors.js";
+import { errorMessage, fetchServer, readServerResponse } from "../server-errors.js";
 
 /**
  * Shows the project page title with back, rename and deep-link actions.
@@ -28,7 +28,7 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
     setBusy(true);
     setStatus(t("project.header.renaming"));
     try {
-      const response = await fetch("/~project", {
+      const response = await fetchServer("/~project", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project: name, name: value.trim() }),
@@ -37,7 +37,7 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
       window.location.hash = projectRouteHref(result.name).slice(1);
       window.location.reload();
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error));
+      setStatus(errorMessage(error, t("project.header.renameFailed")));
       setBusy(false);
     }
   };

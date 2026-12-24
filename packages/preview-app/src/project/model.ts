@@ -2,7 +2,7 @@ import { appState } from "../app-state.js";
 import i18n from "../i18n/config.js";
 import { compareText } from "../i18n/format.js";
 import type { Asset } from "../types.js";
-import { readServerResponse } from "../server-errors.js";
+import { fetchServer, readServerResponse } from "../server-errors.js";
 import { UNASSIGNED_PROJECT, assetProjectKey } from "../../../preview-server/src/projects.js";
 
 /** Returns whether an asset's label or ID contains a search query, ignoring case and padding. */
@@ -124,10 +124,11 @@ export function normalizeProjectSteer(projectName) {
  * for colors not in its palette sources. Defaults to `false`.
  * @returns A promise for the server's response, with the updated `favoriteColors` and
  * `customColors`.
- * @throws `Error` if the server rejects the update, for example for a color the project can't use.
+ * @throws `LocalizedError` if the server can't be reached or rejects the update, for example for a
+ * color the project can't use.
  */
 export async function updateProjectFavoriteColor(project, color, selected, custom = false) {
-  const response = await fetch("/~project-color", {
+  const response = await fetchServer("/~project-color", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ project, color, selected, custom }),

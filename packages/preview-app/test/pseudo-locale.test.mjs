@@ -34,6 +34,18 @@ const states = [
     },
   },
   {
+    name: "new project error",
+    route: "home",
+    async open(page) {
+      // The network fails, so the error is the app's, not the server's.
+      await page.route("**/~scaffold", (route) => route.abort("internetdisconnected"));
+      await page.locator("#new-project-btn").click();
+      await page.locator("#np-name").fill("Offline project");
+      await page.locator("#np-form [type=submit]").click();
+      await page.locator("#np-error").filter({ hasText: /\S/ }).waitFor();
+    },
+  },
+  {
     name: "asset organization dialog",
     route: "project",
     async open(page) {
@@ -109,6 +121,23 @@ const states = [
       await select.nth(1).check();
       await page.locator(".asset-layer-combine-button").click();
       await page.locator("#app-toast").filter({ hasText: /\S/ }).waitFor();
+    },
+  },
+  {
+    name: "save failure toast",
+    route: "asset editor",
+    async open(page) {
+      // The network fails, so the error is the app's, not the server's.
+      await page.route("**/~asset", (route) => route.abort("internetdisconnected"));
+      const toast = page.locator("#app-toast");
+      await page.locator(".asset-layer-add-button").click();
+      await toast.filter({ hasText: /\S/ }).waitFor();
+      const added = await toast.textContent();
+      await page.locator("#asset-save-button").click();
+      await page.waitForFunction(
+        (text) => !["", text].includes(document.querySelector("#app-toast")?.textContent ?? ""),
+        added,
+      );
     },
   },
 ];
@@ -189,6 +218,23 @@ for (const locale of locales) {
       }
     });
   }
+}
+
+// The page the preview shows when it can't load its data: here the network fails, so the message is
+// the app's rather than the browser's.
+for (const locale of locales) {
+  test(`load failure is fully localized and fits in ${locale}`, async () => {
+    const { context, page } = await openPage();
+    try {
+      await page.route("**/manifests/assets.json", (route) => route.abort("internetdisconnected"));
+      await expectPseudoLocalized(page, "./#logos", {
+        locale,
+        ready: () => page.getByRole("alert").filter({ hasText: /\S/ }).waitFor(),
+      });
+    } finally {
+      await context.close();
+    }
+  });
 }
 
 // The minifier can rewrite :dir(rtl) as a :lang() list that leaves out en-Arab, so check that a

@@ -9,7 +9,7 @@ import {
   assetSourceSizeEdits,
   assetGroupEdits,
 } from "./svg/editor-state.js";
-import { readServerResponse } from "./server-errors.js";
+import { errorMessage, fetchServer, LocalizedError, readServerResponse } from "./server-errors.js";
 
 /** Whether the preview runs as the Copilot canvas panel, set by the `canvas=1` query parameter. */
 export const isCopilotCanvas = new URLSearchParams(location.search).get("canvas") === "1";
@@ -73,11 +73,11 @@ function syncFreeze() {
  * @param path - The server path.
  * @param input - The JSON body. When left out, sends a `GET` instead of a `POST`.
  * @returns The parsed response body.
- * @throws `Error` with the localized message for the server's error code if the response status
- *   is not OK.
+ * @throws `LocalizedError` if the server can't be reached, or with the message for the server's
+ *   error code if the response status is not OK.
  */
 async function request(path: string, input?: object) {
-  const response = await fetch(
+  const response = await fetchServer(
     path,
     input
       ? {
@@ -145,8 +145,8 @@ async function writeDrafts() {
       if (activeId === input.id && !saving) status(i18n.t("app.copilotCanvas.draftPreserved"));
     } catch (error) {
       lastSnapshot = undefined;
-      draftFailure = error.message;
-      status(i18n.t("app.copilotCanvas.draftFailed", { message: error.message }), true);
+      draftFailure = errorMessage(error, i18n.t("app.copilotCanvas.actionFailed"));
+      status(i18n.t("app.copilotCanvas.draftFailed", { message: draftFailure }), true);
     }
   }
 }
@@ -182,7 +182,7 @@ export async function prepareCanvasAsset(id: string) {
   snapshot();
   return queueAsset(async () => {
     await flushDrafts();
-    if (draftFailure) throw new Error(draftFailure);
+    if (draftFailure) throw new LocalizedError(draftFailure);
     if (version !== assetVersion) return false;
     const data = await request(`/~canvas/asset?id=${encodeURIComponent(id)}`);
     if (version !== assetVersion) {
@@ -226,8 +226,8 @@ export function releaseCanvasAsset() {
     await flushDrafts();
     if (id) await request("/~canvas/release", { id });
   }).catch((error) => {
-    draftFailure = error.message;
-    status(error.message, true);
+    draftFailure = errorMessage(error, i18n.t("app.copilotCanvas.actionFailed"));
+    status(draftFailure, true);
   });
 }
 
@@ -246,14 +246,15 @@ export async function saveCanvasAsset(
   serialize: () => string,
   onSaved: (result: { source: string; revision: string }) => void,
 ) {
-  if (saving || preparing || !connected) throw new Error(i18n.t("app.copilotCanvas.waitToSave"));
+  if (saving || preparing || !connected)
+    throw new LocalizedError(i18n.t("app.copilotCanvas.waitToSave"));
   freeze(true);
   snapshot();
   saving = true;
   try {
     const svg = serialize();
     await flushDrafts();
-    if (draftFailure) throw new Error(draftFailure);
+    if (draftFailure) throw new LocalizedError(draftFailure);
     const result = await request("/~asset", { id, svg, expectedRevision: revisions.get(id) });
     revisions.set(id, result.revision);
     sources.set(appState.assetById.get(id).source, svg);
@@ -298,9 +299,7 @@ export function initializeCopilotCanvas() {
     void navigator.clipboard
       .writeText(new XMLSerializer().serializeToString(svg))
       .then(() => status(i18n.t("app.copilotCanvas.recoveryCopied")))
-      .catch((error) =>
-        status(i18n.t("app.copilotCanvas.recoveryCopyFailed", { message: error.message }), true),
-      );
+      .catch(() => status(i18n.t("app.copilotCanvas.recoveryCopyFailed"), true));
   };
   notice.append(statusText, recovery);
   document.body.append(notice);
@@ -377,7 +376,9 @@ export function initializeCopilotCanvas() {
             clean: !draftFailure && (data.saving || assetModified.size === 0),
           });
         })
-        .catch((error) => status(error.message, true));
+        .catch((error) =>
+          status(errorMessage(error, i18n.t("app.copilotCanvas.actionFailed")), true),
+        );
     } else if (data.type === "release") {
       preparing = false;
       syncFreeze();

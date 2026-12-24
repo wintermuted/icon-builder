@@ -80,16 +80,49 @@ export function serverErrorMessage(body: unknown, fallback: string): string {
 }
 
 /**
+ * An error whose message is already in the reader's language, so the app can show it as it is.
+ *
+ * Other errors, such as `fetch`'s `TypeError` or `JSON.parse`'s `SyntaxError`, carry the
+ * browser's English text, so {@link errorMessage} replaces them with a catalog message.
+ */
+export class LocalizedError extends Error {}
+
+/**
+ * Returns the message to show, in the active language, for an action that failed.
+ *
+ * @param error - What the action threw or rejected with.
+ * @param fallback - The catalog message for the action, used unless `error` is a
+ *   {@link LocalizedError}.
+ */
+export function errorMessage(error: unknown, fallback: string) {
+  return error instanceof LocalizedError ? error.message : fallback;
+}
+
+/**
+ * Sends a request like `fetch`, reporting a failure to reach the server in the active language.
+ *
+ * @returns The response, whatever its status.
+ * @throws `LocalizedError` saying the preview server couldn't be reached if no response arrives,
+ *   for example because the server stopped or the browser is offline.
+ */
+export async function fetchServer(input: RequestInfo | URL, init?: RequestInit) {
+  try {
+    return await fetch(input, init);
+  } catch {
+    throw new LocalizedError(i18n.t("serverErrors.unreachable"));
+  }
+}
+
+/**
  * Reads a preview server response as JSON.
  *
  * @param response - The response to read.
  * @param fallback - The message to use when a failed response has no code this app knows.
  * @returns The parsed body of a successful response.
- * @throws `Error` with the localized message for the response's error code if its status isn't
- *   OK.
+ * @throws `LocalizedError` with the message for the response's error code if its status isn't OK.
  */
 export async function readServerResponse(response: Response, fallback: string) {
   const body = await response.json().catch(() => undefined);
-  if (!response.ok) throw new Error(serverErrorMessage(body, fallback));
+  if (!response.ok) throw new LocalizedError(serverErrorMessage(body, fallback));
   return body;
 }

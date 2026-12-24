@@ -22,6 +22,7 @@ import { PreviewApp } from "./ui/shell.js";
 import { PreviewBoundary } from "@wm-asset-workflows/ui-components";
 import { appState } from "./app-state.js";
 import { loadJson } from "./app-shell.js";
+import { errorMessage } from "./server-errors.js";
 import "@wintermuted/ui-theme/index.css";
 import "@wm-asset-workflows/ui-components/styles.css";
 import "../../../preview/styles.css";
@@ -91,7 +92,7 @@ Promise.all([loadJson("../manifests/assets.json"), loadJson("./spec-index.json")
             <h3>{i18n.t("app.loadFailed")}</h3>
           </div>
           <div className="card-body">
-            <p role="alert">{error instanceof Error ? error.message : String(error)}</p>
+            <p role="alert">{errorMessage(error, i18n.t("app.loadFailedDetail"))}</p>
           </div>
         </section>
       </main>,

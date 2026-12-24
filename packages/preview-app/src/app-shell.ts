@@ -1,14 +1,23 @@
+import i18n from "./i18n/config.js";
+import { fetchServer, LocalizedError } from "./server-errors.js";
+
 /**
  * Fetches a JSON file and parses it.
  *
  * @param path - The URL to fetch, relative to the current page.
  * @returns The parsed JSON body.
- * @throws `Error` if the response status is not OK.
+ * @throws `LocalizedError` if the server can't be reached, the response status is not OK, or the
+ *   body isn't valid JSON.
  */
 export async function loadJson(path: string) {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error(`Failed to load ${path}: ${response.status}`);
-  return response.json();
+  const response = await fetchServer(path);
+  if (!response.ok)
+    throw new LocalizedError(i18n.t("app.fileMissing", { path, status: response.status }));
+  try {
+    return await response.json();
+  } catch {
+    throw new LocalizedError(i18n.t("app.fileInvalid", { path }));
+  }
 }
 
 /**

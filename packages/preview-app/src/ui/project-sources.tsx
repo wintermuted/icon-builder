@@ -13,7 +13,7 @@ import {
   StatusMessage,
 } from "@wm-asset-workflows/ui-components";
 import type { SteeringSource } from "../types.js";
-import { readServerResponse } from "../server-errors.js";
+import { errorMessage, fetchServer, LocalizedError, readServerResponse } from "../server-errors.js";
 
 /** Props for {@link ProjectSource}. */
 interface Props {
@@ -53,7 +53,7 @@ export function ProjectSource({ source, projectName, favorites, onFavorite }: Pr
     setBusy(true);
     setStatus(action === "rename" ? t("sources.renaming") : t("sources.removing"));
     try {
-      const response = await fetch("/~grounding-source", {
+      const response = await fetchServer("/~grounding-source", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -66,7 +66,7 @@ export function ProjectSource({ source, projectName, favorites, onFavorite }: Pr
       await readServerResponse(response, t("sources.updateFailed"));
       window.location.reload();
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error));
+      setStatus(errorMessage(error, t("sources.updateFailed")));
       setBusy(false);
     }
   };
@@ -238,7 +238,7 @@ function FavoriteSwatch({
           ? t("sources.removeSwatch", { color, percentage: share })
           : t("sources.selectSwatch", { color, percentage: share })
       }
-      title={color}
+      title={t("sources.swatchTitle", { color, percentage: share })}
       disabled={busy}
       onClick={async () => {
         setBusy(true);
@@ -250,7 +250,7 @@ function FavoriteSwatch({
               : t("sources.favoriteAdded", { color }),
           );
         } catch (error) {
-          showToast(error instanceof Error ? error.message : String(error));
+          showToast(errorMessage(error, t("project.favoriteColorFailed")));
         } finally {
           setBusy(false);
         }
@@ -278,10 +278,10 @@ export function GroundingUpload({ projectName }: { projectName: string }) {
         const dataUrl = await new Promise<string>((accept, reject) => {
           const reader = new FileReader();
           reader.onload = () => accept(String(reader.result));
-          reader.onerror = () => reject(reader.error || new Error(t("sources.readFailed")));
+          reader.onerror = () => reject(new LocalizedError(t("sources.readFailed")));
           reader.readAsDataURL(file);
         });
-        const response = await fetch("/~grounding-image", {
+        const response = await fetchServer("/~grounding-image", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ project: projectName, filename: file.name, dataUrl }),
@@ -291,7 +291,7 @@ export function GroundingUpload({ projectName }: { projectName: string }) {
       setStatus(t("sources.uploaded"));
       timeout.current = window.setTimeout(() => window.location.reload(), 300);
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error));
+      setStatus(errorMessage(error, t("sources.uploadFailed")));
     }
   };
   return (

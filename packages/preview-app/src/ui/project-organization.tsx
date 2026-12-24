@@ -11,7 +11,7 @@ import type {
   Project,
   ProjectOrganization,
 } from "../types.js";
-import { readServerResponse } from "../server-errors.js";
+import { errorMessage, fetchServer, LocalizedError, readServerResponse } from "../server-errors.js";
 
 /** Sends an organization change to the server; resolves to the new state, or `null` on failure. */
 type Save = (mutation: OrganizationMutation) => Promise<ProjectOrganization | null>;
@@ -45,7 +45,7 @@ export function useProjectOrganization(project: Project) {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/~project-organization", {
+      const response = await fetchServer("/~project-organization", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project: project.name, mutation }),
@@ -54,7 +54,7 @@ export function useProjectOrganization(project: Project) {
         response,
         t("organization.updateFailed"),
       );
-      if (!result?.organization) throw new Error(t("organization.updateFailed"));
+      if (!result?.organization) throw new LocalizedError(t("organization.updateFailed"));
       setOrganization(result.organization);
       appState.projectMetaByName.set(project.name, {
         ...(appState.projectMetaByName.get(project.name) ?? project),
@@ -72,7 +72,7 @@ export function useProjectOrganization(project: Project) {
       });
       return result.organization;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error, t("organization.updateFailed"));
       setError(message);
       showToast(message);
       return null;
