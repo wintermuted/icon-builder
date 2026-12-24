@@ -27,7 +27,7 @@ import {
  * draft, and shows an error if the asset can't be prepared.
  */
 export function AssetPage({ assetId }: { assetId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [presentation] = useState(() => new EditorPresentation());
   const [failure, setFailure] = useState("");
   useLayoutEffect(() => {
@@ -38,7 +38,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
           if (!cancelled && prepared) renderAssetDetail(assetId, presentation);
         })
         .catch((error) => {
-          if (!cancelled) setFailure(errorMessage(error, t("asset.prepareFailed")));
+          if (!cancelled) setFailure(errorMessage(error, i18n.t("asset.prepareFailed")));
         });
     } else renderAssetDetail(assetId, presentation);
     return () => {
@@ -48,7 +48,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
       appState.activePrimaryLayerInteractionCleanup = null;
       presentation.dispose();
     };
-  }, [assetId, presentation]);
+  }, [assetId, i18n, presentation]);
   if (failure)
     return (
       <section role="alert">

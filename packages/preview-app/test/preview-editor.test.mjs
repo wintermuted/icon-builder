@@ -409,7 +409,10 @@ test("invalid startup data produces a visible React error instead of leaving a l
   );
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Preview failed", exact: true }).waitFor();
-  assert.match(await page.getByRole("alert").textContent(), /map/);
+  const alert = page.getByRole("alert");
+  assert.match(await alert.textContent(), /^The preview couldn't load its data: .*map/);
+  // The raw error is secondary detail that isn't translated.
+  assert.match(await alert.locator("[translate=no]").textContent(), /map/);
 });
 
 test("shared diagrams receive data and renderer props and recover from rendering failures", async () => {

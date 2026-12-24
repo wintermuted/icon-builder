@@ -62,10 +62,16 @@ test("responses without a known code use the caller's fallback message", () => {
     assert.equal(serverErrorMessage(body, "Rename failed"), "Rename failed");
 });
 
-test("the browser's own error text is replaced with the action's catalog message", async () => {
+test("the browser's own error text is replaced with the action's catalog message", async (t) => {
+  const logged = t.mock.method(console, "error", () => {});
   // fetch's TypeError and JSON.parse's SyntaxError carry the browser's English text.
-  for (const error of [new TypeError("Failed to fetch"), new SyntaxError("Unexpected token")])
-    assert.equal(errorMessage(error, "Rename failed"), "Rename failed");
+  const replaced = [new TypeError("Failed to fetch"), new SyntaxError("Unexpected token")];
+  for (const error of replaced) assert.equal(errorMessage(error, "Rename failed"), "Rename failed");
+  // The replaced error stays available for debugging in the console.
+  assert.deepEqual(
+    logged.mock.calls.map((call) => call.arguments),
+    replaced.map((error) => [error]),
+  );
   const response = new Response(JSON.stringify({ code: "duplicate_tag", values }), { status: 409 });
   const rejection = await readServerResponse(response, "fallback").catch((error) => error);
   assert.ok(rejection instanceof LocalizedError);
@@ -73,6 +79,7 @@ test("the browser's own error text is replaced with the action's catalog message
     errorMessage(rejection, "Rename failed"),
     "A tag named Signals already exists in this project.",
   );
+  assert.equal(logged.mock.callCount(), replaced.length);
 });
 
 test("a request that can't reach the server fails with a catalog message", async (t) => {
