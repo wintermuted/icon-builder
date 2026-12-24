@@ -1,6 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{A as t,t as n}from"./src-DBlfp0Al.js";import{i as r,n as i,o as a,r as o}from"./iframe-B0h9Z421.js";var s,c,l,u,d;function f(){return(f=e((()=>{n(),a(),s=i(),c={id:`shared-actiongroup`,title:`Shared/Layout/ActionGroup`,component:t,args:{children:(0,s.jsxs)(s.Fragment,{children:[(0,s.jsx)(`button`,{type:`button`,className:`btn btn-primary btn-sm`,children:(0,s.jsx)(r,{english:`Save changes`})}),(0,s.jsx)(`button`,{type:`button`,className:`btn btn-sm`,children:(0,s.jsx)(o,{messageKey:`editor.cancel`})})]})},argTypes:{children:{control:!1}}},l={},u={args:{justify:`flex-end`,gap:`1rem`}},d=[`Start`,`End`],l.parameters={...l.parameters,docs:{...l.parameters?.docs,source:{originalSource:`{}`,...l.parameters?.docs?.source}}},u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:`{
-  args: {
-    justify: "flex-end",
-    gap: "1rem"
-  }
-}`,...u.parameters?.docs?.source}}}})))()}f();export{u as End,l as Start,d as __namedExportsOrder,c as default};
