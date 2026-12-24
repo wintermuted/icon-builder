@@ -22,7 +22,8 @@ import { PreviewApp } from "./ui/shell.js";
 import { PreviewBoundary } from "@wm-asset-workflows/ui-components";
 import { appState } from "./app-state.js";
 import { loadJson } from "./app-shell.js";
-import { errorMessage } from "./server-errors.js";
+import { LocalizedError } from "./server-errors.js";
+import { Trans } from "react-i18next";
 import "@wintermuted/ui-theme/index.css";
 import "@wm-asset-workflows/ui-components/styles.css";
 import "../../../preview/styles.css";
@@ -92,7 +93,18 @@ Promise.all([loadJson("../manifests/assets.json"), loadJson("./spec-index.json")
             <h3>{i18n.t("app.loadFailed")}</h3>
           </div>
           <div className="card-body">
-            <p role="alert">{errorMessage(error, i18n.t("app.loadFailedDetail"))}</p>
+            <p role="alert">
+              {error instanceof LocalizedError ? (
+                error.message
+              ) : (
+                <Trans
+                  i18n={i18n}
+                  i18nKey="app.loadFailedDetail"
+                  values={{ error: error instanceof Error ? error.message : String(error) }}
+                  components={{ detail: <span translate="no" /> }}
+                />
+              )}
+            </p>
           </div>
         </section>
       </main>,

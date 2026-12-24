@@ -90,12 +90,17 @@ export class LocalizedError extends Error {}
 /**
  * Returns the message to show, in the active language, for an action that failed.
  *
+ * Logs any error it replaces to the console, so its original detail stays available for
+ * debugging.
+ *
  * @param error - What the action threw or rejected with.
  * @param fallback - The catalog message for the action, used unless `error` is a
  *   {@link LocalizedError}.
  */
 export function errorMessage(error: unknown, fallback: string) {
-  return error instanceof LocalizedError ? error.message : fallback;
+  if (error instanceof LocalizedError) return error.message;
+  console.error(error);
+  return fallback;
 }
 
 /**

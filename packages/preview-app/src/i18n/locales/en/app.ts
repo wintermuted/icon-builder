@@ -6,7 +6,7 @@ export default {
   loadFailed: "Preview failed",
   fileMissing: "Couldn't load {{path}}. The server responded with status {{status}}.",
   fileInvalid: "{{path}} isn't valid JSON.",
-  loadFailedDetail: "The preview couldn't load its data.",
+  loadFailedDetail: "The preview couldn't load its data: <detail>{{error}}</detail>",
   brandMarkAlt: "Wintermuted mark",
   primaryNavigation: "Primary navigation",
   nav: {
