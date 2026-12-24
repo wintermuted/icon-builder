@@ -104,6 +104,9 @@ jobs:
       - name: Test the agent eval graders
         run: npm run test:evals
 
+      - name: Check the browser jobs' Playwright image and time limits
+        run: npm run test:workflows
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -136,8 +139,21 @@ jobs:
           npm run generate:png
           test -f outputs/png/logo-sheet.png
 
+  # The browser jobs run in the Playwright image for the lockfile's version, which already has
+  # Chromium and its system libraries, so they install nothing through apt, which has stalled until
+  # the job limit. Update the tag in the pull request that updates Playwright; each job's first
+  # check fails until they match. Running as the runner's user keeps the checkout and the npm and
+  # tool caches writable, --ipc=host gives Chromium enough shared memory, and `bash -e` is the shell
+  # steps get on the runner; a job container would otherwise run them in sh.
   preview-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
+    defaults:
+      run:
+        shell: bash -e {0}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -148,14 +164,20 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      - name: Check the image has the lockfile's Playwright version
+        run: node scripts/node/playwright-image.mjs
+
+      # The steering image upload test runs a stand-in palette analyzer with python3.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Build the real browser bundle
         run: npm run nx -- run preview-app:build
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
 
       - name: Verify preview editor behavior
         run: npm run test:preview
@@ -175,6 +197,13 @@ jobs:
 
   storybook:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
+    defaults:
+      run:
+        shell: bash -e {0}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -185,11 +214,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      - name: Check the image has the lockfile's Playwright version
+        run: node scripts/node/playwright-image.mjs
+
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
 
       - name: Build Storybook
         run: npm run build:storybook
