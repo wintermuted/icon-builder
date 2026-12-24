@@ -55,6 +55,20 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Longer than deploy-pages' own 10-minute wait for the deployment.
+    timeout-minutes: 20
+    # The Playwright image for the lockfile's version already has Chromium and its system libraries,
+    # so the Storybook check installs nothing through apt, which has stalled until the job limit. It
+    # also has the git and curl the deploy steps use. Update the tag in the pull request that
+    # updates Playwright; the image check below fails until they match. Running as the runner's user
+    # keeps the checkout and caches writable, and --ipc=host gives Chromium enough shared memory.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
+    # A job container runs steps in sh; keep the `bash -e` they get on the runner.
+    defaults:
+      run:
+        shell: bash -e {0}
     # Serializes writes to gh-pages and Pages deployments across every run.
     concurrency:
       group: pages
@@ -67,6 +81,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+
+      - name: Check the image has the lockfile's Playwright version
+        run: node scripts/node/playwright-image.mjs
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -103,9 +120,6 @@ jobs:
 
       - name: Generate browser bundle size badge
         run: node scripts/node/browser-bundle-size.mjs dist/preview-app _site/badges/browser-size.json
-
-      - name: Install Chromium for catalog checks
-        run: npx playwright install --with-deps chromium
 
       - name: Verify Storybook at production and PR paths
         run: npm run test:storybook-pages

@@ -42,7 +42,14 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           python -m pip install -r requirements.txt
-          npx playwright install --with-deps chromium
+
+      # The agent runs the Playwright browser tests and screenshot capture, so it needs Chromium.
+      # GitHub ignores `container` for this job, so it can't use the Playwright image the CI
+      # browser jobs run in. --with-deps installs Chromium's system libraries through apt, which
+      # the runner doesn't promise to have. apt has stalled for many minutes in other repositories;
+      # the job's 20-minute limit ends such a stall.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Verify the focused test harness
         run: npm run test:evals

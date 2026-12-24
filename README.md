@@ -470,6 +470,19 @@ aliases TypeScript 7 and provides `tsc` for typechecking, while `typescript`
 aliases `@typescript/typescript6` and supplies the compiler API required by
 `@nx/js:tsc` builds. Its fallback CLI is `tsc6`.
 
+CI's browser jobs (`preview-tests` and `storybook` in `code-quality.yml`, and
+`deploy` in `deploy-preview-pages.yml`) run in the `mcr.microsoft.com/playwright`
+image whose tag matches the lockfile's `@playwright/test` version. The image
+already has Chromium and its system libraries, so CI doesn't install them through
+apt, which can stall for many minutes. When you update Playwright, change the
+tag in both workflows in the same pull request: each job checks the image
+against the lockfile before anything else and fails, naming the tag to use,
+until they match, and `npm run test:workflows` checks the tags too. Each of those
+jobs sets `timeout-minutes`, so a stalled step can't hold a run for GitHub's
+six-hour default; give any new job that starts a browser one too. Copilot's
+setup still installs Chromium with `--with-deps`, because GitHub doesn't run
+that job in a container.
+
 The theme is updated to `0.21.5`, the latest version currently available from
 the configured registry. The producer's `1.0.3` release is not available there;
 adopting it remains pending registry availability. Browser Lucide is pinned to
