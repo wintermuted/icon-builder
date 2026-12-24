@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 
 export async function verifyPrimitiveInteractions(page, base) {
-  const open = async (id) => {
-    await page.goto(`${base}iframe.html?id=${id}&viewMode=story`);
+  const open = async (id, lng) => {
+    await page.goto(`${base}iframe.html?id=${id}&viewMode=story${lng ? `&lng=${lng}` : ""}`);
     await page.locator("#storybook-root > *").first().waitFor();
   };
   const value = async (input, expected) => {
@@ -54,6 +54,17 @@ export async function verifyPrimitiveInteractions(page, base) {
   await edit.fill("discarded");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   assert.equal(await page.locator(".wm-editable-value code").textContent(), "0 0 320 240");
+
+  // A long value wraps instead of losing its end, and the user's text keeps its own direction, so
+  // its start stays first in right to left.
+  for (const lng of ["en", "en-XA", "en-Arab"]) {
+    await open("shared-editablevalue--long-value", lng);
+    const value = await page.locator(".wm-editable-value code").evaluate((code) => ({
+      hidden: code.scrollWidth > code.clientWidth,
+      direction: getComputedStyle(code).direction,
+    }));
+    assert.deepEqual(value, { hidden: false, direction: "ltr" }, `The long value in ${lng}`);
+  }
 
   await open("shared-previewsurface--icon");
   const image = page.getByRole("img", { name: "Geometric mark" });

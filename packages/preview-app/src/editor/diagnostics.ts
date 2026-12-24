@@ -237,7 +237,7 @@ export function renderAssetDiagnostics(
           createElement(EditableValue, {
             label: i18n.t("editor.accessibility.label"),
             value: accessibility.title || i18n.t("editor.accessibility.empty"),
-            valueProps: accessibility.title ? { translate: "no" } : undefined,
+            valueProps: accessibility.title ? { translate: "no", dir: "auto" } : undefined,
             editLabel: i18n.t("editor.accessibility.edit"),
             className: "asset-accessibility-summary",
             editButtonProps: { className: "asset-accessibility-edit" },
@@ -270,8 +270,14 @@ export function renderAssetDiagnostics(
           };
           assetAccessibilityEdits.set(asset.id, next);
           summaryValue.textContent = next.title || i18n.t("editor.accessibility.empty");
-          if (next.title) summaryValue.setAttribute("translate", "no");
-          else summaryValue.removeAttribute("translate");
+          // The title is the user's data, so it keeps its own direction; the empty message follows the page.
+          if (next.title) {
+            summaryValue.setAttribute("translate", "no");
+            summaryValue.setAttribute("dir", "auto");
+          } else {
+            summaryValue.removeAttribute("translate");
+            summaryValue.removeAttribute("dir");
+          }
           onAccessibilityChange?.(next);
           closeEditor();
         });

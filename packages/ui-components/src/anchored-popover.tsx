@@ -16,6 +16,9 @@ export interface AnchoredPopoverProps extends Omit<ComponentPropsWithRef<"div">,
 /**
  * Shows an `auto` popover positioned below an anchor element and kept inside the viewport.
  *
+ * The popover's start edge lines up with the anchor's: its left edge in left-to-right text and
+ * its right edge in right-to-left text, following the anchor's direction.
+ *
  * The popover is opened and closed through the Popover API, for example with a `popovertarget`
  * button. It repositions on resize and scroll. `role` defaults to `dialog`.
  */
@@ -48,8 +51,10 @@ export function AnchoredPopover({
       if (!anchor || !popover.matches(":popover-open")) return;
       const bounds = anchor.getBoundingClientRect();
       const panel = popover.getBoundingClientRect();
+      const start =
+        getComputedStyle(anchor).direction === "rtl" ? bounds.right - panel.width : bounds.left;
       popover.style.top = `${Math.max(viewportPadding, Math.min(bounds.bottom + offset, window.innerHeight - panel.height - viewportPadding))}px`;
-      popover.style.left = `${Math.max(viewportPadding, Math.min(bounds.left, window.innerWidth - panel.width - viewportPadding))}px`;
+      popover.style.left = `${Math.max(viewportPadding, Math.min(start, window.innerWidth - panel.width - viewportPadding))}px`;
     };
     const toggle = () => {
       const open = popover.matches(":popover-open");
