@@ -52,8 +52,9 @@ const pages = [
     path: `/preview/index.html#${projectHash}`,
     ready: "#project-asset-grid article",
     async open(page) {
+      // Found by its place rather than its name, which is pseudo-localized in the reflow check.
       const card = page.locator("#project-asset-grid article").first();
-      await card.getByRole("button", { name: "Organize", exact: true }).click();
+      await card.locator(".asset-organization > button").click();
       await page.getByRole("dialog").waitFor();
     },
   },
@@ -239,9 +240,28 @@ function describe(violations) {
   );
 }
 
+/** Opens `entry` from `pages` with `query` in its URL, and waits until it's ready and settled. */
+async function openPage(page, { path, ready, open }, query) {
+  await page.route("https://cdn.jsdelivr.net/**", (route) =>
+    route.fulfill({ path: mermaid, contentType: "text/javascript" }),
+  );
+  const landing = `${new URL(server.url).pathname.replace(/\/$/, "")}/index.html`;
+  await page.route(
+    (url) => url.pathname === landing,
+    (route) => route.fulfill({ body: landingPage, contentType: "text/html" }),
+  );
+  const [pathname, hash = ""] = path.split("#");
+  await page.goto(`${server.url}${pathname}?${query}${hash ? `#${hash}` : ""}`, {
+    waitUntil: "domcontentloaded",
+  });
+  await page.locator(ready).first().waitFor({ state: "attached" });
+  await open?.(page);
+  await page.waitForLoadState("networkidle");
+}
+
 for (const theme of ["light", "dark"]) {
-  for (const { name, path, ready, open } of pages) {
-    test(`${name} has no WCAG 2.2 AA axe violations in the ${theme} theme`, async () => {
+  for (const entry of pages) {
+    test(`${entry.name} has no WCAG 2.2 AA axe violations in the ${theme} theme`, async () => {
       const context = await browser.newContext({
         viewport: { width: 1440, height: 1024 },
         colorScheme: theme,
@@ -249,23 +269,63 @@ for (const theme of ["light", "dark"]) {
       try {
         const page = await context.newPage();
         page.setDefaultTimeout(30000);
-        await page.route("https://cdn.jsdelivr.net/**", (route) =>
-          route.fulfill({ path: mermaid, contentType: "text/javascript" }),
-        );
-        const landing = `${new URL(server.url).pathname.replace(/\/$/, "")}/index.html`;
-        await page.route(
-          (url) => url.pathname === landing,
-          (route) => route.fulfill({ body: landingPage, contentType: "text/html" }),
-        );
-        const [pathname, hash = ""] = path.split("#");
-        await page.goto(`${server.url}${pathname}?theme=${theme}${hash ? `#${hash}` : ""}`, {
-          waitUntil: "domcontentloaded",
-        });
-        await page.locator(ready).first().waitFor({ state: "attached" });
-        await open?.(page);
-        await page.waitForLoadState("networkidle");
+        await openPage(page, entry, `theme=${theme}`);
         const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze();
-        assert.deepEqual(describe(violations), [], `Accessibility violations on the ${name} page`);
+        assert.deepEqual(
+          describe(violations),
+          [],
+          `Accessibility violations on the ${entry.name} page`,
+        );
+      } finally {
+        await context.close();
+      }
+    });
+  }
+}
+
+// WCAG 1.4.10 Reflow. The landing page is left out because it's a static page in one language
+// here, not the app.
+for (const width of [360, 320]) {
+  for (const locale of ["en", "en-Arab"]) {
+    test(`app pages fit a ${width}px touch phone without scrolling sideways in ${locale}`, async () => {
+      // A phone widens its layout to fit a page that's wider than the screen, so innerWidth would
+      // grow with the page. Compare against the phone's own width instead.
+      const context = await browser.newContext({
+        viewport: { width, height: 740 },
+        isMobile: true,
+        hasTouch: true,
+      });
+      try {
+        const results = [];
+        for (const entry of pages.filter(({ path }) => path.startsWith("/preview/"))) {
+          const page = await context.newPage();
+          page.setDefaultTimeout(30000);
+          await openPage(page, entry, `lng=${locale}`);
+          const fit = await page.evaluate((width) => {
+            const popups = document.querySelectorAll("dialog[open], [role=dialog], :popover-open");
+            return {
+              layoutWidth: innerWidth,
+              pageWidth: document.documentElement.scrollWidth,
+              scrolledBy: Math.round(scrollX),
+              popupsOffScreen: [...popups]
+                .map((popup) => popup.getBoundingClientRect())
+                .filter((box) => box.left < 0 || box.right > width)
+                .map((box) => `${Math.round(box.left)} to ${Math.round(box.right)}`),
+            };
+          }, width);
+          results.push({ name: entry.name, ...fit });
+          await page.close();
+        }
+        assert.deepEqual(
+          results,
+          results.map(({ name }) => ({
+            name,
+            layoutWidth: width,
+            pageWidth: width,
+            scrolledBy: 0,
+            popupsOffScreen: [],
+          })),
+        );
       } finally {
         await context.close();
       }
