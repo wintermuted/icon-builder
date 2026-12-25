@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Memory Knot - four interleaved turns around an empty center</title>
-  <g fill="#FFFFFF">
-    <path d="M18 18h58v16H34v12H18Z"/>
-    <path d="M110 18v58H94V34H82V18Z"/>
-    <path d="M110 110H52V94h42V82h16Z"/>
-    <path d="M18 110V52h16v42h12v16Z"/>
-  </g>
-</svg>
