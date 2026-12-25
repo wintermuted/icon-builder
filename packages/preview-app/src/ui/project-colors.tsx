@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { activeLanguage, compareText } from "../i18n/format.js";
 import { collectColorUsageAcrossAssets } from "../project/icon-colors.js";
@@ -74,6 +74,31 @@ export function FavoriteColors({
 
 /** The colors found across all assets, with the projects and assets that use each one. */
 type ColorUsage = Awaited<ReturnType<typeof collectColorUsageAcrossAssets>>;
+
+/** The smallest gap between an open color tooltip and the sides of the viewport, in pixels. */
+const TOOLTIP_VIEWPORT_PADDING = 8;
+
+/**
+ * Shifts each color chip's tooltip in `list` sideways just enough to keep it inside the viewport,
+ * and has `sizes` watch the chips and tooltips so it can run again when they change size.
+ *
+ * A tooltip opens from its chip's start edge, so near the end of a row it would run past the
+ * screen. Reads layout sizes, which the hidden tooltips' `scale` doesn't change, so it runs
+ * before a tooltip opens.
+ */
+function keepTooltipsOnScreen(list: HTMLElement, sizes: ResizeObserver) {
+  const end = document.documentElement.clientWidth - TOOLTIP_VIEWPORT_PADDING;
+  for (const chip of list.querySelectorAll<HTMLElement>(".project-icon-color")) {
+    const tooltip = chip.querySelector<HTMLElement>(".project-icon-color-tooltip");
+    if (!tooltip) continue;
+    sizes.observe(chip);
+    sizes.observe(tooltip);
+    const start = chip.getBoundingClientRect().left + chip.clientLeft + tooltip.offsetLeft;
+    const left = Math.max(TOOLTIP_VIEWPORT_PADDING, Math.min(start, end - tooltip.offsetWidth));
+    tooltip.style.setProperty("--project-icon-color-tooltip-shift", `${left - start}px`);
+  }
+}
+
 /**
  * Shows the colors used in a project's icons, each with a tooltip linking to every project
  * that uses it.
@@ -99,6 +124,28 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
       active = false;
     };
   }, [projectName]);
+  // Tooltips are placed before they open, not as they open: a phone widens the page as soon as
+  // an open tooltip runs past its screen, and doesn't narrow it again once the tooltip moves back.
+  const list = useRef<HTMLDivElement>(null);
+  const sizes = useRef<ResizeObserver>(null);
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!element) return;
+    const place = () => keepTooltipsOnScreen(element, observer);
+    const observer = new ResizeObserver(place);
+    sizes.current = observer;
+    observer.observe(element);
+    window.addEventListener("resize", place);
+    return () => {
+      observer.disconnect();
+      sizes.current = null;
+      window.removeEventListener("resize", place);
+    };
+  }, []);
+  // The chips change with the data and the language, so place them again after every render.
+  useLayoutEffect(() => {
+    if (list.current && sizes.current) keepTooltipsOnScreen(list.current, sizes.current);
+  });
   const colors = new Set<string>();
   for (const entry of data?.entries || []) {
     if (projectForAsset(entry.asset) === projectName)
@@ -110,6 +157,7 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
         {t("colors.iconColorsHeading")}
       </h5>
       <div
+        ref={list}
         id="project-icon-colors-list"
         className="project-icon-colors-list"
         aria-labelledby="project-icon-colors-heading"

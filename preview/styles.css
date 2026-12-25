@@ -2589,6 +2589,7 @@ button.asset-layer-number {
   bottom: calc(100% + 0.4rem);
   inset-inline-start: 0;
   min-width: 12rem;
+  max-inline-size: calc(100vw - 1rem);
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--wm-color-border-strong);
   border-radius: var(--wm-radius-sm);
@@ -2606,6 +2607,8 @@ button.asset-layer-number {
   /* A hidden tooltip near the end of a row would otherwise widen the page on phones. Scaling it
      to nothing removes it from the page's width while its links stay focusable. */
   scale: 0;
+  /* Set by project-colors.tsx before the tooltip opens, to keep it inside the viewport. */
+  translate: var(--project-icon-color-tooltip-shift, 0) 0;
 }
 
 [dir="rtl"] .project-icon-color-tooltip {

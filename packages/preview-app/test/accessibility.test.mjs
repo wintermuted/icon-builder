@@ -333,6 +333,68 @@ for (const width of [360, 320]) {
   }
 }
 
+// WCAG 1.4.10 Reflow for the project page's color tooltips, which open from their chip's start
+// edge and so would run past the screen from a chip at the end of a row.
+for (const width of [360, 320]) {
+  for (const locale of ["en", "en-XA", "en-Arab"]) {
+    test(`a color tooltip at the end of a row stays on a ${width}px phone in ${locale}`, async () => {
+      const context = await browser.newContext({
+        viewport: { width, height: 740 },
+        isMobile: true,
+        hasTouch: true,
+      });
+      try {
+        const page = await context.newPage();
+        page.setDefaultTimeout(30000);
+        await openPage(
+          page,
+          pages.find(({ name }) => name === "project"),
+          `lng=${locale}`,
+        );
+        const chips = page.locator("#project-icon-colors-list .project-icon-color");
+        await chips.nth(2).waitFor();
+        const tooltip = chips.last().locator(".project-icon-color-tooltip");
+        const placement = async () => {
+          await tooltip.evaluate(
+            (element) =>
+              new Promise((resolve) => {
+                const check = () =>
+                  getComputedStyle(element).opacity === "1"
+                    ? resolve()
+                    : requestAnimationFrame(check);
+                check();
+              }),
+          );
+          return tooltip.evaluate((element, width) => {
+            const box = element.getBoundingClientRect();
+            return {
+              onScreen: box.left >= 0 && box.right <= width,
+              layoutWidth: innerWidth,
+              pageWidth: document.documentElement.scrollWidth,
+              scrolledBy: Math.round(scrollX),
+            };
+          }, width);
+        };
+        const fits = { onScreen: true, layoutWidth: width, pageWidth: width, scrolledBy: 0 };
+
+        await chips.last().hover();
+        assert.deepEqual(await placement(), fits, "opened by hover");
+
+        await page.mouse.move(0, 0);
+        await chips.nth(-2).locator("a").last().focus();
+        await page.keyboard.press("Tab");
+        assert.equal(
+          await chips.last().evaluate((chip) => chip.contains(document.activeElement)),
+          true,
+        );
+        assert.deepEqual(await placement(), fits, "opened by keyboard");
+      } finally {
+        await context.close();
+      }
+    });
+  }
+}
+
 test("color swatches show their values to keyboard users, without hover", async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1024 } });
   try {
