@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Packet Decay</title>
+  <desc>Dead Channel dissolves from a continuous cap into broken bands and isolated square packets.</desc>
+  <defs><clipPath id="disc"><circle cx="64" cy="64" r="48"/></clipPath></defs>
+  <path fill="#FFFFFF" clip-path="url(#disc)" d="M16 16h96v36H16Zm0 46h58v10H16Zm70 0h26v10H86ZM16 82h20v10H16Zm32 0h24v10H48Zm36 0h28v10H84ZM38 102h10v10H38Zm21 0h10v10H59Zm21 0h10v10H80Z"/>
+</svg>
