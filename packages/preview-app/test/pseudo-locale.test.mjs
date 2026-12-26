@@ -346,6 +346,66 @@ for (const [locale, transform] of [
   });
 }
 
+// Before a letter, a hex code's # takes the paragraph's direction, so in right to left it would be
+// drawn after the code (`C084FC#`). The fixture's colors start with digits, so add two that don't.
+test("hex codes that start with a letter keep their # first in en-Arab", async () => {
+  const { context, page } = await openPage();
+  try {
+    await page.route("**/assets/svg/fixture.svg", async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace("#778899", "#C084FC");
+      await route.fulfill({ response, body });
+    });
+    await page.route("**/manifests/assets.json", async (route) => {
+      const response = await route.fetch();
+      const manifest = await response.json();
+      for (const project of manifest.projects)
+        if (project.agentSteer) project.agentSteer.favoriteColors.push("#A1B2C3");
+      await route.fulfill({ response, json: manifest });
+    });
+    const selectors = [
+      ".asset-color-value",
+      ".project-icon-color-value",
+      ".project-favorite-color code",
+    ];
+    for (const [hash, expected] of [
+      [projectHash, selectors],
+      ["asset/fixture", selectors.slice(0, 1)],
+    ]) {
+      await page.goto(`./?lng=en-Arab#${hash}`);
+      for (const code of ["#C084FC", "#A1B2C3"])
+        await page.locator(selectors.join()).filter({ hasText: code }).first().waitFor();
+      const codes = await page.locator(selectors.join()).evaluateAll(
+        (elements, selectors) =>
+          elements
+            .filter((element) => /^#[A-F]/.test(element.textContent) && element.offsetWidth)
+            .map((element) => {
+              const left = (offset) => {
+                const range = document.createRange();
+                range.setStart(element.firstChild, offset);
+                range.setEnd(element.firstChild, offset + 1);
+                return range.getBoundingClientRect().left;
+              };
+              const selector = selectors.find((selector) => element.matches(selector));
+              return { selector, text: element.textContent, hashFirst: left(0) < left(1) };
+            }),
+        selectors,
+      );
+      assert.deepEqual(
+        [...new Set(codes.map(({ selector }) => selector))].sort(),
+        expected.toSorted(),
+      );
+      assert.deepEqual(
+        codes.filter((code) => !code.hashFirst),
+        [],
+        `${hash}: codes drawn with the # after them`,
+      );
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 for (const locale of locales) {
   test(`landing page is fully localized and fits in ${locale}`, async () => {
     const { context, page } = await openPage();

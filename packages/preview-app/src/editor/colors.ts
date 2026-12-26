@@ -88,6 +88,8 @@ function createColorItem(color: string) {
   const value = document.createElement("span");
   value.className = "asset-color-value";
   value.translate = false;
+  // Keeps the # before a code that starts with a letter in right to left.
+  value.dir = "ltr";
   value.textContent = color;
   item.append(swatch, value);
   return item;
