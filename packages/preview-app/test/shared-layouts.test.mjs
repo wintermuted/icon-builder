@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { after, before, beforeEach, afterEach, test } from "node:test";
 import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
@@ -76,6 +77,32 @@ test("the preview footer stays at the viewport bottom while the project scrolls"
   await page.mouse.click(toggleBox.x + toggleBox.width / 2, toggleBox.y + toggleBox.height / 2);
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   assert.equal(await page.evaluate(() => window.scrollY), 0);
+});
+
+test("the footer links to the English accessibility statement and stays one row on a phone", async () => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(`${server.url}/preview/index.html#logos`);
+  const footer = page.locator(".app-footer");
+  const statement = footer.getByRole("link", { name: "Accessibility", exact: true });
+  assert.equal(
+    await statement.getAttribute("href"),
+    "https://github.com/wintermuted/icon-builder/blob/main/docs/accessibility.md",
+  );
+  assert.equal(await statement.getAttribute("hreflang"), "en");
+  assert.ok(existsSync(new URL("../../../docs/accessibility.md", import.meta.url)));
+  // The repository link shows only its icon here, so the sticky footer doesn't grow a second row.
+  const controls = [
+    footer.getByRole("link", { name: "wintermuted/icon-builder", exact: true }),
+    statement,
+    footer.getByRole("button", { name: "Switch to dark theme" }),
+  ];
+  const middles = await Promise.all(
+    controls.map(async (control) => {
+      const { y, height } = await control.boundingBox();
+      return Math.round(y + height / 2);
+    }),
+  );
+  assert.ok(Math.max(...middles) - Math.min(...middles) <= 4, `One row: ${middles}`);
 });
 
 /** Returns the focused control, whether a sticky bar covers its center, and how much the bars cover. */

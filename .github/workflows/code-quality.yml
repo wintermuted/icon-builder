@@ -107,6 +107,10 @@ jobs:
       - name: Check the browser jobs' Playwright image and time limits
         run: npm run test:workflows
 
+      - name: Test the WCAG checks badge
+        run: npm run test:a11y-badge
+
+  # Builds the Pages site, which the `site` job completes with the WCAG checks badge.
   build:
     runs-on: ubuntu-latest
     steps:
@@ -122,8 +126,43 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Verify compiler toolchain
+        run: npm run test:toolchain
+
       - name: Build every project
         run: npm run build
+
+      - name: Build spec index
+        run: npm run build:specs
+
+      - name: Build site
+        run: |
+          mkdir -p _site/preview
+          mkdir -p _site/manifests
+          mkdir -p _site/assets/svg
+          cp -R dist/preview-app/. _site/
+          cp preview/spec-index.json _site/preview/
+          cp manifests/assets.json _site/manifests/
+          cp -R assets/svg/. _site/assets/svg/
+          mkdir -p _site/storybook
+          cp -R dist/storybook/. _site/storybook/
+          touch _site/.nojekyll
+
+      - name: Verify site landing page and metadata
+        run: node --test scripts/node/site-metadata.test.mjs
+        env:
+          SITE_DIR: _site
+
+      - name: Generate browser bundle size badge
+        run: node scripts/node/browser-bundle-size.mjs dist/preview-app _site/badges/browser-size.json
+
+      - name: Keep the site for the site job
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: _site
+          include-hidden-files: true
+          retention-days: 7
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -177,6 +216,7 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Build the real browser bundle
+        id: bundle
         run: npm run nx -- run preview-app:build
 
       - name: Verify preview editor behavior
@@ -184,10 +224,34 @@ jobs:
         env:
           PREVIEW_TEST_BUNDLE: "1"
 
+      # These are the page scans the WCAG checks badge reports. They run even when the editor tests
+      # fail, and this step runs nothing else, so its outcome is theirs. The second reporter writes
+      # each test's result for the badge.
       - name: Check preview pages for WCAG 2.2 AA axe violations
-        run: npm run test:a11y
+        id: page-scans
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        run: >-
+          node --test --test-concurrency=1
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=./scripts/node/a11y-report.mjs --test-reporter-destination=a11y-report.json
+          packages/preview-app/test/accessibility.test.mjs
         env:
           PREVIEW_TEST_BUNDLE: "1"
+
+      # Without a report, because the scans didn't run, the badge says `failing · no scans ran`.
+      - name: Write the WCAG checks badge
+        if: ${{ !cancelled() }}
+        run: >-
+          node scripts/node/a11y-badge.mjs --report a11y-report.json
+          --outcome '${{ steps.page-scans.outcome }}' --out badge/accessibility.json --exit-code
+
+      - name: Keep the badge for the site
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: wcag-checks-badge
+          path: badge/accessibility.json
+          retention-days: 7
 
       - name: Check the i18n catalogs and every page in the en-XA and en-Arab pseudo-locales
         run: npm run test:i18n
@@ -229,13 +293,201 @@ jobs:
       - name: Check every story in the en-XA and en-Arab pseudo-locales
         run: npm run test:storybook-i18n
 
+  # Puts the WCAG checks badge in the built site and keeps the result for the deploy. It runs on
+  # pull requests too, so the failing path can be checked, and when the page scans failed, so the
+  # site deploys with a failing badge. Without the badge, it writes `failing · no scans ran`. The
+  # site includes Storybook, so it waits for Storybook's checks, which gated the deploy before.
+  site:
+    needs: [build, preview-tests, storybook]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.storybook.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Download the site
+        uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: _site
+
+      - name: Download the WCAG checks badge
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: wcag-checks-badge
+          path: badge
+
+      - name: Put the badge in the site
+        run: |
+          mkdir -p _site/badges
+          if [ -f badge/accessibility.json ]; then
+            cp badge/accessibility.json _site/badges/accessibility.json
+          else
+            node scripts/node/a11y-badge.mjs --report no-scans-ran.json --out _site/badges/accessibility.json
+          fi
+          cat _site/badges/accessibility.json
+
+      # The deploy adds the pull request previews to it, so it's a plain artifact, not a Pages one.
+      - name: Keep the site for the deploy
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _site
+          include-hidden-files: true
+          retention-days: 7
+
+  # Publishes the site from pushes to main only, at the Pages root, keeping the pull request
+  # previews under previews/. Deploys, previews and their cleanup share the `pages` group and queue
+  # in order. Each deploy skips itself when its commit is no longer main's head or its run has a
+  # later attempt. To deploy again, re-run the latest run on main.
+  deploy:
+    needs: site
+    if: ${{ !cancelled() && needs.site.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    # Longer than deploy-pages' own 10-minute wait for the deployment.
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - name: Check this is main's head and the run's latest attempt
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          SHA: ${{ github.sha }}
+        run: |
+          head="$(gh api "repos/$REPO/commits/main" --jq .sha)"
+          attempt="$(gh run view "$RUN_ID" --repo "$REPO" --json attempt --jq .attempt)"
+          if [ "$head" != "$SHA" ]; then
+            echo "::notice::Not deploying: main is now at $head."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          elif [ "$attempt" != "$RUN_ATTEMPT" ]; then
+            echo "::notice::Not deploying: attempt $attempt of this run replaces attempt $RUN_ATTEMPT."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout source
+        if: steps.current.outputs.current == 'true'
+        uses: actions/checkout@v4
+
+      - name: Download the site
+        if: steps.current.outputs.current == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: _site
+
+      - name: Configure git identity
+        if: steps.current.outputs.current == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Replace the gh-pages root, keeping the previews
+        if: steps.current.outputs.current == 'true'
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages > /dev/null 2>&1; then
+            git fetch origin gh-pages
+            git worktree add --detach gh-pages-out FETCH_HEAD
+          else
+            git worktree add --orphan -b gh-pages gh-pages-out
+          fi
+
+          find gh-pages-out -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'previews' -exec rm -rf {} +
+          cp -R _site/. gh-pages-out/
+
+          cd gh-pages-out
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "Deploy (push): ${{ github.sha }}"
+            git push --force origin HEAD:refs/heads/gh-pages
+          fi
+
+      - name: Configure Pages
+        if: steps.current.outputs.current == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.current.outputs.current == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: gh-pages-out
+
+      - name: Wait for Pages artifact visibility
+        if: steps.current.outputs.current == 'true'
+        uses: actions/github-script@v7
+        env:
+          PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+        with:
+          script: |
+            const name = process.env.PAGES_ARTIFACT_NAME;
+            for (let attempt = 1; attempt <= 12; attempt++) {
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: context.runId,
+              });
+              const matches = artifacts.filter((artifact) => artifact.name === name && !artifact.expired);
+              if (matches.length === 1) {
+                core.info(`Pages artifact ${name} is visible.`);
+                return;
+              }
+              if (matches.length > 1) {
+                throw new Error(`Expected one Pages artifact ${name}, found ${matches.length}.`);
+              }
+              core.info(`Pages artifact ${name} is not visible yet (attempt ${attempt}/12).`);
+              if (attempt < 12) await new Promise((resolve) => setTimeout(resolve, 5000));
+            }
+            throw new Error(`Pages artifact ${name} did not become visible after 12 attempts.`);
+
+      - name: Deploy to GitHub Pages
+        if: steps.current.outputs.current == 'true'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Health check
+        if: steps.current.outputs.current == 'true'
+        run: |
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          for path in "" preview/ storybook/ storybook/iframe.html storybook/index.json badges/accessibility.json; do
+            url="$base/$path"
+            echo "Health check URL: $url"
+            for i in 1 2 3 4 5; do
+              status=$(curl -s -o /dev/null -w "%{http_code}" -L "$url")
+              echo "Attempt $i: HTTP $status"
+              if [ "$status" = "200" ]; then
+                echo "Health check passed."
+                break
+              fi
+              sleep 10
+            done
+            if [ "$status" != "200" ]; then
+              echo "Health check failed: $url did not return 200 after 5 attempts."
+              exit 1
+            fi
+          done
+
   # The one check the "Green builds" ruleset requires. It runs even when another job fails or is
   # skipped, and fails unless every job it needs succeeded or was skipped. It checks the results
   # with the runner's jq, so it needs no checkout or Node setup.
   ci:
     name: CI
     if: always()
-    needs: [lint, format, typecheck, test, build, preview-tests, storybook]
+    needs: [lint, format, typecheck, test, build, preview-tests, storybook, site, deploy]
     runs-on: ubuntu-latest
     steps:
       - name: Require every job to succeed or be skipped

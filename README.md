@@ -1,6 +1,8 @@
 # Icon Builder
 
 [![Locally bundled browser size (gzip)](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Ficon-builder%2Fbadges%2Fbrowser-size.json)](#browser-download-size)
+[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Ficon-builder%2Fbadges%2Faccessibility.json)](docs/accessibility.md)
+[![Manual accessibility check: not yet](https://img.shields.io/badge/manual_check-not_yet-6e7781)](docs/accessibility.md#manual-checks)
 
 Agentic workflow app for building SVG logos and glyphs, authoring markdown-driven Mermaid diagrams, generating deterministic PNGs, and capturing browser screenshots.
 
@@ -15,7 +17,7 @@ Agentic workflow app for building SVG logos and glyphs, authoring markdown-drive
 ## Browser Download Size
 
 The badge reports the latest deployed production app's **locally bundled** gzip
-download size estimate, updated automatically by the Pages deployment workflow. It sums
+download size estimate, updated automatically by the deploy job in the Code quality workflow. It sums
 individually compressed HTML, JavaScript, CSS, and bundled assets from
 `dist/preview-app/`, including lazy-loaded chunks. It excludes source maps,
 build metadata, Storybook, and the separately loaded SVG catalog and spec data.
@@ -400,9 +402,10 @@ writes the landing page from the template `site/index.html` and the catalog (see
 [Internationalization](#internationalization)), so `dist/preview-app/` holds the
 whole site root. Both pages carry the same title, description, Open Graph and
 Twitter card tags, and the canonical URL `https://wintermuted.github.io/icon-builder/`.
-The Pages workflow runs `scripts/node/site-metadata.test.mjs` against the assembled
-site before deploying; without `SITE_DIR`, it renders the landing page from the
-template and the catalog and checks that.
+CI's build job runs `scripts/node/site-metadata.test.mjs` against the assembled
+site, so `main` deploys only a site that passes it, and the preview workflow runs
+it again before publishing a pull request's preview. Without `SITE_DIR`, it
+renders the landing page from the template and the catalog and checks that.
 
 ### Storybook publishing
 
@@ -419,11 +422,12 @@ Storybook is published at `https://wintermuted.github.io/icon-builder/storybook/
 alongside the app at `/icon-builder/preview/`. PR deployments include both at
 `/icon-builder/previews/pr-<number>/preview/` and
 `/icon-builder/previews/pr-<number>/storybook/`; preview comments link to both.
-The existing Pages workflow builds and typechecks the workspace, stages
-`dist/storybook/` into the same artifact, and health-checks both surfaces.
-CI also renders the staged catalog at production and nested PR prefixes before
-deployment, including all 73 stories, 32 generated Docs pages, and interactive
-checks for the extracted controls and layout primitives.
+CI's build job stages `dist/storybook/` into the same site as the app, and the
+deploy health-checks both surfaces. CI's storybook job renders the catalog at
+production and nested PR prefixes, including all 73 stories, 32 generated Docs
+pages, and interactive checks for the extracted controls and layout primitives,
+and `main` deploys only once it passes; the preview workflow checks a pull
+request's staged copy again before publishing it.
 Closing a PR removes its entire preview directory, including Storybook.
 
 Vite uses relative asset URLs and an isolated Storybook configuration, so the
@@ -490,78 +494,12 @@ the same version as the npm dependency, and Mermaid is pinned to a stable versio
 
 ## Accessibility
 
-Icon Builder follows the wintermuted accessibility standard: WCAG 2.2 Level AA,
-described in `accessibility/STANDARD.md` in
-[wintermuted/corpo](https://github.com/wintermuted/corpo). The Code quality
-workflow fails a pull request on a new jsx-a11y lint error, an axe violation in a
-Storybook story, or an axe violation on a preview page.
-
-### What's checked
-
-- **Lint.** `.oxlintrc.json` extends the shared `.oxlintrc.a11y.json`, which turns
-  on 27 jsx-a11y rules as errors. Keep that file identical to the corpo copy (Oxfmt
-  skips it) and put repo-specific `settings.jsx-a11y` and rule options in
-  `.oxlintrc.json`. Because this repo sets the `correctness` category to errors,
-  the plugin's other correctness rules, such as `prefer-tag-over-role`,
-  `no-autofocus` and `no-noninteractive-tabindex`, are errors too.
-  `no-noninteractive-element-interactions` uses the upstream jsx-a11y recommended
-  handler list, which leaves out drag events: `FileDropzone` accepts drops on its
-  label, and its file input is the keyboard and screen reader path.
-- **Storybook.** `@storybook/addon-a11y` runs axe after every story renders, with
-  `parameters.a11y.test: "error"` and the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`
-  and `wcag22aa` tags. `npm run test:storybook-pages` reads each story's a11y report
-  from the static build and fails on any violation: all 73 stories in the light
-  theme at both the production and PR paths, and again in the dark theme at the
-  production path. `npm run test:storybook-i18n` reads them again in both
-  pseudo-locales. A story can't turn the check off; exclude a single axe rule
-  with `parameters.a11y.config.rules` and a comment instead.
-- **Pages.** `packages/preview-app/test/accessibility.test.mjs` loads the preview
-  with fixture data and runs `@axe-core/playwright` with the same tags on the
-  home and About tabs, a project page, the asset editor with a custom palette
-  color added, a steering source page, the New Project and Organize dialogs, and
-  the English landing page built from `site/index.html`, in the light and dark themes. Any
-  violation fails the test. A keyboard check in the same file confirms that the
-  color swatches on asset cards and in the editor show their hex values without
-  hover, and that Tab reaches each of the asset's own swatches. CI runs it against
-  the production bundle.
-
-### Running the checks locally
-
-```bash
-npx playwright install chromium   # once, for the browser checks
-npm run lint                      # jsx-a11y lint rules
-npm run test:a11y                 # axe on the preview pages (Vite dev server, no build)
-npm run build:storybook && npm run test:storybook-pages   # axe on every story
-npm run storybook                 # the Accessibility panel shows each story's results
-```
-
-Failures list each axe rule with the selectors of the failing elements and, for
-contrast, the measured colors and ratio.
-
-### What isn't covered
-
-Automated checks find only some barriers. They don't verify:
-
-- Keyboard-only use, focus order, or what a screen reader announces. The page test
-  only tabs through the asset editor's Colors section, to check that every stop is a
-  visible control and that a palette color can be added from the keyboard.
-- 200% zoom, 320px reflow, mobile layouts (pages are checked at 1440 by 1024), or
-  reduced motion.
-- Whether names and text alternatives are meaningful, only that they exist.
-- axe rules outside the WCAG A and AA tags (best practices, AAA, experimental).
-- The Copilot canvas mode (`?canvas=1`), Storybook's generated Docs pages, and
-  states the checks don't open, such as popovers, element editors, drag states
-  and toasts, unless a story renders them.
-- The SVG assets under `assets/svg/` and the generated PNGs.
-
-Before a public release, also check keyboard-only use, a screen reader, 200% zoom
-and 320px reflow, reduced motion, and contrast in both themes.
-
-### Known gaps
-
-- The theme's light muted text color (`#6e6e6e`) is 4.43:1 on its strong surface
-  (`#efefef`). `preview/styles.css` overrides `--wm-color-text-muted` to `#666`
-  in the light theme until `@wintermuted/ui-theme` darkens the token.
+Icon Builder aims to meet WCAG 2.2 Level AA, following the wintermuted
+accessibility standard (`accessibility/STANDARD.md` in
+[wintermuted/corpo](https://github.com/wintermuted/corpo)). The
+[accessibility statement](docs/accessibility.md) says what the automated checks
+cover and what they don't, the last manual check, the known limitations and how
+to report a barrier, and its For contributors section says how to run the checks.
 
 ## Internationalization
 

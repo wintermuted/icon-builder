@@ -43,14 +43,34 @@ html {
   font-size: 0.72rem;
 }
 
-/* The base topbar github style is a fixed 28px icon-only circle; relax it for the labeled footer link. */
-.app-footer-github {
+/* The base topbar github style is a fixed 28px icon-only circle; relax it for the labeled footer links. */
+.app-footer-github,
+.app-footer-link {
   width: auto;
   height: auto;
   gap: 0.45rem;
   padding: 0.3rem 0.6rem;
   border-radius: 999px;
   font-size: 0.72rem;
+}
+
+/* Keeps the accessibility statement link beside the repository link, and the theme toggle at the end. */
+.app-footer-link {
+  margin-inline-end: auto;
+}
+
+/* On phones the repository link shows only its GitHub icon, so the footer stays one row and covers
+   less of the screen. The hidden name, like ui-theme's .wm-sr-only, is still the link's name. */
+@media (max-width: 30rem) {
+  .app-footer-github > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* ui-theme makes topbar actions full width and unshrinkable on phones, which widened every page. */
