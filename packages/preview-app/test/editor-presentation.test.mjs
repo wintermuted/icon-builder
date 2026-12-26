@@ -305,6 +305,41 @@ test("SVG IDs and values read left to right in a right-to-left language", async 
   }
 });
 
+test("changing the language with the asset editor open renders it again without errors", async () => {
+  const errors = [];
+  let reportError;
+  const errored = new Promise((resolve) => (reportError = resolve));
+  const record = (text) => {
+    errors.push(text);
+    reportError();
+  };
+  page.on("console", (message) => message.type() === "error" && record(message.text()));
+  page.on("pageerror", (error) => record(error.message));
+  await page.getByLabel("Edit element 1", { exact: true }).click();
+  await page.getByRole("spinbutton", { name: "Element 1 rotation in degrees" }).fill("30");
+  const first = page.locator("#asset-primary-svg #first");
+  assert.match(await first.getAttribute("transform"), /^rotate\(30 /);
+  const labels = await page.evaluate(async () => {
+    const url = performance
+      .getEntriesByType("resource")
+      .map((entry) => entry.name)
+      .find((name) => new URL(name).pathname.endsWith("/i18n/config.ts"));
+    const { default: i18n } = await import(url);
+    await i18n.changeLanguage("en-XA");
+    return [i18n.t("editor.element.edit", { number: 1 }), i18n.t("editor.sourceSize.edit")];
+  });
+  // The elements and diagnostics panels load again, in en-XA, unless rendering them logs an error.
+  const rendered = labels.map((label) => page.getByLabel(label, { exact: true }));
+  await Promise.race([Promise.all(rendered.map((label) => label.first().waitFor())), errored]);
+  assert.deepEqual(errors, []);
+  assert.equal(await rendered[0].count(), 1);
+  assert.match(await first.getAttribute("transform"), /^rotate\(30 /, "The unsaved edit is kept");
+  // Leaving unmounts the editor's portals, which fails if they outlived their presentation.
+  await page.evaluate(() => (window.location.hash = "logos"));
+  await Promise.race([page.locator("#new-project-btn").waitFor(), errored]);
+  assert.deepEqual(errors, []);
+});
+
 async function showLineAndGroupFixture() {
   const body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <rect id="first" x="20" y="20" width="50" height="50"/>

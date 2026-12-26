@@ -11,6 +11,7 @@ import {
 } from "../copilot-canvas.js";
 import { showToast } from "../app-shell.js";
 import { errorMessage } from "../server-errors.js";
+import i18n from "../i18n/config.js";
 import { AnalysisPanel, LayerPanel } from "./editor-panels.js";
 import {
   ActionGroup,
@@ -28,7 +29,16 @@ import {
  * draft, and shows an error if the asset can't be prepared.
  */
 export function AssetPage({ assetId }: { assetId: string }) {
-  const { t, i18n } = useTranslation();
+  const { language } = useTranslation().i18n;
+  // The editor's panels are rendered imperatively in the language active at the time, so a new
+  // language renders a new editor, with a new presentation, rather than redrawing into the old one.
+  // Unsaved edits are kept by asset, so they carry over, as they do between assets.
+  return <AssetEditor key={language} assetId={assetId} />;
+}
+
+/** Shows the asset detail page described by {@link AssetPage}, in the current language. */
+function AssetEditor({ assetId }: { assetId: string }) {
+  const { t } = useTranslation();
   const [presentation] = useState(() => new EditorPresentation());
   const [failure, setFailure] = useState("");
   useLayoutEffect(() => {
@@ -49,7 +59,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
       appState.activePrimaryLayerInteractionCleanup = null;
       presentation.dispose();
     };
-  }, [assetId, i18n, presentation]);
+  }, [assetId, presentation]);
   if (failure)
     return (
       <section role="alert">
