@@ -34,6 +34,12 @@ const pages = [
     open: addCustomColor,
   },
   {
+    name: "element editor",
+    path: "/preview/index.html#asset/fixture",
+    ready: "#asset-detail-layers .asset-layer-number",
+    open: (page) => page.locator("#asset-detail-layers .asset-layer-edit-button").first().click(),
+  },
+  {
     name: "steering source",
     path: `/preview/index.html#source/Fixture%20Project/${encodeURIComponent("assets/svg/steering.svg")}`,
     ready: "#source-detail-image",

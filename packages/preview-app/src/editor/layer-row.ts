@@ -1,7 +1,7 @@
 import { reorderAssetLayer } from "../svg/mutations.js";
 import { createLayerPaintControls, opacityButtonLabel, paintColorLabel } from "./paint-controls.js";
 import { normalizeSvgColor, resolveSvgPaint, enumerateElementAttributes } from "../svg/analysis.js";
-import { createSteppedNumberField, createGeometryField } from "./fields.js";
+import { createSteppedNumberField, createGeometryField, rotationFieldValue } from "./fields.js";
 import { updateAssetLayerEdits } from "../svg/apply-edits.js";
 import { assetLayerEdits } from "../svg/editor-state.js";
 import { SVG_ELEMENT_GEOMETRY_ATTRIBUTES, GEOMETRY_ATTRIBUTES } from "../svg/geometry.js";
@@ -355,6 +355,29 @@ export function createLayerRow(
         value: nativeControl(description),
       });
     }
+    // Rotation is otherwise set only by dragging the canvas's rotate handle, so the field gives
+    // keyboard and single-pointer users the same control. The drag keeps it in sync.
+    const rotation = document.createElement("span");
+    rotation.style.display = "contents";
+    const { field: rotationField } = createSteppedNumberField({
+      presentation: context.presentation,
+      value: String(rotationFieldValue(layerPaintControlsController.currentEdits.rotation)),
+      step: "1",
+      ariaLabel: i18n.t("editor.element.rotation", { number: layer.number }),
+      onChange: (next) => {
+        updateAssetLayerEdits(context.asset.id, layer.number, { rotation: next });
+        context.onEdit?.(layer.number, assetLayerEdits.get(context.asset.id).get(layer.number));
+      },
+      onMount: (input) => context.geometryInputs.set(`${layer.number}:rotation`, input),
+    });
+    rotation.appendChild(rotationField);
+    // The two-column attribute list leaves room for a translated label; the four-column dimension
+    // grid would squeeze its fields off a 320px screen.
+    attributeItems.push({
+      key: "rotation",
+      label: i18n.t("editor.element.rotationLabel"),
+      value: nativeControl(rotation),
+    });
     context.presentation.mount(
       attributes,
       createElement(PropertyList, {
