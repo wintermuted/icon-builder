@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Inside Out</title>
+  <desc>Two folded planes exchange interior and exterior around a square void.</desc>
+  <path fill="#FFFFFF" d="M16 16h96L76 52H52v24l-36 36Zm96 16v80H32l20-20h40V52Z"/>
+</svg>
