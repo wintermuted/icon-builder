@@ -998,7 +998,7 @@ html {
 .asset-viewbox-editor input {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--wm-color-border);
+  border: 1px solid var(--wm-field-border);
   border-radius: var(--wm-radius-sm);
   color: var(--wm-color-text);
   background: var(--wm-color-surface-strong);
@@ -1063,7 +1063,7 @@ html {
 .asset-accessibility-editor input,
 .asset-accessibility-editor textarea {
   width: 100%;
-  border: 1px solid var(--wm-color-border);
+  border: 1px solid var(--wm-field-border);
   border-radius: var(--wm-radius-sm);
   padding: 0.35rem 0.45rem;
   color: var(--wm-color-text);
@@ -1235,7 +1235,7 @@ html {
   font-size: 0.72rem;
   color: var(--wm-color-text);
   background: transparent;
-  border: 1px solid transparent;
+  border: 1px solid var(--wm-field-border);
   border-radius: 0.25rem;
   padding: 0.1rem 0.35rem;
 }
@@ -1245,13 +1245,8 @@ html {
   font-style: italic;
 }
 
-.asset-element-group-name:hover {
-  border-color: var(--wm-color-border-strong);
-}
-
 .asset-element-group-name:focus {
-  outline: none;
-  border-color: var(--wm-color-accent, var(--wm-color-border-strong));
+  border-color: var(--wm-color-accent, var(--wm-field-border));
   background: var(--wm-color-surface);
 }
 
@@ -1731,7 +1726,7 @@ button.asset-layer-number {
 .asset-layer-attr-input--geometry {
   width: 4.5rem;
   padding: 0.15rem 0.3rem;
-  border: 1px solid var(--wm-color-border);
+  border: 1px solid var(--wm-field-border);
   border-radius: var(--wm-radius-xs);
   background: var(--wm-color-surface-strong);
   color: inherit;
@@ -2066,7 +2061,7 @@ button.asset-layer-number {
   width: 100%;
   min-height: 2.5rem;
   padding: 0.4rem 0.55rem;
-  border: 1px solid var(--wm-color-border);
+  border: 1px solid var(--wm-field-border);
   border-radius: var(--wm-radius-xs);
   color: var(--wm-color-text);
   background: var(--wm-color-surface-solid);
@@ -2439,7 +2434,7 @@ button.asset-layer-number {
   width: 2rem;
   height: 2rem;
   padding: 0.15rem;
-  border: 1px solid var(--wm-color-border);
+  border: 1px solid var(--wm-field-border);
   border-radius: var(--wm-radius-xs);
   background: var(--wm-color-surface-strong);
   cursor: pointer;
