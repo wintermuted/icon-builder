@@ -242,6 +242,40 @@ test("numeric refs preserve DOM handles and cleanup resets the original popover 
   });
 });
 
+test("a hex code in a message keeps its # first in right to left without pseudo-locale isolates", async () => {
+  await page.evaluate(() => (window.location.hash = "project/Fixture%20Project"));
+  await page.locator('.source-material-swatch[data-color="#A1B2C3"]').waitFor();
+  // A real right-to-left catalog has no isolates around its values, so this strips en-Arab's.
+  await page.evaluate(async () => {
+    const url = performance
+      .getEntriesByType("resource")
+      .map((entry) => entry.name)
+      .find((name) => new URL(name).pathname.endsWith("/i18n/config.ts"));
+    const { default: i18n } = await import(url);
+    const strip = (value) =>
+      typeof value === "string"
+        ? value.replace(/[\u2068\u2069]/g, "")
+        : Object.fromEntries(Object.entries(value).map(([key, item]) => [key, strip(item)]));
+    const catalog = strip(i18n.getResourceBundle("en-Arab", "translation"));
+    i18n.addResourceBundle("en-Arab", "translation", catalog, true, true);
+    await i18n.changeLanguage("en-Arab");
+  });
+  assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
+  await page.locator('.source-material-swatch[data-color="#A1B2C3"]').click();
+  const color = page.locator(".app-toast [translate=no]");
+  assert.equal(await color.textContent(), "#A1B2C3");
+  const [hash, letter] = await color.evaluate((element) => {
+    const x = (index) => {
+      const range = document.createRange();
+      range.setStart(element.firstChild, index);
+      range.setEnd(element.firstChild, index + 1);
+      return range.getBoundingClientRect().left;
+    };
+    return [x(0), x(1)];
+  });
+  assert.ok(hash < letter, `The # is at ${hash}, right of the A at ${letter}`);
+});
+
 async function showLineAndGroupFixture() {
   const body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <rect id="first" x="20" y="20" width="50" height="50"/>

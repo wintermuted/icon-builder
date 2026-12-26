@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { activeLanguage } from "../i18n/format.js";
-import { translateMessage } from "../i18n/markup.js";
+import { isolateValue, translateMessage } from "../i18n/markup.js";
 import { sourceRouteHref, resolveAssetPath } from "../project/model.js";
 import { showToast } from "../app-shell.js";
 import {
@@ -239,7 +239,8 @@ function FavoriteSwatch({
           ? t("sources.removeSwatch", { color, percentage: share })
           : t("sources.selectSwatch", { color, percentage: share })
       }
-      title={t("sources.swatchTitle", { color, percentage: share })}
+      // A native tooltip can't hold a <bdi>, so isolates keep the color's # first in right to left.
+      title={t("sources.swatchTitle", { color: isolateValue(color), percentage: share })}
       disabled={busy}
       onClick={async () => {
         setBusy(true);

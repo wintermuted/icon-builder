@@ -251,7 +251,7 @@ export function ProjectOrganizationControls({
                     <Trans
                       i18nKey="organization.renameTagLabel"
                       values={{ name: tag }}
-                      components={{ name: <span translate="no" /> }}
+                      components={{ name: <bdi translate="no" /> }}
                     />
                     <input name="name" defaultValue={tag} maxLength={60} required disabled={busy} />
                   </label>

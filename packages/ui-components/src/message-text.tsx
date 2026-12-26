@@ -40,16 +40,17 @@ export function splitMessage(text: string): MessagePart[] {
 
 /**
  * Returns a translated message as React content, with each run that {@link splitMessage} marks as
- * a name in a `translate="no"` span, so page translation leaves the user's data alone.
+ * a name in a `<bdi translate="no">`, so page translation leaves the user's data alone and a
+ * left-to-right value such as `#C084FC` keeps its order in a right-to-left sentence.
  */
 export function renderMessage(text: string): ReactNode {
   const parts = splitMessage(text);
   if (parts.length === 1 && !parts[0].name) return parts[0].text;
   return parts.map((part, index) =>
     part.name ? (
-      <span key={index} translate="no">
+      <bdi key={index} translate="no">
         {part.text}
-      </span>
+      </bdi>
     ) : (
       part.text
     ),

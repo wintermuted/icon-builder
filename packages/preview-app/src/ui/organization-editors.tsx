@@ -63,7 +63,7 @@ export function CreateTag({
           <Trans
             i18nKey="organization.newTagForCollection"
             values={{ name: collectionName }}
-            components={{ name: <span translate="no" /> }}
+            components={{ name: <bdi translate="no" /> }}
           />
         )}
         <input

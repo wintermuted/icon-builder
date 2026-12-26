@@ -64,7 +64,7 @@ export function NewCollectionDialog({
               t={t}
               i18nKey="newProject.collection.hint"
               values={{ label: asset.label }}
-              components={{ asset: <strong translate="no" /> }}
+              components={{ asset: <strong translate="no" dir="auto" /> }}
             />
           }
           error={showError ? error : undefined}
