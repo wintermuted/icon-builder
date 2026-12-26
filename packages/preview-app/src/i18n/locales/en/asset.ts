@@ -42,7 +42,7 @@ export default {
     addPaletteColor: "Add asset palette color",
     projectPalette: "Project palette",
     noProjectFavorites: "No project favorites",
-    colorHighlight: "{{regions}} highlighted for <name>{{color}}</name>; {{layers}}.",
+    colorHighlight: "{{- regions}} highlighted for <name>{{color}}</name>; {{layers}}.",
     diagnostics: "SVG Diagnostics",
     viewBox: "ViewBox",
     loading: "Loading...",

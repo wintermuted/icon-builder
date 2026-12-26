@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide";
 import { PreviewApp } from "./ui/shell.js";
-import { PreviewBoundary } from "@wm-asset-workflows/ui-components";
+import { PreviewBoundary, renderMessage } from "@wm-asset-workflows/ui-components";
 import { appState } from "./app-state.js";
 import { loadJson } from "./app-shell.js";
 import { LocalizedError } from "./server-errors.js";
@@ -95,7 +95,7 @@ Promise.all([loadJson("../manifests/assets.json"), loadJson("./spec-index.json")
           <div className="card-body">
             <p role="alert">
               {error instanceof LocalizedError ? (
-                error.message
+                renderMessage(error.message)
               ) : (
                 <Trans
                   i18n={i18n}

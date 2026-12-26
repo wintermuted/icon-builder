@@ -11,6 +11,7 @@ import {
 import { showToast } from "../app-shell.js";
 import { errorMessage } from "../server-errors.js";
 import { compareText } from "../i18n/format.js";
+import { translateMessage } from "../i18n/markup.js";
 import {
   EmptyState,
   EditorSidebar,
@@ -180,7 +181,11 @@ export function ProjectPage({ projectName }: { projectName: string }) {
                         try {
                           await updateColor(customColor.toUpperCase(), true, true);
                           setStatus("");
-                          showToast(t("project.colorAdded", { color: customColor.toUpperCase() }));
+                          showToast(
+                            translateMessage("project.colorAdded", {
+                              color: customColor.toUpperCase(),
+                            }),
+                          );
                         } catch (error) {
                           setStatus(errorMessage(error, t("project.favoriteColorFailed")));
                         } finally {

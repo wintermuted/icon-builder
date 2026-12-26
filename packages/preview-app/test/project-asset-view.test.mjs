@@ -377,6 +377,39 @@ test("dropping onto New collection asks for a name and only writes on confirmati
   assert.ok(await featured.getByText(tag, { exact: true }).isVisible());
 });
 
+test("a collection name that looks like markup stays whole in its untranslated name", async () => {
+  // Collection names allow `<` and `/`, so a name can contain the catalog's own `</name>` tag.
+  const collection = "A</name>B";
+  await open("groupBy=collections");
+  const roundels = page
+    .locator("#project-asset-grid")
+    .getByRole("region", { name: "Roundels (1)", exact: true });
+  const dialog = page.getByRole("dialog", { name: "New collection", exact: true });
+  const create = async () => {
+    await startDrag(
+      roundels
+        .getByRole("link", { name: "Editor fixture", exact: true })
+        .and(roundels.locator(".asset-preview-link")),
+    );
+    await hoverDropTarget(dropTray().getByText("New collection", { exact: true }));
+    await page.mouse.up();
+    await dialog.getByRole("textbox", { name: "Collection name", exact: true }).fill(collection);
+    await dialog.getByRole("button", { name: "Create collection", exact: true }).click();
+  };
+  await create();
+  const toast = page.locator("#app-toast").filter({ hasText: "Editor fixture added to A" });
+  await toast.waitFor();
+  assert.deepEqual(await toast.locator("[translate=no]").allTextContents(), [
+    "Editor fixture",
+    collection,
+  ]);
+  assert.match(await toast.textContent(), /Editor fixture added to A<\/name>B\./);
+  await create();
+  const taken = dialog.getByRole("alert");
+  await taken.filter({ hasText: "already exists" }).waitFor();
+  assert.deepEqual(await taken.locator("[translate=no]").allTextContents(), [collection]);
+});
+
 test("a steering image shows its first 10 valid palette colors, skipping malformed ones", async () => {
   const colors = Array.from(
     { length: 11 },

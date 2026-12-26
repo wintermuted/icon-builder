@@ -44,7 +44,8 @@ let recovery: HTMLButtonElement;
 /**
  * Shows a message in the canvas status notice and shows the recovery button while disconnected.
  *
- * @param message - The translated text to show. Names it wraps in `<name>` tags aren't translated.
+ * @param message - The translated text to show. Names that `translateMessage` marks aren't
+ *   translated.
  * @param error - Whether to announce the message as an alert. Defaults to `false`.
  */
 function status(message: string, error = false) {

@@ -8,7 +8,7 @@ import { renderMessage } from "./message-text.js";
 export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * The translated message to show. The toast is hidden when it is empty. Each name, path or color
-   * its catalog message wraps in `<name>` tags is shown in a `translate="no"` span.
+   * that `splitMessage` finds in it is shown in a `translate="no"` span.
    */
   message: string;
   /** How long the toast stays before `onDismiss` is called, in milliseconds. Defaults to `2400`. */

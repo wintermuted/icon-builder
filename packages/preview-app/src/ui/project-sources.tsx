@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { activeLanguage } from "../i18n/format.js";
+import { translateMessage } from "../i18n/markup.js";
 import { sourceRouteHref, resolveAssetPath } from "../project/model.js";
 import { showToast } from "../app-shell.js";
 import {
@@ -246,8 +247,8 @@ function FavoriteSwatch({
           await onFavorite(color, !selected);
           showToast(
             selected
-              ? t("sources.favoriteRemoved", { color })
-              : t("sources.favoriteAdded", { color }),
+              ? translateMessage("sources.favoriteRemoved", { color })
+              : translateMessage("sources.favoriteAdded", { color }),
           );
         } catch (error) {
           showToast(errorMessage(error, t("project.favoriteColorFailed")));

@@ -2,6 +2,7 @@ import { useRef, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { normalizeProjectPrompt, showToast, slugify } from "../app-shell.js";
 import { errorMessage, LocalizedError } from "../server-errors.js";
+import { translateMessage } from "../i18n/markup.js";
 import { matchesAssetSearch, resolveAssetPath } from "../project/model.js";
 import {
   Icon,
@@ -160,7 +161,10 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
           });
           if (result)
             showToast(
-              t("prompts.addedToCollection", { asset: asset.label, collection: collection.name }),
+              translateMessage("prompts.addedToCollection", {
+                asset: asset.label,
+                collection: collection.name,
+              }),
             );
         })
       : {};

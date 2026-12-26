@@ -4,8 +4,8 @@ import { renderMessage } from "./message-text.js";
 /**
  * Props for {@link StatusMessage}. Other props are passed to the `p`.
  *
- * A string `children` is a translated message: each name, path or color its catalog message wraps
- * in `<name>` tags is shown in a `translate="no"` span.
+ * A string `children` is a translated message: each name, path or color that `splitMessage`
+ * finds in it is shown in a `translate="no"` span.
  */
 export interface StatusMessageProps extends ComponentPropsWithRef<"p"> {
   /**

@@ -1,13 +1,45 @@
-import { splitMessage } from "@wm-asset-workflows/ui-components";
+import { nameEnd, nameStart, splitMessage } from "@wm-asset-workflows/ui-components";
+import type { ParseKeys, TOptions } from "i18next";
+import i18n from "./config.js";
+
+/** Stands in for `<` in an interpolated value while the catalog's `<name>` tags are found. */
+const lessThan = "\uFDD2";
 
 /**
- * Appends translated text to an element the way react-i18next's `<Trans>` renders markup, for DOM
- * code. Each `<name>…</name>` in the text becomes a `<span translate="no">`, so an SVG element
- * name, a user's name or other code inside a sentence stays untranslated. Everything is added as
- * text, never parsed as HTML.
+ * Interpolation options that keep each value apart from the catalog's markup: a value loses the
+ * characters a message reserves, and its `<` is held aside, so a value such as a collection named
+ * `A</name>B` can't open or close a name. A `{{- value}}` placeholder skips this, for a nested
+ * catalog message whose `<name>` tags should count.
+ */
+const keepValuesApart = {
+  escapeValue: true,
+  escape: (value: string) => value.replace(/[\uFDD0-\uFDD2]/g, "").replaceAll("<", lessThan),
+};
+
+/**
+ * Returns a catalog message in the active language, with the user data that its catalog text wraps
+ * in `<name>` tags marked for {@link appendTranslation}, `StatusMessage` and `Toast` to show in a
+ * `translate="no"` span. Only the catalog's own tags mark names: tags in an interpolated value stay
+ * as text.
+ *
+ * @param key - The catalog key, such as `"sources.favoriteAdded"`.
+ * @param options - The values to interpolate and other `t()` options, such as `count`.
+ */
+export function translateMessage(key: ParseKeys, options?: TOptions): string {
+  return String(i18n.t(key, { ...options, interpolation: keepValuesApart }))
+    .replaceAll("<name>", nameStart)
+    .replaceAll("</name>", nameEnd)
+    .replaceAll(lessThan, "<");
+}
+
+/**
+ * Appends a translated message to an element the way react-i18next's `<Trans>` renders markup, for
+ * DOM code. Each name that {@link translateMessage} marks becomes a `<span translate="no">`, so an
+ * SVG element name, a user's name or other code inside a sentence stays untranslated. Everything is
+ * added as text, never parsed as HTML.
  *
  * @param parent - The element to append to.
- * @param text - Translated text whose catalog message wraps code in `<name>` tags, such as
+ * @param text - A message from {@link translateMessage}, such as for
  *   `"Element {{number}} · <name>{{element}}</name>"`.
  */
 export function appendTranslation(parent: Element, text: string) {

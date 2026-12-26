@@ -30,7 +30,7 @@ export { FormField } from "./form-field.js";
 export type { FormFieldProps } from "./form-field.js";
 export { StatusMessage } from "./status-message.js";
 export type { StatusMessageProps } from "./status-message.js";
-export { renderMessage, splitMessage } from "./message-text.js";
+export { nameEnd, nameStart, renderMessage, splitMessage } from "./message-text.js";
 export type { MessagePart } from "./message-text.js";
 export { EmptyState } from "./empty-state.js";
 export type { EmptyStateProps } from "./empty-state.js";

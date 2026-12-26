@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ActionGroup, Dialog, FormField } from "@wm-asset-workflows/ui-components";
 import { showToast } from "../app-shell.js";
+import { translateMessage } from "../i18n/markup.js";
 import type { Asset } from "../types.js";
 import type { OrganizationProps } from "./project-organization.js";
 
@@ -48,7 +49,12 @@ export function NewCollectionDialog({
             return;
           }
           onClose();
-          showToast(t("newProject.collection.added", { label: asset.label, name: submittedName }));
+          showToast(
+            translateMessage("newProject.collection.added", {
+              label: asset.label,
+              name: submittedName,
+            }),
+          );
         }}
       >
         <FormField

@@ -19,7 +19,7 @@ import {
 import { showToast } from "../app-shell.js";
 import { loadAssetSvgData } from "../svg/analysis.js";
 import { parseSvgViewBox } from "../svg/geometry.js";
-import { appendTranslation } from "../i18n/markup.js";
+import { appendTranslation, translateMessage } from "../i18n/markup.js";
 import {
   renderAssetPrimarySvg,
   setPrimarySvgLayerHighlight,
@@ -188,7 +188,7 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
         assetSourceSizeEdits.delete(asset.id);
         assetGroupEdits.delete(asset.id);
         assetModified.delete(asset.id);
-        showToast(i18n.t("asset.saved", { source: result.source }));
+        showToast(translateMessage("asset.saved", { source: result.source }));
       };
       const serialize = () => new XMLSerializer().serializeToString(svg);
       if (isCopilotCanvas) await saveCanvasAsset(asset.id, serialize, onSaved);
@@ -318,7 +318,7 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     if (highlighted && regions.length)
       appendTranslation(
         highlightStatus,
-        i18n.t("asset.analysis.colorHighlight", {
+        translateMessage("asset.analysis.colorHighlight", {
           regions: describeSvgRegions(regions),
           color,
           layers: describeSvgLayers(regions),
