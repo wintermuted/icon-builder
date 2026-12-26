@@ -1023,9 +1023,9 @@ html {
 }
 
 .asset-viewbox-actions button[type="submit"] {
-  border-color: var(--wm-color-accent);
-  color: var(--wm-color-text-inverse, #fff);
-  background: var(--wm-color-accent);
+  border-color: var(--wm-color-accent-border);
+  color: var(--wm-color-accent);
+  background: var(--wm-color-accent-soft);
 }
 
 .asset-viewbox-actions button:hover {
@@ -1089,9 +1089,9 @@ html {
 }
 
 .asset-accessibility-actions button[type="submit"] {
-  border-color: var(--wm-color-accent);
-  color: var(--wm-color-text-inverse, #fff);
-  background: var(--wm-color-accent);
+  border-color: var(--wm-color-accent-border);
+  color: var(--wm-color-accent);
+  background: var(--wm-color-accent-soft);
 }
 
 /* Dashed accent outline on the element being point-edited, so the active

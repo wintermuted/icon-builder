@@ -259,6 +259,59 @@ async function openPage(page, { path, ready, open }, query) {
   await page.waitForLoadState("networkidle");
 }
 
+// WCAG 1.4.3 Contrast for the SVG Diagnostics editors, which the page checks don't open. Apply is
+// checked at rest, hovered and focused.
+for (const theme of ["light", "dark"]) {
+  test(`the Diagnostics editors have enough contrast in the ${theme} theme`, async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 1024 },
+      colorScheme: theme,
+    });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(30000);
+      await page.goto(`${server.url}/preview/index.html?theme=${theme}#asset/fixture`);
+      await page.locator("#asset-detail-layers .asset-layer-number").first().waitFor();
+      const contrast = async () =>
+        describe(
+          (
+            await new AxeBuilder({ page })
+              .include("#asset-viewbox-form")
+              .include(".asset-accessibility-editor")
+              .withRules(["color-contrast"])
+              .analyze()
+          ).violations,
+        );
+      const results = [];
+      for (const name of [
+        "Edit ViewBox",
+        "Edit source size",
+        "Edit accessible title and description",
+      ]) {
+        await page.getByRole("button", { name, exact: true }).click();
+        const apply = page.getByRole("button", { name: "Apply", exact: true });
+        await apply.waitFor();
+        results.push({ name, state: "rest", violations: await contrast() });
+        await apply.hover();
+        results.push({ name, state: "hover", violations: await contrast() });
+        await page.mouse.move(0, 0);
+        await page.getByRole("button", { name: "Cancel", exact: true }).focus();
+        await page.keyboard.press("Tab");
+        assert.equal(await apply.evaluate((button) => button === document.activeElement), true);
+        results.push({ name, state: "focus", violations: await contrast() });
+        await page.getByRole("button", { name: "Cancel", exact: true }).click();
+        await apply.waitFor({ state: "hidden" });
+      }
+      assert.deepEqual(
+        results,
+        results.map(({ name, state }) => ({ name, state, violations: [] })),
+      );
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 for (const theme of ["light", "dark"]) {
   for (const entry of pages) {
     test(`${entry.name} has no WCAG 2.2 AA axe violations in the ${theme} theme`, async () => {
