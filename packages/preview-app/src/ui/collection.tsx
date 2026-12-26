@@ -151,7 +151,9 @@ export function AssetCard({
       titleHref={href}
       footer={
         <div className="asset-tile-footer">
-          <p translate="no">{asset.id}</p>
+          <p translate="no">
+            <span dir="ltr">{asset.id}</span>
+          </p>
           <div className="asset-tile-actions">
             {onFavoriteChange && (
               <IconActionButton

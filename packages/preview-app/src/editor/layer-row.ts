@@ -16,9 +16,12 @@ import {
 import { nativeControl } from "./presentation.js";
 import i18n from "../i18n/config.js";
 
-/** Returns an SVG attribute name as a label, marked as code so it isn't translated. */
+/**
+ * Returns an SVG attribute name as a label, marked as code so it isn't translated and reads left to
+ * right in a right-to-left language.
+ */
 function attributeLabel(name: string) {
-  return createElement("span", { translate: "no" }, name);
+  return createElement("span", { translate: "no", dir: "ltr" }, name);
 }
 
 /**
@@ -116,13 +119,16 @@ export function createLayerRow(
 
     const identity = document.createElement("div");
     identity.className = "asset-layer-identity";
+    // SVG names and IDs read left to right in every language, so "#triangle" keeps its "#" first.
     const elementName = document.createElement("code");
     elementName.translate = false;
+    elementName.dir = "ltr";
     elementName.textContent = layer.element;
     identity.appendChild(elementName);
     if (layer.id) {
       const id = document.createElement("code");
       id.translate = false;
+      id.dir = "ltr";
       id.textContent = `#${layer.id}`;
       identity.appendChild(id);
     }
@@ -302,6 +308,7 @@ export function createLayerRow(
         colorInput.addEventListener("keydown", (event) => event.stopPropagation());
         const valueText = document.createElement("code");
         valueText.translate = false;
+        valueText.dir = "ltr";
         valueText.textContent = normalizedColor;
         colorInput.addEventListener("input", () => {
           const nextValue = colorInput.value.toUpperCase();
@@ -346,8 +353,12 @@ export function createLayerRow(
         });
         description.appendChild(field);
       } else {
-        description.translate = false;
-        description.textContent = value;
+        // `display: contents` gives the span no box to isolate, so the value gets its own.
+        const valueText = document.createElement("span");
+        valueText.translate = false;
+        valueText.dir = "ltr";
+        valueText.textContent = value;
+        description.appendChild(valueText);
       }
       attributeItems.push({
         key: name,

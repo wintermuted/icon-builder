@@ -30,7 +30,11 @@ const meta = {
       },
       {
         label: catalogText("asset.analysis.viewBox"),
-        value: <code translate="no">0 0 240 240</code>,
+        value: (
+          <code translate="no" dir="ltr">
+            0 0 240 240
+          </code>
+        ),
       },
       {
         label: catalogText("editor.accessibility.description"),

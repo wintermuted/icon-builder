@@ -316,7 +316,7 @@ export function renderAssetDiagnostics(
           [
             i18n.t("editor.diagnostics.topmostElement"),
             data.paintLayerCount
-              ? createElement("span", { translate: "no" }, data.topmostLayer)
+              ? createElement("span", { translate: "no", dir: "ltr" }, data.topmostLayer)
               : i18n.t("editor.none"),
           ],
           [

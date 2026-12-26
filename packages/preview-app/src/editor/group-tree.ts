@@ -43,6 +43,7 @@ export function createGroupTree(
         const tag = document.createElement("code");
         tag.textContent = "<g>";
         tag.translate = false;
+        tag.dir = "ltr";
         header.appendChild(tag);
         const allGroups = Array.from(context.data.svg.querySelectorAll("g"));
         const groupKey = allGroups.indexOf(node.element) + 1;

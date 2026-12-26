@@ -95,6 +95,7 @@ export function ProjectPage({ projectName }: { projectName: string }) {
                               target="_blank"
                               rel="noopener noreferrer"
                               translate="no"
+                              dir="ltr"
                             >
                               {preview.label}
                             </a>
