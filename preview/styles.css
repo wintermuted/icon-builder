@@ -630,7 +630,10 @@ html {
   margin-inline: -1rem;
 }
 
-.asset-primary-canvas[hidden],
+.asset-primary-canvas[hidden] {
+  display: none;
+}
+
 .asset-primary-tooltip {
   position: absolute;
   z-index: 5;
