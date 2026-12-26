@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Fault Line - a single slab divided along a diagonal seam</title>
+  <g fill="#FFFFFF">
+    <path d="M28 12h42L50 116H28Z"/>
+    <path d="M80 12h20v104H60Z"/>
+  </g>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Torus Section</title>
+  <desc>A toroidal silhouette surrounds an offset elliptical opening.</desc>
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M14 64a50 35 0 1 1 100 0 50 35 0 1 1-100 0Zm26-8a24 12 0 1 1 48 0 24 12 0 1 1-48 0Z"/>
+</svg>

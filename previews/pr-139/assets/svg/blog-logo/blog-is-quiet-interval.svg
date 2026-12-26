@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Quiet Interval</title>
+  <desc>Signal bars build toward a deliberately empty center.</desc>
+  <path fill="#FFFFFF" d="M12 48h12v32H12Zm20-20h12v72H32Zm20 12h10v48H52Zm24 0h10v48H76Zm18-12h12v72H94Zm20 20h10v32h-10Z"/>
+</svg>

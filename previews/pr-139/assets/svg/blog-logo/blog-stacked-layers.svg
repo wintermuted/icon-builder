@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Stacked Layers - three separated architectural planes</title>
+  <g fill="#FFFFFF">
+    <path d="M64 12l46 24-46 24-46-24Z"/>
+    <path d="M18 52l46 24 46-24v14L64 90 18 66Z"/>
+    <path d="M18 82l46 24 46-24v14l-46 24-46-24Z"/>
+  </g>
+</svg>
