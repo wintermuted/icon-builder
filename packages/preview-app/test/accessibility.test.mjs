@@ -5,6 +5,7 @@ import { after, before, test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
+import { newSpacedPhoneContext } from "./phone-context.mjs";
 import { buildLandingPages } from "../src/landing-page.ts";
 
 // WCAG 2.2 Level AA, per the wintermuted accessibility standard.
@@ -342,18 +343,14 @@ for (const theme of ["light", "dark"]) {
   }
 }
 
-// WCAG 1.4.10 Reflow. The landing page is left out because it's a static page in one language
-// here, not the app.
+// WCAG 1.4.10 Reflow, with WCAG 1.4.12's text spacing so a layout that only just fits CI's fonts
+// fails. The landing page is left out because it's a static page in one language here, not the app.
 for (const width of [360, 320]) {
   for (const locale of ["en", "en-Arab"]) {
     test(`app pages fit a ${width}px touch phone without scrolling sideways in ${locale}`, async () => {
       // A phone widens its layout to fit a page that's wider than the screen, so innerWidth would
       // grow with the page. Compare against the phone's own width instead.
-      const context = await browser.newContext({
-        viewport: { width, height: 740 },
-        isMobile: true,
-        hasTouch: true,
-      });
+      const context = await newSpacedPhoneContext(browser, width);
       try {
         const results = [];
         for (const entry of pages.filter(({ path }) => path.startsWith("/preview/"))) {

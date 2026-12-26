@@ -1328,8 +1328,13 @@ html {
   font-size: 0.78rem;
 }
 
+/* The paints and actions keep their own width, so a narrow row wraps the element's name and ID
+   instead of pushing a color past the screen's edge. */
 .asset-layer-draggable {
-  grid-template-columns: max-content max-content max-content minmax(4rem, auto) minmax(0, 1fr);
+  grid-template-columns: max-content max-content max-content minmax(4rem, auto) minmax(
+      min-content,
+      1fr
+    );
 }
 
 /* ── Layer multi-select and combine ─────────────────────────────────────── */
