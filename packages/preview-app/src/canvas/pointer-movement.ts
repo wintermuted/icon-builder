@@ -1,4 +1,5 @@
 import { updateAssetLayerEdits, applyAssetLayerEdits } from "../svg/apply-edits.js";
+import { rotationFieldValue } from "../editor/fields.js";
 import type { CanvasBindings } from "../controller-types.js";
 
 /**
@@ -45,6 +46,9 @@ export function createPointerMovement(
       if (event.shiftKey) rotation = Math.round(rotation / 15) * 15; // snap to 15° increments
       updateAssetLayerEdits(context.asset.id, layerNumber, { rotation });
       applyAssetLayerEdits(context.root.querySelector("svg"), context.asset.id);
+      context.layersController.syncDimensionInputs(layerNumber, {
+        rotation: rotationFieldValue(rotation),
+      });
       context.updateTooltip(layerNumber);
       context.onLayerEdited?.();
       return;

@@ -289,8 +289,11 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     layerActions,
     asset,
     (layerNumber, highlighted) => setPrimarySvgLayerHighlight(primarySvg, layerNumber, highlighted),
-    () => {
+    (layerNumber) => {
       applyAssetLayerEdits(primarySvg.querySelector("svg"), asset.id);
+      // A field such as rotation moves the selected element, so its handles and tooltip follow.
+      if (layerNumber !== undefined && layerNumber === layersController.getSelectedLayer())
+        primaryInteractionState.updateTooltip(layerNumber);
       syncSaveButton();
     },
     (layerNumber) => primaryInteractionState.updateTooltip(layerNumber),

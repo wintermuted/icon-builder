@@ -49,6 +49,16 @@ export function createSteppedNumberField({
 }
 
 /**
+ * Returns a rotation as the element editor's rotation field shows it: in degrees, between -360 and
+ * 360, rounded to two decimal places.
+ *
+ * @param rotation - The rotation in degrees, as stored in an element's edits. Defaults to `0`.
+ */
+export function rotationFieldValue(rotation = 0) {
+  return Math.round((rotation % 360) * 100) / 100 || 0;
+}
+
+/**
  * Creates a multi-line text field for geometry attributes such as `d` or `points`.
  *
  * `onChange` receives the trimmed text on each input and is not called while the field is

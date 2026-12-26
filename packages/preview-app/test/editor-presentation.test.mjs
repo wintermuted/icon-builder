@@ -291,3 +291,33 @@ test("group opacity stays on its group when combining adds a group before it", a
   assert.equal(await groups.nth(0).getAttribute("opacity"), null, "The new group has no opacity");
   assert.equal(await page.locator("#asset-primary-svg #outer").getAttribute("opacity"), "0.5");
 });
+
+test("an element rotates without dragging, from its editor's field, and saves", async () => {
+  await page.locator('.asset-layer-number[aria-label="Select element 1"]').click();
+  await page.getByLabel("Edit element 1", { exact: true }).click();
+  const name = "Element 1 rotation in degrees";
+  const field = page.getByRole("spinbutton", { name, exact: true });
+  assert.equal(await field.inputValue(), "0");
+  await field.fill("30");
+  await field.press("ArrowUp");
+  await page.getByRole("button", { name: `Increase ${name}`, exact: true }).click();
+  const first = page.locator("#asset-primary-svg #first");
+  assert.match(await first.getAttribute("transform"), /^rotate\(32 [\d.]+ [\d.]+\)$/);
+  assert.match(await page.locator("#asset-primary-tooltip").textContent(), /32°/);
+  const count = server.requests.length;
+  await Promise.all([
+    page.waitForResponse((response) => response.url().endsWith("/~asset")),
+    page.locator("#asset-save-button").click(),
+  ]);
+  const saved = server.requests.slice(count).find((item) => item.path === "/~asset");
+  assert.match(saved.payload.svg, /id="first"[^>]* transform="rotate\(32 [\d.]+ [\d.]+\)"/);
+  // Dragging the rotate handle keeps the field's angle current.
+  const handle = await page.locator(".asset-rotate-handle").boundingBox();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + 60, handle.y + 40, { steps: 5 });
+  await page.mouse.up();
+  const angle = Number((await first.getAttribute("transform")).match(/rotate\(([-\d.]+)/)[1]);
+  assert.notEqual(angle, 32);
+  assert.equal(Number(await field.inputValue()), Math.round((angle % 360) * 100) / 100);
+});

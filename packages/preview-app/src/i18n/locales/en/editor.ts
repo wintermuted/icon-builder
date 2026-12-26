@@ -120,5 +120,7 @@ export default {
     opacityLabel: "Opacity",
     decreaseOpacity: "Decrease opacity",
     increaseOpacity: "Increase opacity",
+    rotation: "Element {{number}} rotation in degrees",
+    rotationLabel: "Rotation (°)",
   },
 };
