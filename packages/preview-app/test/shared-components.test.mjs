@@ -182,3 +182,29 @@ test("card composition, carousel focus, and notifications retain desktop/mobile 
       fullPage: true,
     });
 });
+
+// WCAG 2.4.2 Page Titled: each page's title names it, then the app, and follows hash navigation.
+test("each route's document title names its page, then the app", async () => {
+  const titles = [
+    ["project/Fixture%20Project", "Fixture Project | Icon Builder"],
+    ["asset/fixture", "Editor fixture · Fixture Project | Icon Builder"],
+    [
+      "source/Fixture%20Project/assets%2Fsvg%2Fsteering.svg",
+      "Reference · Fixture Project | Icon Builder",
+    ],
+    ["logos", "Home | Icon Builder"],
+    ["diagrams", "About | Icon Builder"],
+    ["project/No%20Such%20Project", "Project not found | Icon Builder"],
+    ["asset/no-such-asset", "Asset not found | Icon Builder"],
+    ["source/Fixture%20Project/missing.png", "Source image not found | Icon Builder"],
+    // Any other route shows the home page.
+    ["no-such-page", "Home | Icon Builder"],
+  ];
+  for (const [hash, title] of titles) {
+    await page.evaluate((hash) => (location.hash = hash), hash);
+    await page
+      .waitForFunction((title) => document.title === title, title, { timeout: 5000 })
+      .catch(() => {});
+    assert.equal(await page.title(), title, `#${hash}`);
+  }
+});

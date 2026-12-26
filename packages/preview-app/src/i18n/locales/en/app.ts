@@ -1,6 +1,10 @@
 /** The English text for the app section. */
 export default {
   documentTitle: "Icon Builder | Review SVG icons like code",
+  // The document title of each page: the page, then the app.
+  pageTitle: "{{page}} | {{app}}",
+  // The page name of an asset or steering image, followed by its project.
+  pageInProject: "{{name}} · {{project}}",
   productName: "Icon Builder",
   loading: "Loading preview...",
   loadFailed: "Preview failed",
