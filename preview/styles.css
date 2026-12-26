@@ -8,7 +8,13 @@
   --wm-color-text-muted: #666;
 }
 
+/* Tab and other scrolling-into-view stop below the sticky top bar and page header, at the header's
+   current height (it grows while a project is renamed), and above the sticky footer, so they don't
+   leave the focused control behind them (WCAG 2.4.11). */
 html {
+  scroll-padding-top: calc(
+    var(--preview-topbar-height, 0px) + var(--preview-page-header-height, 0px) + 0.5rem
+  );
   scroll-padding-bottom: var(--preview-footer-height, 0px);
 }
 
@@ -451,12 +457,12 @@ html {
 
 .asset-detail-sidebar {
   position: sticky;
-  top: calc(var(--preview-topbar-height, 54px) + var(--asset-detail-header-height, 76px) + 1rem);
+  top: calc(var(--preview-topbar-height, 54px) + var(--preview-page-header-height, 76px) + 1rem);
   display: flex;
   flex-direction: column;
   min-width: 0;
   height: calc(
-    100dvh - var(--preview-topbar-height, 54px) - var(--asset-detail-header-height, 76px) -
+    100dvh - var(--preview-topbar-height, 54px) - var(--preview-page-header-height, 76px) -
       var(--preview-footer-height, 0px) - 1rem
   );
   min-height: 0;
@@ -1812,7 +1818,7 @@ button.asset-layer-number {
 .project-workspace > .asset-detail-sidebar {
   grid-column: 2;
   grid-row: 1 / span 2;
-  top: calc(var(--preview-topbar-height, 54px) + var(--asset-detail-header-height, 76px) + 1rem);
+  top: calc(var(--preview-topbar-height, 54px) + var(--preview-page-header-height, 76px) + 1rem);
   width: auto;
 }
 
@@ -1854,6 +1860,35 @@ button.asset-layer-number {
 
   .project-workspace > .asset-detail-sidebar.is-collapsed .asset-detail-sidebar-header > span {
     display: initial;
+  }
+}
+
+/* Below 30rem tall, such as 400% zoom on a 1280x1024 screen, the sticky bars would leave the page a
+   strip between them, or none while renaming (WCAG 1.4.10), so they scroll away with the page
+   instead. Relative positioning keeps their stacking order. */
+@media (max-height: 30rem) {
+  html {
+    scroll-padding-block: 0;
+  }
+
+  .docs-topbar,
+  .app-footer,
+  #project-detail > .project-detail-header,
+  #asset-detail > .project-detail-header {
+    position: relative;
+    inset-block: auto;
+  }
+
+  /* The sidebars' heights assume the bars stay on screen, so they scroll with the page too. */
+  .asset-detail-sidebar {
+    position: static;
+    height: auto;
+  }
+
+  .asset-detail-sidebar-content {
+    flex: initial;
+    min-height: initial;
+    overflow-y: visible;
   }
 }
 
