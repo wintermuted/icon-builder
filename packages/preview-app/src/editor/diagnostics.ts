@@ -27,6 +27,24 @@ function formatSourceSize(width: number, height: number) {
   });
 }
 
+/**
+ * Closes an inline diagnostics editor when Escape is pressed inside it, without letting the key
+ * reach the canvas's own Escape handling.
+ *
+ * Replaces any earlier keydown handler on `editor`, so it can be called again on each render.
+ *
+ * @param editor - The editor element that receives the key.
+ * @param close - Called to hide the editor and return focus to its pencil button.
+ */
+export function closeEditorOnEscape(editor: HTMLElement, close: () => void) {
+  editor.onkeydown = (event) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  };
+}
+
 /** Returns a file size as text: in bytes below 1 KB, otherwise in kilobytes to 1 decimal place. */
 function formatByteSize(bytes: number) {
   return bytes < 1024
@@ -131,9 +149,12 @@ export function renderAssetSourceSizeEditor(
   });
   body.insertBefore(summary, root);
   body.insertBefore(editor, root);
-  cancel.addEventListener("click", () => {
+  const closeEditor = () => {
     editor.hidden = true;
-  });
+    summary.querySelector("button")?.focus();
+  };
+  cancel.addEventListener("click", closeEditor);
+  closeEditorOnEscape(editor, closeEditor);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
@@ -141,7 +162,7 @@ export function renderAssetSourceSizeEditor(
     assetSourceSizeEdits.set(asset.id, next);
     value.textContent = formatSourceSize(next.width, next.height);
     onChange?.(next);
-    editor.hidden = true;
+    closeEditor();
   });
 }
 
@@ -260,8 +281,10 @@ export function renderAssetDiagnostics(
 
         const closeEditor = () => {
           editor.hidden = true;
+          summary.querySelector("button")?.focus();
         };
         cancelButton.addEventListener("click", closeEditor);
+        closeEditorOnEscape(editor, closeEditor);
         form.addEventListener("submit", (event) => {
           event.preventDefault();
           const next = {
