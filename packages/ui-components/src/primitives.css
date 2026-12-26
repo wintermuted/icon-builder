@@ -1,3 +1,33 @@
+/* A field's boundary needs 3:1 against what's around it (WCAG 1.4.11), and the theme's field borders,
+   --wm-color-border and --wm-color-border-strong, are 1.15:1 to 1.65:1. @wintermuted/ui-theme's next
+   release darkens --wm-color-border-strong to #888 and #6c6c6c (wintermuted/wintermuted-ui#188). Light is
+   a step darker here because a dialog's translucent surface over its backdrop is #ebebeb, where #888 is
+   2.98:1. */
+:root {
+  --wm-field-border: #858585;
+}
+
+[data-theme="dark"] {
+  --wm-field-border: #6c6c6c;
+}
+
+/* Fields that keep the theme's own border. :where() keeps the first selector at the theme's input
+   specificity, so the theme's accent border on input:focus still wins. */
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])),
+select,
+textarea,
+.wm-input,
+.wm-select {
+  border-color: var(--wm-field-border);
+}
+
+/* The theme marks a focused field with a 12% accent halo, about 1.2:1 against the page. An accent
+   outline changes the field by more than 3:1. */
+:is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--wm-color-accent);
+  outline-offset: 1px;
+}
+
 .wm-number-stepper {
   display: inline-flex;
   align-items: center;
@@ -7,7 +37,7 @@
 .wm-number-stepper-input {
   width: 4.5rem;
   padding: 0.15rem 0.3rem;
-  border: 1px solid var(--wm-color-border);
+  border: 1px solid var(--wm-field-border);
   border-radius: var(--wm-radius-xs);
   background: var(--wm-color-surface-strong);
   color: inherit;

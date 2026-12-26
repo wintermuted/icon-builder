@@ -108,6 +108,98 @@ test("portal steppers preserve fractional edits, focus, selection, and theme upd
   assert.equal(await opacity.inputValue(), "0.26");
 });
 
+/** Measures each visible text field's border, and its outline while focused, against what's behind it. */
+const measureFields = (page) =>
+  page.evaluate(() => {
+    const rgba = (value) => [...value.match(/[\d.]+/g).map(Number), 1].slice(0, 4);
+    const over = (top, bottom) => [0, 1, 2].map((i) => top[i] * top[3] + bottom[i] * (1 - top[3]));
+    const luminance = (color) =>
+      color
+        .slice(0, 3)
+        .map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a, b) => {
+      const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return Math.round(((high + 0.05) / (low + 0.05)) * 100) / 100;
+    };
+    const probe = document.createElement("span");
+    probe.style.color = "var(--wm-color-bg)";
+    document.body.append(probe);
+    const base = rgba(getComputedStyle(probe).color);
+    probe.remove();
+    const selector =
+      'input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea';
+    return [...document.querySelectorAll(selector)]
+      .filter((field) => field.checkVisibility() && field.getBoundingClientRect().width > 0)
+      .map((field) => {
+        let around = base;
+        const ancestors = [];
+        for (let node = field.parentElement; node; node = node.parentElement)
+          ancestors.unshift(node);
+        for (const node of ancestors)
+          around = over(rgba(getComputedStyle(node).backgroundColor), [...around, 1]);
+        const border = ratio(
+          over(rgba(getComputedStyle(field).borderTopColor), [...around, 1]),
+          around,
+        );
+        field.focus();
+        const focused = getComputedStyle(field);
+        const outline =
+          field.matches(":focus-visible") && focused.outlineStyle !== "none"
+            ? ratio(over(rgba(focused.outlineColor), [...around, 1]), around)
+            : 1;
+        field.blur();
+        const name = field.getAttribute("aria-label") ?? field.labels?.[0]?.textContent ?? field.id;
+        return { name: name.trim(), border, outline, select: field.matches("select") };
+      });
+  });
+
+test("fields have a 3:1 boundary and a 3:1 focus outline in light and dark", async () => {
+  for (const theme of ["light", "dark"]) {
+    await page.goto(`${server.url}/preview/index.html?theme=${theme}#asset/fixture`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.getByRole("button", { name: "Edit source size", exact: true }).waitFor();
+    const seen = new Set();
+    const check = async (state) => {
+      for (const field of await measureFields(page)) {
+        seen.add(field.name);
+        const where = `${theme}, ${state}: ${field.name}`;
+        assert.ok(field.border >= 3, `${where} has a ${field.border}:1 border`);
+        // Programmatic focus shows :focus-visible on text fields, but not on a select after a click.
+        if (!field.select)
+          assert.ok(field.outline >= 3, `${where} has a ${field.outline}:1 outline`);
+      }
+    };
+    await check("the page");
+    await page.locator("#asset-viewbox-edit").click();
+    await check("ViewBox editor");
+    await page.locator("#asset-viewbox-cancel").click();
+    await page
+      .getByRole("button", { name: "Edit accessible title and description", exact: true })
+      .click();
+    await check("title editor");
+    await page
+      .locator("[data-accessibility-editor] form")
+      .getByRole("button", { name: "Cancel" })
+      .click();
+    await page.getByLabel("Edit element 1", { exact: true }).click();
+    await check("element editor");
+    await page.getByLabel("Close element editor", { exact: true }).click();
+    await page.getByRole("button", { name: /^Edit element 1 opacity:/ }).click();
+    await check("opacity editor");
+    await page.keyboard.press("Escape");
+    await page.getByLabel("Select element 1 for combining", { exact: true }).check();
+    await page.getByLabel("Select element 2 for combining", { exact: true }).check();
+    await page.getByRole("button", { name: "Combine elements", exact: true }).click();
+    await page.getByLabel("Group name", { exact: true }).waitFor();
+    await check("a group");
+    const expected = ["Canvas preview size", "ViewBox X", "Accessible description", "Element 1 x"];
+    for (const name of [...expected, "Group opacity", "Group name"])
+      assert.ok(seen.has(name), `${theme}: measured ${name} (saw ${[...seen].join(", ")})`);
+  }
+});
+
 test("editable diagnostic summaries apply and cancel without replacing native form hooks", async () => {
   const initialWidth = await page.locator("#asset-primary-svg svg").getAttribute("width");
   await page.getByRole("button", { name: "Edit source size", exact: true }).click();
