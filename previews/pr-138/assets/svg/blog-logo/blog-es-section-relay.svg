@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Section Relay</title>
+  <desc>A path-drawn section-sign treatment links two editorial passages through a central loop.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" d="M91 26C76 8 38 12 34 34S98 58 94 82 48 110 34 92M36 54C12 82 112 90 92 62"/>
+</svg>

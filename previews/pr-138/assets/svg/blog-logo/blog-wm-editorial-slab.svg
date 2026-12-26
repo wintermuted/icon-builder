@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 128" role="img" aria-labelledby="title">
+  <title id="title">Editorial Slab</title>
+  <desc>Lowercase wintermuted pairs literary slab serifs with open technological spacing.</desc>
+  <defs>
+    <path id="w" d="m0 50 14 46 18-40 18 40 14-46M-4 50h16m12 0h16m12 0h16"/>
+    <path id="i" d="M-2 50h12v46M-4 96h26M10 28v3"/>
+    <path id="n" d="M-4 50H8v46M8 70c0-28 36-28 36 0v26M-4 96h24m12 0h24"/>
+    <path id="t" d="M12 28v52q0 24 24 12M0 50h36"/>
+    <path id="e" d="M0 72h44c0-30-44-30-44 0s32 28 44 14"/>
+    <path id="r" d="M-4 50H8v46M8 70c0-22 20-30 30-16M-4 96h28"/>
+    <path id="m" d="M-4 50H8v46M8 68c0-24 28-24 28 0v28m0-28c0-24 28-24 28 0v28M-4 96h24m4 0h24m4 0h24"/>
+    <path id="u" d="M-4 50H8v28c0 26 36 26 36-4V50H32m12 24v22h12"/>
+    <path id="d" d="M32 24h12v72h12M44 70c0-28-44-28-44 2s44 30 44-2"/>
+  </defs>
+  <g fill="none" stroke="#FFFFFF" stroke-width="6">
+    <use href="#w" x="20"/><use href="#i" x="96"/><use href="#n" x="132"/>
+    <use href="#t" x="192"/><use href="#e" x="240"/><use href="#r" x="300"/>
+    <use href="#m" x="348"/><use href="#u" x="432"/><use href="#t" x="492"/>
+    <use href="#e" x="540"/><use href="#d" x="600"/>
+  </g>
+</svg>

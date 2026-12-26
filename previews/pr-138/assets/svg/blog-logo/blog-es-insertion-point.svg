@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Insertion Point</title>
+  <desc>A broad revision caret and compact cursor suggest an unfinished thought worth adding.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="12" d="m22 92 42-50 42 50M44 110h40"/>
+  <path fill="#FFFFFF" d="M58 12h12v16H58Z"/>
+</svg>
