@@ -14,6 +14,9 @@ import { showRouteTitle } from "../page-title.js";
 /** The GitHub repository the footer links to, as `owner/name`. */
 const repoSlug = "wintermuted/icon-builder";
 
+/** The accessibility statement on GitHub, which the footer links to as "Accessibility". */
+const statementUrl = `https://github.com/${repoSlug}/blob/main/docs/accessibility.md`;
+
 /** Shows toast messages dispatched as `preview-toast` window events. */
 function AppToast() {
   const [notice, setNotice] = useState({ message: "", revision: 0 });
@@ -165,6 +168,16 @@ export function PreviewApp() {
               >
                 <Icon name="Github" />
                 <span translate="no">{repoSlug}</span>
+              </a>
+              {/* The statement is an English document on GitHub, whatever the app's language. */}
+              <a
+                className="docs-topbar-github app-footer-link"
+                href={statementUrl}
+                hrefLang="en"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("app.accessibility")}
               </a>
               <div className="docs-topbar-actions app-footer-actions">
                 <button

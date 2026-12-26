@@ -1,6 +1,7 @@
 # 0003: Host the app on GitHub Pages with per-PR previews
 
 - Status: Accepted
+- Status note: Since [#78](https://github.com/wintermuted/icon-builder/issues/78), production deploys from the `deploy` job in [`code-quality.yml`](../../.github/workflows/code-quality.yml) on every push to `main`, after the page scans, with the [WCAG checks badge](../accessibility.md#automated-checks) at `badges/accessibility.json`, and `deploy-preview-pages.yml` publishes only pull request previews. Every deploy and the cleanup queue in order in the `pages` concurrency group.
 - Date: 2026-12-21
 - Supersedes: None
 - Superseded by: None

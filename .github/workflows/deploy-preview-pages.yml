@@ -1,25 +1,9 @@
 name: Deploy Preview to GitHub Pages
-# Deploys main to the Pages root while keeping PR previews under previews/pr-<number>/.
-# This allows production and preview deployments to coexist on gh-pages.
+# Publishes each pull request's preview under previews/pr-<number>/ on gh-pages, keeping the root,
+# which only the deploy job in code-quality.yml writes, after main's page scans, so the published
+# WCAG checks badge describes the build it ships with. Deploying gh-pages republishes that root.
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "preview/**"
-      - "site/**"
-      - "assets/svg/**"
-      - "manifests/**"
-      - "specs/**"
-      - "packages/**"
-      - "scripts/**"
-      - "package.json"
-      - "package-lock.json"
-      - "nx.json"
-      - "tsconfig.base.json"
-      - "requirements.txt"
-      - ".github/workflows/deploy-preview-pages.yml"
   pull_request:
     branches:
       - main
@@ -37,7 +21,6 @@ on:
       - "tsconfig.base.json"
       - "requirements.txt"
       - ".github/workflows/deploy-preview-pages.yml"
-  workflow_dispatch:
 
 # contents: write  — push to gh-pages branch
 # pull-requests: write — post/update preview comment
@@ -69,10 +52,11 @@ jobs:
     defaults:
       run:
         shell: bash -e {0}
-    # Serializes writes to gh-pages and Pages deployments across every run.
+    # Serializes writes to gh-pages and Pages deployments across every run, in order.
     concurrency:
       group: pages
       cancel-in-progress: false
+      queue: max
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -149,7 +133,7 @@ jobs:
 
             core.setOutput('deployment_id', String(deployment.data.id));
 
-      - name: Deploy to gh-pages (full replace)
+      - name: Deploy the preview to gh-pages
         run: |
           if git ls-remote --exit-code --heads origin gh-pages > /dev/null 2>&1; then
             git fetch origin gh-pages
@@ -158,16 +142,10 @@ jobs:
             git worktree add --orphan -b gh-pages gh-pages-out
           fi
 
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            preview_dir="gh-pages-out/previews/pr-${{ github.event.pull_request.number }}"
-            rm -rf "$preview_dir"
-            mkdir -p "$preview_dir"
-            cp -R _site/. "$preview_dir/"
-          else
-            # Replace root content but preserve previews so PR links remain valid.
-            find gh-pages-out -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'previews' -exec rm -rf {} +
-            cp -R _site/. gh-pages-out/
-          fi
+          preview_dir="gh-pages-out/previews/pr-${{ github.event.pull_request.number }}"
+          rm -rf "$preview_dir"
+          mkdir -p "$preview_dir"
+          cp -R _site/. "$preview_dir/"
 
           cd gh-pages-out
           git add -A
@@ -238,11 +216,7 @@ jobs:
 
       - name: Health check
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/previews/pr-${{ github.event.pull_request.number }}"
-          else
-            base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-          fi
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/previews/pr-${{ github.event.pull_request.number }}"
           for path in "" preview/ storybook/ storybook/iframe.html storybook/index.json; do
             url="$base/$path"
             echo "Health check URL: $url"

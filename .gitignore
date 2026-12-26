@@ -12,3 +12,4 @@ outputs/canvas/
 !outputs/screenshots/.gitkeep
 
 preview/spec-index.json
+_site/
