@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Failover Gate</title>
+  <desc>A broken upper circuit yields to a complete lower route between two gateways.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="7" d="M14 48h24v24H14Zm76 0h24v24H90ZM26 48V24h46m18 0h12v14M26 72v32h76V72"/>
+  <path fill="#FFFFFF" d="m60 92 18 12-18 12Z"/>
+</svg>

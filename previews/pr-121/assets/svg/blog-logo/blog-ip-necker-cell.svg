@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Necker Cell</title>
+  <desc>A reversible wire cell leaves its front and back faces unresolved.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round" d="M20 42h66v66H20Zm22-22h66v66H42ZM20 42l22-22m44 22 22-22M86 108l22-22M20 108l22-22"/>
+</svg>

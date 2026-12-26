@@ -1,0 +1,5 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{ot as t,t as n}from"./src-Drxq_3I1.js";import{n as r}from"./iframe-DbxO96x4.js";var i,a,o,s,c;function l(){return(l=e((()=>{n(),i=r(),a={id:`shared-icon`,title:`Shared/Display/Icon`,component:t,args:{name:`Sparkles`},argTypes:{name:{control:`select`,options:[`ArrowLeft`,`ArrowRight`,`ChevronDown`,`CircleCheck`,`Check`,`Copy`,`Github`,`Grid2x2`,`ImagePlus`,`ImageUp`,`Info`,`Link`,`Moon`,`PanelLeftClose`,`PanelLeftOpen`,`PanelRightClose`,`PanelRightOpen`,`Pencil`,`Plus`,`Save`,`Sparkles`,`Sun`,`Trash2`,`X`]}},render:e=>(0,i.jsxs)(`button`,{className:`btn`,type:`button`,children:[(0,i.jsx)(t,{...e}),(0,i.jsx)(`span`,{translate:`no`,children:e.name})]})},o={},s={args:{name:`Github`}},c=[`Default`,`Github`],o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{}`,...o.parameters?.docs?.source}}},s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`{
+  args: {
+    name: "Github"
+  }
+}`,...s.parameters?.docs?.source}}}})))()}l();export{o as Default,s as Github,c as __namedExportsOrder,a as default};
