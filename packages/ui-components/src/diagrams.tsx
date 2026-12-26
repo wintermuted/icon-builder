@@ -98,7 +98,7 @@ export function Diagram({
             t={t}
             i18nKey="components.diagrams.renderFailed"
             values={{ error }}
-            components={{ detail: <span translate="no" /> }}
+            components={{ detail: <bdi translate="no" /> }}
           />
         )}
       </p>

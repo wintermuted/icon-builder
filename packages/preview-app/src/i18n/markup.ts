@@ -19,7 +19,7 @@ const keepValuesApart = {
 /**
  * Returns a catalog message in the active language, with the user data that its catalog text wraps
  * in `<name>` tags marked for {@link appendTranslation}, `StatusMessage` and `Toast` to show in a
- * `translate="no"` span. Only the catalog's own tags mark names: tags in an interpolated value stay
+ * `<bdi translate="no">`. Only the catalog's own tags mark names: tags in an interpolated value stay
  * as text.
  *
  * @param key - The catalog key, such as `"sources.favoriteAdded"`.
@@ -33,10 +33,19 @@ export function translateMessage(key: ParseKeys, options?: TOptions): string {
 }
 
 /**
+ * Returns a value wrapped in invisible first-strong isolates (U+2068 and U+2069), for translated
+ * text that can't hold a `<bdi>`, such as a `title` attribute. A left-to-right value such as
+ * `#C084FC` then keeps its order inside a right-to-left sentence.
+ */
+export function isolateValue(value: string): string {
+  return `\u2068${value}\u2069`;
+}
+
+/**
  * Appends a translated message to an element the way react-i18next's `<Trans>` renders markup, for
- * DOM code. Each name that {@link translateMessage} marks becomes a `<span translate="no">`, so an
- * SVG element name, a user's name or other code inside a sentence stays untranslated. Everything is
- * added as text, never parsed as HTML.
+ * DOM code. Each name that {@link translateMessage} marks becomes a `<bdi translate="no">`, so an
+ * SVG element name, a user's name or other code inside a sentence stays untranslated and keeps its
+ * own direction in a right-to-left sentence. Everything is added as text, never parsed as HTML.
  *
  * @param parent - The element to append to.
  * @param text - A message from {@link translateMessage}, such as for
@@ -48,7 +57,7 @@ export function appendTranslation(parent: Element, text: string) {
       parent.append(part.text);
       continue;
     }
-    const name = document.createElement("span");
+    const name = document.createElement("bdi");
     name.setAttribute("translate", "no");
     name.textContent = part.text;
     parent.append(name);

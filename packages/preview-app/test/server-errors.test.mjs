@@ -139,13 +139,16 @@ test("a missing or malformed data file fails with a catalog message", async (t) 
   let rejection = await load();
   assert.ok(rejection instanceof LocalizedError);
   assert.equal(
-    rejection.message,
-    "Couldn't load ../manifests/assets.json. The server responded with status 404.",
+    marked(rejection.message),
+    "Couldn't load <name>../manifests/assets.json</name>. The server responded with status 404.",
   );
   fetch.mock.mockImplementation(async () => new Response("{oops", { status: 200 }));
   rejection = await load();
   assert.ok(rejection instanceof LocalizedError);
-  assert.equal(rejection.message, "../manifests/assets.json isn't valid JSON.");
+  assert.equal(
+    marked(rejection.message),
+    "<name>../manifests/assets.json</name> isn't valid JSON.",
+  );
 });
 
 test("the page title follows the active language", async () => {

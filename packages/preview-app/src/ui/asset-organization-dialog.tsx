@@ -64,7 +64,7 @@ export function AssetOrganizationDialog({
         <Trans
           i18nKey="organization.dialog.title"
           values={{ name: asset.label }}
-          components={{ name: <span translate="no" /> }}
+          components={{ name: <bdi translate="no" /> }}
         />
       }
       onClose={() => {
@@ -158,7 +158,7 @@ export function AssetOrganizationDialog({
                   <Trans
                     i18nKey="organization.dialog.newCollectionFor"
                     values={{ name: asset.label }}
-                    components={{ name: <span translate="no" /> }}
+                    components={{ name: <bdi translate="no" /> }}
                   />
                   <input
                     value={collectionName}
@@ -212,7 +212,7 @@ export function AssetOrganizationDialog({
                   <Trans
                     i18nKey="organization.newTagForAsset"
                     values={{ name: asset.label }}
-                    components={{ name: <span translate="no" /> }}
+                    components={{ name: <bdi translate="no" /> }}
                   />
                   <input
                     value={name}

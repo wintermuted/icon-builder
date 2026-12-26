@@ -96,7 +96,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
                   t={t}
                   i18nKey="newProject.createDirectory"
                   values={{ path: "assets/svg/<slug>/" }}
-                  components={{ code: <code translate="no" /> }}
+                  components={{ code: <code translate="no" dir="ltr" /> }}
                 />
               </li>
               <li>
@@ -104,7 +104,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
                   t={t}
                   i18nKey="newProject.addManifestEntry"
                   values={{ path: manifestPath }}
-                  components={{ code: <code translate="no" /> }}
+                  components={{ code: <code translate="no" dir="ltr" /> }}
                 />
               </li>
             </ul>
@@ -121,6 +121,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       translate="no"
+                      dir="ltr"
                     >
                       {promptPath}
                     </a>
@@ -162,7 +163,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
                   t={t}
                   i18nKey="newProject.slugHint"
                   values={{ path: "assets/svg/" }}
-                  components={{ code: <code translate="no" /> }}
+                  components={{ code: <code translate="no" dir="ltr" /> }}
                 />
               }
             >
@@ -200,7 +201,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
               t={t}
               i18nKey="newProject.created"
               values={{ name }}
-              components={{ name: <strong id="np-success-name" translate="no" /> }}
+              components={{ name: <strong id="np-success-name" translate="no" dir="auto" /> }}
             />
           </div>
           <ul className="np-created-items" id="np-created-items">
@@ -213,7 +214,10 @@ export function NewProject({ onClose }: { onClose(): void }) {
                   t={t}
                   i18nKey="newProject.addedToManifest"
                   values={{ name, path: manifestPath }}
-                  components={{ name: <code translate="no" />, path: <code translate="no" /> }}
+                  components={{
+                    name: <code translate="no" dir="auto" />,
+                    path: <code translate="no" dir="ltr" />,
+                  }}
                 />
               )}
             </li>
@@ -224,7 +228,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
                   t={t}
                   i18nKey="newProject.createdPath"
                   values={{ path }}
-                  components={{ code: <code translate="no" /> }}
+                  components={{ code: <code translate="no" dir="ltr" /> }}
                 />
               </li>
             ))}

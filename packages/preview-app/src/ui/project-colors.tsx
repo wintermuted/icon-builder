@@ -216,7 +216,7 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
                 data.failedAssets.map((asset) => asset.label),
               ),
             }}
-            components={[<span key="data" translate="no" />]}
+            components={[<bdi key="data" translate="no" />]}
           />
         </StatusMessage>
       )}

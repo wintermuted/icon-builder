@@ -1,4 +1,4 @@
-import i18n from "./i18n/config.js";
+import { translateMessage } from "./i18n/markup.js";
 import { fetchServer, LocalizedError } from "./server-errors.js";
 
 /**
@@ -12,11 +12,13 @@ import { fetchServer, LocalizedError } from "./server-errors.js";
 export async function loadJson(path: string) {
   const response = await fetchServer(path);
   if (!response.ok)
-    throw new LocalizedError(i18n.t("app.fileMissing", { path, status: response.status }));
+    throw new LocalizedError(
+      translateMessage("app.fileMissing", { path, status: response.status }),
+    );
   try {
     return await response.json();
   } catch {
-    throw new LocalizedError(i18n.t("app.fileInvalid", { path }));
+    throw new LocalizedError(translateMessage("app.fileInvalid", { path }));
   }
 }
 

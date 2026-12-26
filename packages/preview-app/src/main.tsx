@@ -101,7 +101,7 @@ Promise.all([loadJson("../manifests/assets.json"), loadJson("./spec-index.json")
                   i18n={i18n}
                   i18nKey="app.loadFailedDetail"
                   values={{ error: error instanceof Error ? error.message : String(error) }}
-                  components={{ detail: <span translate="no" /> }}
+                  components={{ detail: <bdi translate="no" /> }}
                 />
               )}
             </p>
