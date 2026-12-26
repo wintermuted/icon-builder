@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Quiet Carrier</title>
+  <desc>A restrained Dead Channel with two heavier lower bands and one deliberate dropout.</desc>
+  <defs><clipPath id="disc"><circle cx="64" cy="64" r="48"/></clipPath></defs>
+  <path fill="#FFFFFF" clip-path="url(#disc)" d="M16 16h96v42H16Zm0 52h56v16H16Zm68 0h28v16H84Zm-68 28h96v16H16Z"/>
+</svg>
