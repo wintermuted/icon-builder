@@ -35,7 +35,7 @@ import { renderAssetLayers } from "../editor/layers.js";
 import { applyAssetLayerEdits, applyAssetAccessibility } from "../svg/apply-edits.js";
 import { enablePrimaryLayerInteraction } from "../canvas/interactions.js";
 import { renderAssetColorList, renderStaticAssetColorList } from "../editor/colors.js";
-import { renderAssetDiagnostics } from "../editor/diagnostics.js";
+import { closeEditorOnEscape, renderAssetDiagnostics } from "../editor/diagnostics.js";
 import type { EditorPresentation } from "../editor/presentation.js";
 import { isCopilotCanvas, saveCanvasAsset } from "../copilot-canvas.js";
 import i18n from "../i18n/config.js";
@@ -84,6 +84,7 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
   );
   const viewBoxValue = document.getElementById("asset-viewbox-value");
   const viewBoxEditor = document.getElementById("asset-viewbox-editor");
+  const viewBoxEdit = document.getElementById("asset-viewbox-edit");
   const viewBoxForm = document.getElementById("asset-viewbox-form");
   const viewBoxCancel = document.getElementById("asset-viewbox-cancel");
   const primaryCanvas = document.getElementById("asset-primary-canvas");
@@ -133,6 +134,7 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     !sizeGrid ||
     !viewBoxValue ||
     !viewBoxEditor ||
+    !viewBoxEdit ||
     !viewBoxForm ||
     !viewBoxCancel ||
     viewBoxInputs.some((input) => !input)
@@ -238,16 +240,20 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     assetModified.add(asset.id);
     syncSaveButton();
   };
+  const closeViewBoxEditor = () => {
+    viewBoxEditor.hidden = true;
+    viewBoxEdit.focus();
+  };
   viewBoxForm.onsubmit = (event) => {
     event.preventDefault();
     updateViewBox();
-    viewBoxEditor.hidden = true;
+    closeViewBoxEditor();
   };
-  viewBoxCancel.onclick = () => {
-    viewBoxEditor.hidden = true;
-  };
-  document.getElementById("asset-viewbox-edit").onclick = () => {
+  viewBoxCancel.onclick = closeViewBoxEditor;
+  closeEditorOnEscape(viewBoxEditor, closeViewBoxEditor);
+  viewBoxEdit.onclick = () => {
     viewBoxEditor.hidden = false;
+    viewBoxInputs[0]?.focus();
   };
   title.textContent = asset.label;
   title.setAttribute("translate", "no");

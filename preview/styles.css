@@ -912,10 +912,6 @@ html {
   font-size: 0.75rem;
 }
 
-.asset-detail-diagnostics .asset-detail-disclosure-body {
-  position: relative;
-}
-
 .asset-viewbox-edit {
   display: inline-grid;
   place-items: center;
@@ -962,16 +958,15 @@ html {
   height: 0.75rem;
 }
 
+/* The Diagnostics editors open in the flow, under their row, rather than over the rows below,
+   so Tab never reaches a pencil button that an open editor hides. */
 .asset-viewbox-editor {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
+  margin-block-start: 0.5rem;
   padding: 0.75rem;
   border: 1px solid var(--wm-color-border);
   border-radius: 0.4rem;
   background: var(--wm-color-surface-solid);
   color: var(--wm-color-text);
-  box-shadow: var(--wm-shadow-md);
 }
 
 .asset-viewbox-editor[hidden] {
@@ -1029,15 +1024,12 @@ html {
 }
 
 .asset-accessibility-editor {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
+  margin-block-start: 0.5rem;
   padding: 0.75rem;
   border: 1px solid var(--wm-color-border);
   border-radius: 0.4rem;
   background: var(--wm-color-surface-solid);
   color: var(--wm-color-text);
-  box-shadow: var(--wm-shadow-md);
 }
 
 .asset-accessibility-editor[hidden] {

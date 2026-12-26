@@ -239,6 +239,38 @@ test("editable diagnostic summaries apply and cancel without replacing native fo
   assert.equal(await page.locator("#asset-detail-diagnostics > dl > dt").count(), 9);
 });
 
+// WCAG 2.4.11 Focus Not Obscured (Minimum): an open editor mustn't hide a control Tab reaches.
+test("Diagnostics editors leave every Tab stop uncovered, and Escape returns to the pencil", async () => {
+  const hiddenByEditor = () =>
+    page.evaluate(() => {
+      const focused = document.activeElement;
+      const box = focused.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      const editor = hit?.closest(".asset-viewbox-editor, .asset-accessibility-editor");
+      return Boolean(editor && !editor.contains(focused));
+    });
+  for (const [name, role, field] of [
+    ["Edit ViewBox", "spinbutton", "ViewBox X"],
+    ["Edit source size", "spinbutton", "Source width"],
+    ["Edit accessible title and description", "textbox", "Accessible title"],
+  ]) {
+    const pencil = page.getByRole("button", { name, exact: true });
+    const first = page.getByRole(role, { name: field, exact: true });
+    const isFocused = (locator) => locator.evaluate((node) => node === document.activeElement);
+    await pencil.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await isFocused(first), true, `${name} moves focus to ${field}`);
+    for (let stop = 1; stop <= 8; stop += 1) {
+      await page.keyboard.press("Tab");
+      assert.equal(await hiddenByEditor(), false, `${name}: Tab stop ${stop} is under the editor`);
+    }
+    await first.focus();
+    await page.keyboard.press("Escape");
+    assert.equal(await first.isVisible(), false, `Escape closes ${name}`);
+    assert.equal(await isFocused(pencil), true, `Escape returns focus to ${name}`);
+  }
+});
+
 test("refreshes and cached return navigation leave a single active presentation", async () => {
   await page.getByLabel("Move element 1 up", { exact: true }).click();
   await page.waitForFunction(
