@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Context M</title>
-  <desc>An angular M sits inside a chamfered software boundary.</desc>
-  <g fill="none" stroke="#FFFFFF" stroke-linejoin="miter">
-    <path stroke-width="8" d="M30 12h68l18 18v68l-18 18H30L12 98V30Z"/>
-    <path stroke-width="10" d="M36 88V40l28 28 28-28v48"/>
-  </g>
-</svg>
