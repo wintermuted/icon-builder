@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Carrier Echo</title>
-  <desc>Thin delayed traces follow each broken carrier band without using grey or transparency fades.</desc>
-  <defs><clipPath id="disc"><circle cx="64" cy="64" r="48"/></clipPath></defs>
-  <path fill="#FFFFFF" clip-path="url(#disc)" d="M16 16h96v38H16Zm0 46h62v8H16Zm74 0h22v8H90ZM24 75h62v4H24Zm74 0h14v4H98ZM16 86h26v8H16Zm38 0h58v8H54ZM24 99h26v4H24Zm38 0h50v4H62ZM16 110h96v4H16Z"/>
-</svg>
