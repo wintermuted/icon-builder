@@ -78,6 +78,62 @@ test("the preview footer stays at the viewport bottom while the project scrolls"
   assert.equal(await page.evaluate(() => window.scrollY), 0);
 });
 
+/** Returns the focused control, whether a sticky bar covers its center, and how much the bars cover. */
+const focusedControl = (page) =>
+  page.evaluate(() => {
+    const control = document.activeElement;
+    const box = control.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    const bars = [".docs-topbar", ".app-footer", "#project-detail > .project-detail-header"];
+    const barsOnScreen = bars
+      .map((bar) => document.querySelector(bar).getBoundingClientRect())
+      .reduce(
+        (sum, bar) => sum + Math.max(0, Math.min(bar.bottom, innerHeight) - Math.max(bar.top, 0)),
+        0,
+      );
+    const covered = bars.some((bar) => document.querySelector(bar).contains(hit));
+    return { id: control.id, covered, barsOnScreen };
+  });
+
+async function renameFixtureProject(viewport) {
+  await page.setViewportSize(viewport);
+  await page.goto(`${server.url}/preview/index.html#project/Fixture%20Project`);
+  await page.locator("#project-asset-grid article").first().waitFor();
+  await page.locator("#project-rename-button").click();
+  await page.locator("#project-rename-input").waitFor();
+}
+
+// WCAG 2.4.11 Focus Not Obscured: the renaming header is taller, and Tab scrolls up to Generate New.
+test("tabbing up to Generate New while renaming leaves it below the sticky header", async () => {
+  await renameFixtureProject({ width: 1280, height: 720 });
+  await page.evaluate(() => {
+    // Just past the top of the window, as on a real project, so Tab scrolls up only to the edge.
+    const generate = document.getElementById("project-generate-new");
+    window.scrollTo(0, generate.getBoundingClientRect().top + window.scrollY + 10);
+    const controls = [
+      ...document.querySelectorAll("a[href], button:not([disabled]), input"),
+    ].filter((control) => control.getClientRects().length);
+    controls[controls.indexOf(generate) - 1].focus({ preventScroll: true });
+  });
+  await page.keyboard.press("Tab");
+  const focused = await focusedControl(page);
+  assert.equal(focused.id, "project-generate-new");
+  assert.equal(focused.covered, false, "Generate New isn't behind the top bar or header");
+});
+
+// WCAG 1.4.10 Reflow and 2.4.11 at 400% zoom on a 1280x1024 screen.
+test("at 320 x 256 the bars scroll away, even while renaming, and Tab stops stay visible", async () => {
+  await renameFixtureProject({ width: 320, height: 256 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
+  assert.ok((await focusedControl(page)).barsOnScreen < 128, "Content gets most of the view");
+  await page.locator("#project-rename-form button", { hasText: "Cancel" }).focus();
+  for (let stop = 0; stop < 5; stop++) {
+    await page.keyboard.press("Tab");
+    const focused = await focusedControl(page);
+    assert.equal(focused.covered, false, `Tab stop ${stop + 1} (${focused.id}) is behind a bar`);
+  }
+});
+
 test("shared headers and split layouts preserve direct hooks and exact collapse thresholds", async () => {
   await page.goto(`${server.url}/preview/index.html#project/Fixture%20Project`);
   await page.locator("#project-detail > header #project-detail-title").waitFor();

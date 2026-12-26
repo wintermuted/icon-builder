@@ -64,18 +64,18 @@ export function PreviewApp() {
     const headers = document.querySelectorAll<HTMLElement>(
       "#project-detail > .project-detail-header, #asset-detail > .project-detail-header",
     );
-    const assetHeader = document.querySelector("#asset-detail > .project-detail-header");
     if (!topbar) return;
     const update = () => {
       const height = topbar.getBoundingClientRect().height;
       const footerHeight = footer?.getBoundingClientRect().height ?? 0;
+      const pageHeader = Array.from(headers).find((header) => header.getClientRects().length > 0);
       document.documentElement.style.setProperty("--preview-topbar-height", `${height}px`);
       document.documentElement.style.setProperty("--preview-footer-height", `${footerHeight}px`);
-      if (assetHeader)
-        document.documentElement.style.setProperty(
-          "--asset-detail-header-height",
-          `${assetHeader.getBoundingClientRect().height}px`,
-        );
+      // The sticky page header's height, which grows while a project is renamed.
+      document.documentElement.style.setProperty(
+        "--preview-page-header-height",
+        `${pageHeader?.getBoundingClientRect().height ?? 0}px`,
+      );
       for (const header of headers)
         header.classList.toggle(
           "is-stuck",
@@ -87,7 +87,7 @@ export function PreviewApp() {
     const observer = new ResizeObserver(update);
     observer.observe(topbar);
     if (footer) observer.observe(footer);
-    if (assetHeader) observer.observe(assetHeader);
+    for (const header of headers) observer.observe(header);
     window.addEventListener("scroll", update, { passive: true });
     update();
     return () => {
