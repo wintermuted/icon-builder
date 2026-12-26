@@ -4,6 +4,8 @@ import { after, before, test } from "node:test";
 import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
 import { expectPseudoLocalized, findPseudoLocaleProblems } from "./pseudo-locale-page.ts";
+import { pseudoLocalize } from "../src/i18n/pseudo-locale.ts";
+import { components } from "../../ui-components/src/i18n/en.ts";
 
 // Every page the preview app has, relative to the preview's base path. There's no sign-in, so the
 // pseudo-locale check visits all of them. Add each new page here.
@@ -231,6 +233,54 @@ for (const locale of locales) {
         locale,
         ready: () => page.getByRole("alert").filter({ hasText: /\S/ }).waitFor(),
       });
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+// WCAG 1.1.1 Non-text Content: each chart is named by its visible heading and described by its
+// spec's accDescr, and its role description is the app's text, not Mermaid's diagram type.
+for (const locale of ["en", ...locales]) {
+  test(`a diagram is named by its heading, with a translated role description, in ${locale}`, async () => {
+    const { context, page } = await openPage();
+    try {
+      const description = "Two steps, one after the other.";
+      await page.route("**/preview/spec-index.json", (route) =>
+        route.fulfill({
+          json: {
+            diagrams: [
+              {
+                id: "described",
+                title: "Described diagram",
+                code: `flowchart LR\n  accDescr: ${description}\n  A --> B`,
+              },
+            ],
+          },
+        }),
+      );
+      await page.goto(`./?lng=${locale}#diagrams`);
+      const chart = page.locator("#diagram-grid .mermaid svg").first();
+      await chart.waitFor();
+      const heading = await page.locator("#diagram-grid h3").first().textContent();
+      assert.equal(heading, "Described diagram");
+      const cdp = await context.newCDPSession(page);
+      const { root } = await cdp.send("DOM.getDocument");
+      const { nodeId } = await cdp.send("DOM.querySelector", {
+        nodeId: root.nodeId,
+        selector: "#diagram-grid .mermaid svg",
+      });
+      const [node] = (
+        await cdp.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false })
+      ).nodes;
+      const role = components.diagrams.roleDescription;
+      assert.equal(node.name?.value, heading);
+      assert.equal(node.description?.value, description);
+      // Read from the attribute: the DevTools protocol's roledescription property garbles non-ASCII.
+      assert.equal(
+        await chart.getAttribute("aria-roledescription"),
+        locale === "en" ? role : pseudoLocalize(role, locale),
+      );
     } finally {
       await context.close();
     }

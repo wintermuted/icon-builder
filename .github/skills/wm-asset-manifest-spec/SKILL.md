@@ -177,6 +177,7 @@ Optional prose description.
 
 ```mermaid
 flowchart LR
+  accDescr: A straight line from authoring an SVG to capturing screenshots of it.
   A[Asset Request] --> B[SVG Authoring]
   B --> C[Preview in Browser]
   C --> D[PNG Generation]
@@ -191,6 +192,7 @@ Additional sections and multiple Mermaid blocks are supported in one file.
 - Any `.md` file in `specs/` is scanned for Mermaid blocks
 - The first `# Heading` in each file is used as the spec group title in the preview
 - Multiple Mermaid blocks per file are extracted as separate diagram tiles
+- The preview names each chart for screen readers by that title, so give each block an `accDescr` that says what the chart shows instead of an `accTitle`
 - Mermaid is for flows and architecture diagrams — not for constructing brand marks or logos
 
 ### Rebuild After Changes

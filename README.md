@@ -781,11 +781,14 @@ manifest field, including collections, tags and steering palettes.
 ### Adding a Mermaid Diagram Spec
 
 1. Create or edit a markdown file in `specs/`, e.g. `specs/my-system.md`.
-2. Add a Mermaid fenced block:
+2. Add a Mermaid fenced block. Give it an `accDescr` line that says what the chart shows, so
+   screen readers get more than its node labels. The chart is named by the file's `#` heading, so
+   it doesn't need an `accTitle`.
 
    ````markdown
    ```mermaid
    flowchart LR
+     accDescr: Input is processed into output.
      A[Input] --> B[Process] --> C[Output]
    ```
    ````
