@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Ice Cell</title>
+  <desc>A faceted hexagonal cell holds a suspended diamond nucleus.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="8" d="m64 12 45 26v52l-45 26-45-26V38Zm0 27 22 25-22 25-22-25Z"/>
+</svg>
