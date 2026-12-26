@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
+import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
 import { expectPseudoLocalized, findPseudoLocaleProblems } from "./pseudo-locale-page.ts";
@@ -420,3 +421,34 @@ for (const locale of locales) {
     }
   });
 }
+
+// This build has more than one language, so each landing page links to the others.
+test("the landing pages reach each other from the keyboard and pass the pseudo-locale and axe checks", async () => {
+  const { context, page } = await openPage();
+  try {
+    await page.goto("../en-XA/");
+    for (const language of ["en-Arab", "en", "en-XA"]) {
+      const link = page.locator(`nav a[hreflang="${language}"]`);
+      assert.equal(await link.count(), 1, `The page links to ${language}`);
+      const focused = () => link.evaluate((element) => element === document.activeElement);
+      for (let presses = 0; presses < 10 && !(await focused()); presses++)
+        await page.keyboard.press("Tab");
+      assert.ok(await focused(), `Tab reaches the link to ${language}`);
+      await Promise.all([
+        page.waitForURL(await link.evaluate((element) => element.href)),
+        page.keyboard.press("Enter"),
+      ]);
+      await page.locator(`html[lang="${language}"] main h1`).waitFor();
+      if (language !== "en")
+        assert.deepEqual(await findPseudoLocaleProblems(page, { locale: language }), []);
+      // WCAG 2.2 Level AA, per the wintermuted accessibility standard.
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((n) => n.target)}`);
+      assert.deepEqual(found, [], `axe on the ${language} landing page`);
+    }
+  } finally {
+    await context.close();
+  }
+});

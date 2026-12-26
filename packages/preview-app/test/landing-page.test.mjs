@@ -19,7 +19,8 @@ test("a production build makes only the source-language landing page", () => {
   const [{ html }] = pages;
   assert.equal(htmlTag(html), '<html lang="en" dir="ltr">');
   assert.match(html, /<a class="primary" href="\.\/preview\/">Open Icon Builder<\/a>/);
-  assert.doesNotMatch(html, /\{\{|en-XA|en-Arab/);
+  // With only one language, there's nothing to switch to.
+  assert.doesNotMatch(html, /\{\{|en-XA|en-Arab|<nav/);
 });
 
 test("other builds add a landing page in each pseudo-locale, linked from every page", () => {
@@ -47,6 +48,15 @@ test("other builds add a landing page in each pseudo-locale, linked from every p
   assert.match(arab, /<a href="\.\.\/storybook\/">/);
   assert.match(arab, /<a href="https:\/\/github\.com\/wintermuted" translate="no">[^<]+<\/a>/);
   assert.doesNotMatch(arab, /\{\{|Open Icon Builder/);
+  // Each page links to the others, each named in its own language, and marks its own.
+  const language = (code, name) => `lang="${code}" dir="auto" translate="no"${name}`;
+  for (const item of [
+    `<a href="../" hreflang="en" ${language("en", ">English</a>")}`,
+    `<a href="../en-XA/" hreflang="en-XA" ${language("en-XA", ">English (Pseudo-Accents)</a>")}`,
+    `<span ${language("en-Arab", ' aria-current="true">English (Arabic)</span>')}`,
+  ])
+    assert.ok(arab.includes(item), item);
+  assert.ok(pages[0].html.includes('<a href="./en-XA/" hreflang="en-XA"'));
 });
 
 test("a template placeholder that isn't a value or a catalog message stops the build", () => {

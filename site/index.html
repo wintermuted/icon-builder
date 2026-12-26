@@ -49,6 +49,29 @@
         margin: 0;
         line-height: 1.55;
       }
+      .languages ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0 1rem;
+        box-sizing: border-box;
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: 1rem 1.5rem 0;
+        list-style: none;
+        font-size: 0.9rem;
+      }
+      .languages a,
+      .languages span {
+        display: inline-block;
+        padding-block: 0.25rem;
+      }
+      .languages a {
+        color: var(--muted);
+      }
+      .languages span {
+        font-weight: 600;
+      }
       main {
         box-sizing: border-box;
         max-width: 56rem;
@@ -113,22 +136,22 @@
         list-style: none;
         counter-reset: step;
       }
-      li {
+      ol li {
         border: 1px solid var(--border);
         border-radius: 0.75rem;
         padding: 1rem 1.1rem;
         background: var(--surface);
         counter-increment: step;
       }
-      li h2 {
+      ol li h2 {
         margin: 0 0 0.35rem;
         font-size: 1rem;
       }
-      li h2::before {
+      ol li h2::before {
         content: counter(step) ". ";
         color: var(--muted);
       }
-      li p {
+      ol li p {
         margin: 0;
         color: var(--muted);
         font-size: 0.95rem;
@@ -147,6 +170,7 @@
     </style>
   </head>
   <body>
+    {{languages}}
     <main>
       <section class="hero" aria-labelledby="page-title">
         <img src="{{base}}assets/svg/wm-assets-workflows/wm-assets-workflows-icon.svg" alt="" />
