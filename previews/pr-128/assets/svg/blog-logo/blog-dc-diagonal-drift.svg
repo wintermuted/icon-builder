@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Diagonal Drift</title>
+  <desc>The circular carrier breaks into oblique scan bands with staggered digital interruptions.</desc>
+  <defs>
+    <clipPath id="disc"><circle cx="64" cy="64" r="48"/></clipPath>
+    <mask id="dropouts"><path fill="#FFFFFF" d="M0 0h128v128H0Z"/><path fill="#000000" d="M82 54h10v24H82ZM34 88h10v24H34Z"/></mask>
+  </defs>
+  <g fill="#FFFFFF" clip-path="url(#disc)">
+    <path d="M0 0h128v44L0 72Z"/>
+    <path mask="url(#dropouts)" d="M0 82 128 54v10L0 92Zm0 18 128-28v10L0 110Zm0 18 128-28v10L0 128Z"/>
+  </g>
+</svg>

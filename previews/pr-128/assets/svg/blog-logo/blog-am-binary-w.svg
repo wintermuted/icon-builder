@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Binary W</title>
+  <desc>A five-column pixel matrix resolves into a compact W.</desc>
+  <path fill="#FFFFFF" d="M17 17h14v14H17Zm80 0h14v14H97ZM17 37h14v14H17Zm80 0h14v14H97ZM17 57h14v14H17Zm40 0h14v14H57Zm40 0h14v14H97ZM17 77h14v14H17Zm40 0h14v14H57Zm40 0h14v14H97ZM37 97h14v14H37Zm40 0h14v14H77Z"/>
+</svg>
