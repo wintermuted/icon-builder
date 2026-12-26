@@ -2,10 +2,14 @@ import { useEffect, useState } from "react";
 import type { HTMLAttributes } from "react";
 import { Toast as SharedToast } from "@wintermuted/ui-react";
 import { useTranslation } from "react-i18next";
+import { renderMessage } from "./message-text.js";
 
 /** Props for {@link Toast}. Other props are passed to the `div`. */
 export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
-  /** The message to show. The toast is hidden when it is empty. */
+  /**
+   * The translated message to show. The toast is hidden when it is empty. Each name, path or color
+   * its catalog message wraps in `<name>` tags is shown in a `translate="no"` span.
+   */
   message: string;
   /** How long the toast stays before `onDismiss` is called, in milliseconds. Defaults to `2400`. */
   duration?: number;
@@ -42,7 +46,7 @@ export function Toast({
     <div {...props} className={`wm-timed-toast ${className}`} aria-atomic="true" hidden={!open}>
       <SharedToast
         open={open}
-        message={message}
+        message={renderMessage(message)}
         tone="info"
         dismissLabel={t("components.toast.dismiss")}
         onDismiss={() => {

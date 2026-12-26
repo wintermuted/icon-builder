@@ -17,6 +17,7 @@ import {
   FormField,
   Icon,
   PageHeader,
+  renderMessage,
   ResponsiveGrid,
   ToggleButton,
 } from "@wm-asset-workflows/ui-components";
@@ -52,7 +53,7 @@ export function AssetPage({ assetId }: { assetId: string }) {
   if (failure)
     return (
       <section role="alert">
-        <p>{failure}</p>
+        <p>{renderMessage(failure)}</p>
         <a href="#logos">{t("asset.backToProjects")}</a>
       </section>
     );

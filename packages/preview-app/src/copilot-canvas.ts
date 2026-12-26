@@ -10,6 +10,7 @@ import {
   assetGroupEdits,
 } from "./svg/editor-state.js";
 import { errorMessage, fetchServer, LocalizedError, readServerResponse } from "./server-errors.js";
+import { appendTranslation } from "./i18n/markup.js";
 
 /** Whether the preview runs as the Copilot canvas panel, set by the `canvas=1` query parameter. */
 export const isCopilotCanvas = new URLSearchParams(location.search).get("canvas") === "1";
@@ -43,12 +44,13 @@ let recovery: HTMLButtonElement;
 /**
  * Shows a message in the canvas status notice and shows the recovery button while disconnected.
  *
- * @param message - The text to show.
+ * @param message - The translated text to show. Names it wraps in `<name>` tags aren't translated.
  * @param error - Whether to announce the message as an alert. Defaults to `false`.
  */
 function status(message: string, error = false) {
   if (!notice) return;
-  statusText.textContent = message;
+  statusText.replaceChildren();
+  appendTranslation(statusText, message);
   statusText.setAttribute("role", error ? "alert" : "status");
   recovery.hidden = connected || !document.querySelector("#asset-primary-svg svg");
 }

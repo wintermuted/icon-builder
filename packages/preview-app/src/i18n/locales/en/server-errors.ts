@@ -19,7 +19,7 @@ export default {
     "The SVG isn't valid. Use a complete, static SVG under 2 MB without scripts, event handlers, embedded HTML or external resources.",
   invalidPath: "The asset's source must be an SVG file inside assets/svg.",
   invalidAsset: "An asset needs a label and at least one size and theme variant.",
-  assetNotFound: "No asset has the ID {{assetId}}.",
+  assetNotFound: "No asset has the ID <name>{{assetId}}</name>.",
   duplicateAsset: "An asset with that ID already exists.",
   assetOpen:
     "This asset is already open in another canvas panel. Navigate that panel away or close it first.",
@@ -30,7 +30,7 @@ export default {
     "The change failed partway, and undoing it failed too. Check assets/svg and manifests/assets.json.",
   invalidProject: "Enter a project name of 1 to {{maximum, number}} characters.",
   invalidSlug: "Enter a directory slug made of lowercase letters, digits and hyphens.",
-  projectNotFound: "There's no project named {{project}}.",
+  projectNotFound: "There's no project named <name>{{project}}</name>.",
   duplicateProject: "A project with that name or directory already exists.",
   invalidImage: "Choose a PNG, JPEG, WebP or GIF image.",
   imageAnalysisFailed:
@@ -38,7 +38,8 @@ export default {
   invalidImageName: "Enter an image name with at least one letter or digit.",
   sourceNotFound: "That steering image is no longer in this project.",
   invalidColor: "Choose a color in #RRGGBB format.",
-  colorUnavailable: "{{color}} isn't in this project's image palettes or custom colors.",
+  colorUnavailable:
+    "<name>{{color}}</name> isn't in this project's image palettes or custom colors.",
   invalidOrganization:
     "This project's collections and tags are malformed. Repair them in manifests/assets.json.",
   invalidCollectionName: "Enter a collection name of 1 to {{maximum, number}} characters.",
@@ -46,7 +47,7 @@ export default {
   collectionNotFound: "That collection is no longer in this project.",
   assetNotInProject: "That asset is no longer in this project.",
   tagNotFound: "That tag is no longer in this project.",
-  duplicateCollection: "A collection named {{name}} already exists in this project.",
-  duplicateTag: "A tag named {{name}} already exists in this project.",
+  duplicateCollection: "A collection named <name>{{name}}</name> already exists in this project.",
+  duplicateTag: "A tag named <name>{{name}}</name> already exists in this project.",
   unreachable: "Couldn't reach the preview server. Check that it's running, then try again.",
 };

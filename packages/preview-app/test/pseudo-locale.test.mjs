@@ -140,6 +140,46 @@ const states = [
       );
     },
   },
+  // Toasts and status messages with the user's data in them: a path, a color and a name, each
+  // with letters, so the check would flag them if they weren't marked translate="no".
+  {
+    name: "saved toast",
+    route: "asset editor",
+    async open(page) {
+      await page.locator(".asset-layer-add-button").click();
+      await page.locator("#app-toast").filter({ hasText: /\S/ }).waitFor();
+      await page.locator("#asset-save-button").click();
+      await page.locator("#app-toast").filter({ hasText: "assets/svg/fixture.svg" }).waitFor();
+    },
+  },
+  {
+    name: "favorite color toast",
+    route: "project",
+    async open(page) {
+      await page.locator('.source-material-swatch[data-color="#A1B2C3"]').click();
+      await page.locator("#app-toast").filter({ hasText: "#A1B2C3" }).waitFor();
+    },
+  },
+  {
+    name: "collection name taken",
+    route: "project",
+    async open(page) {
+      await page.route("**/~project-organization", (route) =>
+        route.fulfill({
+          status: 409,
+          json: { code: "duplicate_collection", values: { name: "Fixture collection" } },
+        }),
+      );
+      await page.locator(".project-organization-manager > summary").click();
+      const form = page.locator(".organization-managers .organization-create-form").first();
+      await form.locator("input").fill("Fixture collection");
+      await form.locator("[type=submit]").click();
+      await page
+        .locator(".organization-save-status")
+        .filter({ hasText: "Fixture collection" })
+        .waitFor();
+    },
+  },
 ];
 const locales = ["en-XA", "en-Arab"];
 

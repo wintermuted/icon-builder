@@ -33,6 +33,6 @@ export default {
   dropTargets: "Collection drop targets",
   dropIntoCollection: "Drop into a collection",
   newCollection: "New collection",
-  addedToCollection: "{{asset}} added to {{collection}}.",
+  addedToCollection: "<name>{{asset}}</name> added to <name>{{collection}}</name>.",
   generateNew: "Generate New",
 };
