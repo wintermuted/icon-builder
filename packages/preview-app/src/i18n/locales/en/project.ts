@@ -16,7 +16,7 @@ export default {
   noSteering: "No steering source material has been added for this project yet.",
   colorsHeading: "Colors",
   addingColor: "Adding color...",
-  colorAdded: "{{color}} added to project favorites.",
+  colorAdded: "<name>{{color}}</name> added to project favorites.",
   customColor: "Custom project color",
   addCustomColor: "Add custom color",
   addColor: "Add color",

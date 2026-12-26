@@ -15,7 +15,7 @@ export default {
   prepareFailed: "The asset couldn't be opened in the canvas.",
   saveTitle: "Save asset changes",
   save: "Save",
-  saved: "Saved {{source}}.",
+  saved: "Saved <name>{{source}}</name>.",
   saveFailed: "Asset save failed",
   preview: {
     canvasSize: "Canvas size",

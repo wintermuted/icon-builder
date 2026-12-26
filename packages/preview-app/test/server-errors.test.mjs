@@ -43,13 +43,17 @@ test("every preview server error code has its own catalog message", () => {
 
 test("error messages fill in the values the server sends, formatted for the language", () => {
   const message = (code) => serverErrorMessage({ code, values }, "fallback");
-  assert.equal(message("asset_not_found"), "No asset has the ID brand-mark.");
-  assert.equal(message("project_not_found"), "There's no project named Overworld.");
+  // Names, IDs and colors are the user's data, so they're marked for the UI to leave untranslated.
+  assert.equal(message("asset_not_found"), "No asset has the ID <name>brand-mark</name>.");
+  assert.equal(message("project_not_found"), "There's no project named <name>Overworld</name>.");
   assert.equal(
     message("color_unavailable"),
-    "#257375 isn't in this project's image palettes or custom colors.",
+    "<name>#257375</name> isn't in this project's image palettes or custom colors.",
   );
-  assert.equal(message("duplicate_tag"), "A tag named Signals already exists in this project.");
+  assert.equal(
+    message("duplicate_tag"),
+    "A tag named <name>Signals</name> already exists in this project.",
+  );
   assert.equal(message("invalid_tag_name"), "Enter a tag name of 1 to 1,000 characters.");
   assert.equal(
     serverErrorMessage({ code: "invalid_project" }, "fallback"),
@@ -77,7 +81,7 @@ test("the browser's own error text is replaced with the action's catalog message
   assert.ok(rejection instanceof LocalizedError);
   assert.equal(
     errorMessage(rejection, "Rename failed"),
-    "A tag named Signals already exists in this project.",
+    "A tag named <name>Signals</name> already exists in this project.",
   );
   assert.equal(logged.mock.callCount(), replaced.length);
 });

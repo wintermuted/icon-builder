@@ -32,6 +32,6 @@ export default {
     cancel: "Cancel",
     creating: "Creating...",
     create: "Create collection",
-    added: "{{label}} added to {{name}}.",
+    added: "<name>{{label}}</name> added to <name>{{name}}</name>.",
   },
 };
