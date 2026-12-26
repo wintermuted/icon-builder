@@ -221,6 +221,8 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     });
     viewBoxValue.textContent = viewBox.join(" ");
     viewBoxValue.setAttribute("translate", "no");
+    // Otherwise a right-to-left page shows "0 0 24 24" as "24 24 0 0".
+    viewBoxValue.setAttribute("dir", "ltr");
   });
   const updateViewBox = () => {
     const viewBox = viewBoxInputs.map((input) => Number(input.value));

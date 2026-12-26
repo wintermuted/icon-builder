@@ -276,6 +276,35 @@ test("a hex code in a message keeps its # first in right to left without pseudo-
   assert.ok(hash < letter, `The # is at ${hash}, right of the A at ${letter}`);
 });
 
+test("SVG IDs and values read left to right in a right-to-left language", async () => {
+  await page.goto(`${server.url}/preview/index.html?lng=en-Arab#asset/fixture`, {
+    waitUntil: "domcontentloaded",
+  });
+  const id = page.locator(".asset-layer-identity code", { hasText: "#triangle" });
+  const viewBox = page.locator("#asset-viewbox-value");
+  await id.waitFor();
+  await page.waitForFunction(() =>
+    /\d/.test(document.querySelector("#asset-viewbox-value").textContent),
+  );
+  assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
+  for (const [locator, text] of [
+    [id, "#triangle"],
+    [viewBox, "0 0 240 240"],
+  ]) {
+    assert.equal(await locator.textContent(), text);
+    const [first, last] = await locator.evaluate((element) => {
+      const x = (index) => {
+        const range = document.createRange();
+        range.setStart(element.firstChild, index);
+        range.setEnd(element.firstChild, index + 1);
+        return range.getBoundingClientRect().left;
+      };
+      return [x(0), x(element.firstChild.length - 1)];
+    });
+    assert.ok(first < last, `"${text}" starts at ${first}, right of its end at ${last}`);
+  }
+});
+
 async function showLineAndGroupFixture() {
   const body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <rect id="first" x="20" y="20" width="50" height="50"/>

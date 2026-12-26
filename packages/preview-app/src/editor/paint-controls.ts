@@ -62,6 +62,7 @@ export function createLayerPaintControls(
     const color = normalizeSvgColor(editedValue);
     const label = document.createElement("code");
     label.translate = false;
+    label.dir = "ltr";
     label.textContent = color ? property : `${property} ${editedValue}`;
     paint.appendChild(label);
     if (color) {

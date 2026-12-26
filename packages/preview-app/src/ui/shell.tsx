@@ -164,7 +164,9 @@ export function PreviewApp() {
                 title={t("app.viewSource")}
               >
                 <Icon name="Github" />
-                <span translate="no">{repoSlug}</span>
+                <span translate="no" dir="ltr">
+                  {repoSlug}
+                </span>
               </a>
               <div className="docs-topbar-actions app-footer-actions">
                 <button

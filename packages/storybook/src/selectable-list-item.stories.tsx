@@ -60,7 +60,9 @@ function SelectionExample(args: SelectableListItemProps) {
           >
             {t(messageKey)}
           </button>
-          <code translate="no">{element}</code>
+          <code translate="no" dir="ltr">
+            {element}
+          </code>
         </SelectableListItem>
       ))}
     </ul>

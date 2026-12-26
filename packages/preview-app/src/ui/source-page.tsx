@@ -93,7 +93,10 @@ export function SourcePage({
           <p id="source-detail-meta" className="asset-detail-meta">
             {source ? (
               <>
-                {project} · <span translate="no">{source.src}</span>
+                {project} ·{" "}
+                <span translate="no" dir="ltr">
+                  {source.src}
+                </span>
               </>
             ) : (
               t("sources.page.missing")
@@ -125,7 +128,7 @@ export function SourcePage({
         <div className="source-detail-reference">
           <h4>{t("sources.page.promptReference")}</h4>
           <p>{t("sources.page.referenceHint")}</p>
-          <CodeBlock id="source-prompt-reference" translate="no">
+          <CodeBlock id="source-prompt-reference" translate="no" dir="ltr">
             {reference}
           </CodeBlock>
           <button id="source-copy-reference" type="button" className="btn btn-sm" onClick={copy}>

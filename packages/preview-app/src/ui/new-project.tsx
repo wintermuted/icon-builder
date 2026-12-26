@@ -236,7 +236,12 @@ export function NewProject({ onClose }: { onClose(): void }) {
           <div className="np-next-steps">
             <h4>{t("newProject.nextSteps")}</h4>
             <p>{t("newProject.copyPrompt")}</p>
-            <CodeBlock id="np-prompt-snippet" className="np-prompt-snippet" translate="no">
+            <CodeBlock
+              id="np-prompt-snippet"
+              className="np-prompt-snippet"
+              translate="no"
+              dir="ltr"
+            >
               {authoringPrompt}
             </CodeBlock>
             <div className="np-resource-links">
@@ -249,7 +254,11 @@ export function NewProject({ onClose }: { onClose(): void }) {
                   promptPath,
                   ".github/skills/wm-asset-manifest-spec/SKILL.md",
                   ".github/skills/wm-asset-authoring-workflow/SKILL.md",
-                ].map((path) => ({ href: `../${path}`, label: path, external: true }))}
+                ].map((path) => ({
+                  href: `../${path}`,
+                  label: <span dir="ltr">{path}</span>,
+                  external: true,
+                }))}
               />
             </div>
           </div>
