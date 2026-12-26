@@ -9,6 +9,7 @@ import { SourcePage } from "./source-page.js";
 import { NewProject } from "./new-project.js";
 import { isCopilotCanvas } from "../copilot-canvas.js";
 import { useTranslation } from "react-i18next";
+import { showRouteTitle } from "../page-title.js";
 
 /** The GitHub repository the footer links to, as `owner/name`. */
 const repoSlug = "wintermuted/icon-builder";
@@ -52,6 +53,7 @@ export function PreviewApp() {
     if (!window.location.hash) window.location.hash = "#logos";
     return () => window.removeEventListener("hashchange", update);
   }, []);
+  useEffect(() => showRouteTitle(route), [route]);
   useEffect(() => {
     if (!isCopilotCanvas) return;
     const update = () => setTheme(document.documentElement.dataset.theme || "light");

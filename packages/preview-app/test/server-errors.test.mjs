@@ -105,3 +105,28 @@ test("a missing or malformed data file fails with a catalog message", async (t) 
   assert.ok(rejection instanceof LocalizedError);
   assert.equal(rejection.message, "../manifests/assets.json isn't valid JSON.");
 });
+
+test("the page title follows the active language", async () => {
+  const { appState } = await loader.ssrLoadModule("/packages/preview-app/src/app-state.ts");
+  const { showRouteTitle } = await loader.ssrLoadModule("/packages/preview-app/src/page-title.ts");
+  appState.projectMetaByName.set("Overworld", { name: "Overworld" });
+  try {
+    showRouteTitle({ tab: "logos", page: "project", projectName: "Overworld" });
+    assert.equal(document.title, "Overworld | Icon Builder");
+    await i18n.changeLanguage("en-XA");
+    assert.equal(
+      document.title,
+      i18n.t("app.pageTitle", { page: "Overworld", app: i18n.t("app.productName") }),
+    );
+    assert.notEqual(document.title, "Overworld | Icon Builder");
+    showRouteTitle({ tab: "diagrams", page: "collection" });
+    assert.equal(
+      document.title,
+      i18n.t("app.pageTitle", { page: i18n.t("app.nav.about"), app: i18n.t("app.productName") }),
+    );
+  } finally {
+    await i18n.changeLanguage("en");
+    appState.projectMetaByName.delete("Overworld");
+  }
+  assert.equal(document.title, "About | Icon Builder");
+});
