@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
+import { focusChange } from "./focus-change.mjs";
 
 let server, browser, context, page, root;
 const tag = "black & white / code";
@@ -442,3 +443,27 @@ test("a steering image shows its first 10 valid palette colors, skipping malform
     colors.slice(0, 10).map((color) => color.toUpperCase()),
   );
 });
+
+// WCAG 2.4.7 Focus Visible for a favorite palette swatch, whose pressed outline is in the focus
+// ring's color.
+for (const theme of ["light", "dark"]) {
+  test(`a favorite palette swatch shows keyboard focus in the ${theme} theme`, async () => {
+    const palette = ["#445566", "#A1B2C3"].map((hex) => ({ hex, percentage: 40 }));
+    const source = { kind: "image", src: "assets/svg/steering.svg", title: "Reference", palette };
+    const [project, ...projects] = fixture.projects;
+    const agentSteer = { sources: [source], favoriteColors: ["#445566"] };
+    await writeFile(
+      join(root, "manifests", "assets.json"),
+      JSON.stringify({ ...fixture, projects: [{ ...project, agentSteer }, ...projects] }),
+    );
+    await open(`theme=${theme}`);
+    const swatches = page.locator("#project-steer-sources .source-material-swatch");
+    const favorite = swatches.first();
+    assert.equal(await favorite.getAttribute("aria-pressed"), "true");
+    const { width, height } = await favorite.boundingBox();
+    // At least a 1 px ring around the swatch.
+    const perimeter = Math.round(2 * (width + height));
+    const changed = await focusChange(page, favorite, swatches.nth(1));
+    assert.ok(changed >= perimeter, `${changed} pixels change by 3:1; a 1 px ring is ${perimeter}`);
+  });
+}
