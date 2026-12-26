@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Glider - five cells from Conway's Game of Life</title>
+  <g fill="#FFFFFF">
+    <path d="M50 16h26v26H50Z"/>
+    <path d="M84 50h26v26H84Z"/>
+    <path d="M16 84h26v26H16Z"/>
+    <path d="M50 84h26v26H50Z"/>
+    <path d="M84 84h26v26H84Z"/>
+  </g>
+</svg>
