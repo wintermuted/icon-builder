@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Hex Quadrants</title>
+  <desc>W and M become hexadecimal 57 and 4D in four custom path-drawn quadrants.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="bevel" d="M50 20H20v15h30v15H20m56-30h30L82 50M20 76v15h30M44 76v30m32-30h18l12 10v10l-12 10H76Z"/>
+</svg>
