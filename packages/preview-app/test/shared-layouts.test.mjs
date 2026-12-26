@@ -318,6 +318,30 @@ test("native editor toggles and field controllers survive parent theme rerenders
   assert.equal(await page.locator("#asset-primary-svg svg").getAttribute("viewBox"), "0 0 260 240");
 });
 
+// WCAG 2.4.11 Focus Not Obscured: Compare sizes hides the canvas, which must not stay drawn over
+// the toolbar and the size cards that Tab reaches.
+test("Compare sizes hides the canvas instead of drawing it over the size cards", async () => {
+  await page.goto(`${server.url}/preview/index.html#asset/fixture`);
+  await page.locator("#asset-primary-svg svg").waitFor();
+  const toggle = page.locator("#asset-preview-size-list-toggle");
+  await toggle.click();
+  const firstCard = page.locator("#asset-size-grid .size-preview-card").first();
+  await firstCard.waitFor();
+  assert.equal(await page.locator("#asset-primary-canvas").isVisible(), false);
+  // The canvas ignores pointer events, so a hit test would see through it; compare boxes instead.
+  const box = (locator) => locator.evaluate((element) => element.getBoundingClientRect().toJSON());
+  const canvas = await box(page.locator("#asset-primary-canvas"));
+  const covers = (target) =>
+    canvas.width > 0 &&
+    canvas.height > 0 &&
+    canvas.left < target.right &&
+    target.left < canvas.right &&
+    canvas.top < target.bottom &&
+    target.top < canvas.bottom;
+  assert.equal(covers(await box(toggle)), false, "the canvas covers the Back to canvas toggle");
+  assert.equal(covers(await box(firstCard)), false, "the canvas covers the first size card");
+});
+
 test("shared form fields retain focus, accessible hints, and scaffold payloads", async () => {
   await page.goto(`${server.url}/preview/index.html#logos`);
   await page.locator("#new-project-btn").click();
