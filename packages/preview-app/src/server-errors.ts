@@ -1,4 +1,5 @@
 import i18n from "./i18n/config.js";
+import { translateMessage } from "./i18n/markup.js";
 import { PREVIEW_ERROR_CODES, type PreviewErrorCode } from "../../preview-server/src/errors.js";
 
 /** An error response's `values`, each converted to a string. */
@@ -11,50 +12,53 @@ function maximum(values: Values) {
 
 /** The message for each preview server error code, in the active language. */
 const messages: Record<PreviewErrorCode, (values: Values) => string> = {
-  server_error: () => i18n.t("serverErrors.serverError"),
-  invalid_json: () => i18n.t("serverErrors.invalidJson"),
-  invalid_request: () => i18n.t("serverErrors.invalidRequest"),
-  request_too_large: () => i18n.t("serverErrors.requestTooLarge"),
-  invalid_origin: () => i18n.t("serverErrors.invalidOrigin"),
-  missing_token: () => i18n.t("serverErrors.missingToken"),
-  unknown_panel: () => i18n.t("serverErrors.unknownPanel"),
-  unknown_action: () => i18n.t("serverErrors.unknownAction"),
-  editor_busy: () => i18n.t("serverErrors.editorBusy"),
-  expired_request: () => i18n.t("serverErrors.expiredRequest"),
-  invalid_id: () => i18n.t("serverErrors.invalidId"),
-  invalid_svg: () => i18n.t("serverErrors.invalidSvg"),
-  invalid_path: () => i18n.t("serverErrors.invalidPath"),
-  invalid_asset: () => i18n.t("serverErrors.invalidAsset"),
+  server_error: () => translateMessage("serverErrors.serverError"),
+  invalid_json: () => translateMessage("serverErrors.invalidJson"),
+  invalid_request: () => translateMessage("serverErrors.invalidRequest"),
+  request_too_large: () => translateMessage("serverErrors.requestTooLarge"),
+  invalid_origin: () => translateMessage("serverErrors.invalidOrigin"),
+  missing_token: () => translateMessage("serverErrors.missingToken"),
+  unknown_panel: () => translateMessage("serverErrors.unknownPanel"),
+  unknown_action: () => translateMessage("serverErrors.unknownAction"),
+  editor_busy: () => translateMessage("serverErrors.editorBusy"),
+  expired_request: () => translateMessage("serverErrors.expiredRequest"),
+  invalid_id: () => translateMessage("serverErrors.invalidId"),
+  invalid_svg: () => translateMessage("serverErrors.invalidSvg"),
+  invalid_path: () => translateMessage("serverErrors.invalidPath"),
+  invalid_asset: () => translateMessage("serverErrors.invalidAsset"),
   asset_not_found: (values) =>
-    i18n.t("serverErrors.assetNotFound", { assetId: values.assetId ?? "" }),
-  duplicate_asset: () => i18n.t("serverErrors.duplicateAsset"),
-  asset_open: () => i18n.t("serverErrors.assetOpen"),
-  revision_conflict: () => i18n.t("serverErrors.revisionConflict"),
-  invalid_draft: () => i18n.t("serverErrors.invalidDraft"),
-  unsaved_draft: () => i18n.t("serverErrors.unsavedDraft"),
-  partial_write: () => i18n.t("serverErrors.partialWrite"),
-  invalid_project: (values) => i18n.t("serverErrors.invalidProject", { maximum: maximum(values) }),
-  invalid_slug: () => i18n.t("serverErrors.invalidSlug"),
+    translateMessage("serverErrors.assetNotFound", { assetId: values.assetId ?? "" }),
+  duplicate_asset: () => translateMessage("serverErrors.duplicateAsset"),
+  asset_open: () => translateMessage("serverErrors.assetOpen"),
+  revision_conflict: () => translateMessage("serverErrors.revisionConflict"),
+  invalid_draft: () => translateMessage("serverErrors.invalidDraft"),
+  unsaved_draft: () => translateMessage("serverErrors.unsavedDraft"),
+  partial_write: () => translateMessage("serverErrors.partialWrite"),
+  invalid_project: (values) =>
+    translateMessage("serverErrors.invalidProject", { maximum: maximum(values) }),
+  invalid_slug: () => translateMessage("serverErrors.invalidSlug"),
   project_not_found: (values) =>
-    i18n.t("serverErrors.projectNotFound", { project: values.project ?? "" }),
-  duplicate_project: () => i18n.t("serverErrors.duplicateProject"),
-  invalid_image: () => i18n.t("serverErrors.invalidImage"),
-  image_analysis_failed: () => i18n.t("serverErrors.imageAnalysisFailed"),
-  invalid_image_name: () => i18n.t("serverErrors.invalidImageName"),
-  source_not_found: () => i18n.t("serverErrors.sourceNotFound"),
-  invalid_color: () => i18n.t("serverErrors.invalidColor"),
+    translateMessage("serverErrors.projectNotFound", { project: values.project ?? "" }),
+  duplicate_project: () => translateMessage("serverErrors.duplicateProject"),
+  invalid_image: () => translateMessage("serverErrors.invalidImage"),
+  image_analysis_failed: () => translateMessage("serverErrors.imageAnalysisFailed"),
+  invalid_image_name: () => translateMessage("serverErrors.invalidImageName"),
+  source_not_found: () => translateMessage("serverErrors.sourceNotFound"),
+  invalid_color: () => translateMessage("serverErrors.invalidColor"),
   color_unavailable: (values) =>
-    i18n.t("serverErrors.colorUnavailable", { color: values.color ?? "" }),
-  invalid_organization: () => i18n.t("serverErrors.invalidOrganization"),
+    translateMessage("serverErrors.colorUnavailable", { color: values.color ?? "" }),
+  invalid_organization: () => translateMessage("serverErrors.invalidOrganization"),
   invalid_collection_name: (values) =>
-    i18n.t("serverErrors.invalidCollectionName", { maximum: maximum(values) }),
-  invalid_tag_name: (values) => i18n.t("serverErrors.invalidTagName", { maximum: maximum(values) }),
-  collection_not_found: () => i18n.t("serverErrors.collectionNotFound"),
-  asset_not_in_project: () => i18n.t("serverErrors.assetNotInProject"),
-  tag_not_found: () => i18n.t("serverErrors.tagNotFound"),
+    translateMessage("serverErrors.invalidCollectionName", { maximum: maximum(values) }),
+  invalid_tag_name: (values) =>
+    translateMessage("serverErrors.invalidTagName", { maximum: maximum(values) }),
+  collection_not_found: () => translateMessage("serverErrors.collectionNotFound"),
+  asset_not_in_project: () => translateMessage("serverErrors.assetNotInProject"),
+  tag_not_found: () => translateMessage("serverErrors.tagNotFound"),
   duplicate_collection: (values) =>
-    i18n.t("serverErrors.duplicateCollection", { name: values.name ?? "" }),
-  duplicate_tag: (values) => i18n.t("serverErrors.duplicateTag", { name: values.name ?? "" }),
+    translateMessage("serverErrors.duplicateCollection", { name: values.name ?? "" }),
+  duplicate_tag: (values) =>
+    translateMessage("serverErrors.duplicateTag", { name: values.name ?? "" }),
 };
 
 /** Returns whether a value is one of the preview server's error codes. */

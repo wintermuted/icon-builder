@@ -102,7 +102,8 @@ export function setPrimarySvgMultiSelectHighlight(root, layerNumbers) {
 
 /**
  * Returns a count of elements by shape, such as `2 paths, 1 rectangle`. A shape without its own
- * message is named by its tag in `<name>` markup, which `appendTranslation` renders.
+ * message is named by its tag in `<name>` catalog markup, so nest the count in a message with an
+ * unescaped `{{- regions}}` placeholder that `translateMessage` marks.
  */
 export function describeSvgRegions(elements) {
   const counts = new Map();

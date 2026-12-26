@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
 let loader, i18n, serverErrorMessage, PREVIEW_ERROR_CODES, errorMessage, fetchServer;
-let LocalizedError, readServerResponse;
+let LocalizedError, readServerResponse, splitMessage, translateMessage;
 before(async () => {
   // The i18n config sets <html lang> and dir when it loads.
   globalThis.document ??= { documentElement: {} };
@@ -18,9 +18,17 @@ before(async () => {
   ({ serverErrorMessage, errorMessage, fetchServer, LocalizedError, readServerResponse } =
     await loader.ssrLoadModule("/packages/preview-app/src/server-errors.ts"));
   ({ PREVIEW_ERROR_CODES } = await loader.ssrLoadModule("/packages/preview-server/src/errors.ts"));
+  ({ splitMessage } = await loader.ssrLoadModule("/packages/ui-components/src/message-text.tsx"));
+  ({ translateMessage } = await loader.ssrLoadModule("/packages/preview-app/src/i18n/markup.ts"));
   await i18n.changeLanguage("en");
 });
 after(async () => loader?.close());
+
+// Shows each name a message marks in the catalog's `<name>` tags, so expectations read like it.
+const marked = (text) =>
+  splitMessage(text)
+    .map((part) => (part.name ? `<name>${part.text}</name>` : part.text))
+    .join("");
 
 const values = {
   assetId: "brand-mark",
@@ -42,7 +50,7 @@ test("every preview server error code has its own catalog message", () => {
 });
 
 test("error messages fill in the values the server sends, formatted for the language", () => {
-  const message = (code) => serverErrorMessage({ code, values }, "fallback");
+  const message = (code) => marked(serverErrorMessage({ code, values }, "fallback"));
   // Names, IDs and colors are the user's data, so they're marked for the UI to leave untranslated.
   assert.equal(message("asset_not_found"), "No asset has the ID <name>brand-mark</name>.");
   assert.equal(message("project_not_found"), "There's no project named <name>Overworld</name>.");
@@ -58,6 +66,36 @@ test("error messages fill in the values the server sends, formatted for the lang
   assert.equal(
     serverErrorMessage({ code: "invalid_project" }, "fallback"),
     "Enter a project name of 1 to 100 characters.",
+  );
+});
+
+test("tags and reserved characters in a value stay inside its name", () => {
+  // Collection names allow `<` and `/`, and i18next doesn't escape values, because React does.
+  const name = "A</name>B<name>C\uFDD1D";
+  const message = serverErrorMessage({ code: "duplicate_collection", values: { name } }, "x");
+  assert.deepEqual(splitMessage(message), [
+    { text: "A collection named ", name: false },
+    { text: "A</name>B<name>CD", name: true },
+    { text: " already exists in this project.", name: false },
+  ]);
+  assert.deepEqual(
+    splitMessage(
+      translateMessage("prompts.addedToCollection", { asset: "<name>", collection: name }),
+    ),
+    [
+      { text: "<name>", name: true },
+      { text: " added to ", name: false },
+      { text: "A</name>B<name>CD", name: true },
+      { text: ".", name: false },
+    ],
+  );
+  // A nested catalog message keeps its own names through `{{- regions}}`.
+  const regions = i18n.t("asset.regions.element", { count: 2, name: "foreignObject" });
+  assert.equal(
+    marked(
+      translateMessage("asset.analysis.colorHighlight", { regions, color: "#257375", layers: "x" }),
+    ),
+    "2 <name>foreignObject</name> elements highlighted for <name>#257375</name>; x.",
   );
 });
 
@@ -80,7 +118,7 @@ test("the browser's own error text is replaced with the action's catalog message
   const rejection = await readServerResponse(response, "fallback").catch((error) => error);
   assert.ok(rejection instanceof LocalizedError);
   assert.equal(
-    errorMessage(rejection, "Rename failed"),
+    marked(errorMessage(rejection, "Rename failed")),
     "A tag named <name>Signals</name> already exists in this project.",
   );
   assert.equal(logged.mock.callCount(), replaced.length);
