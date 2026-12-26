@@ -397,3 +397,23 @@ test("selectable rows retain direct list semantics, reorder boundaries, and drag
   );
   assert.equal(await page.locator("#asset-detail-layers .is-drag-over").count(), 0);
 });
+
+// WCAG 2.5.8 Target Size (Minimum) for each element row's Move up and Move down buttons.
+test("an element row's Move up and Move down buttons are 24 px targets, wide and narrow", async () => {
+  for (const viewport of [null, { width: 360, height: 740 }]) {
+    if (viewport) await page.setViewportSize(viewport);
+    const sizes = await page
+      .locator("#asset-detail-layers .asset-layer-reorder")
+      .first()
+      .locator("button")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const { width, height } = button.getBoundingClientRect();
+          return { name: button.getAttribute("aria-label"), width, height };
+        }),
+      );
+    assert.equal(sizes.length, 2);
+    for (const { name, width, height } of sizes)
+      assert.ok(width >= 24 && height >= 24, `${name} is ${width} × ${height} px`);
+  }
+});
