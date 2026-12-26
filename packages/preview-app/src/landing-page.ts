@@ -45,6 +45,11 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (character) => ENTITIES[character]);
 }
 
+/** Returns a language's name in that language, such as `English` or `français`. */
+function ownName(language: string): string {
+  return new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language;
+}
+
 /**
  * Returns a catalog message as HTML, with each numbered tag, such as `<0>Wintermuted</0>`, rendered
  * as the element the template gives for it.
@@ -68,7 +73,8 @@ function renderMessage(key: string, message: string, elements: string[]): string
  * Returns the Pages landing page in every language the app ships, filled in from the catalog, and
  * also in `en-XA` and `en-Arab` when `pseudo` is set. The source language's page is the site root;
  * each other language gets its own folder. Every page sets `lang` and `dir`, and links to every
- * page, including itself, with `hreflang` alternates.
+ * page, including itself, with `hreflang` alternates. When there's more than one language, each page
+ * also links to the others, labelled with each language's own name; with one, it has no such links.
  * @throws `Error` if the template uses a placeholder or catalog key that doesn't exist.
  */
 export function buildLandingPages({ template, pseudo }: LandingPageOptions): LandingPage[] {
@@ -100,6 +106,15 @@ export function buildLandingPages({ template, pseudo }: LandingPageOptions): Lan
     // The template's keys aren't known until the build reads it, so the catalog's types can't
     // check them; `exists` below does.
     const t = i18n.getFixedT(language) as unknown as (key: string, options: object) => unknown;
+    // Each language is named in that language, so its name is never translated.
+    const items = languages.map((other) => {
+      const attributes = `lang="${escapeHtml(other)}" dir="auto" translate="no"`;
+      const name = escapeHtml(ownName(other));
+      if (other === language)
+        return `<li><span ${attributes} aria-current="true">${name}</span></li>`;
+      const href = other === sourceLanguage ? base : `${base}${encodeURIComponent(other)}/`;
+      return `<li><a href="${href}" hreflang="${escapeHtml(other)}" ${attributes}>${name}</a></li>`;
+    });
     const values: Record<string, string> = {
       lang: escapeHtml(language),
       dir: i18n.dir(language),
@@ -107,6 +122,16 @@ export function buildLandingPages({ template, pseudo }: LandingPageOptions): Lan
       base,
       app: source ? "./preview/" : `../preview/?lng=${encodeURIComponent(language)}`,
       alternates,
+      languages:
+        languages.length < 2
+          ? ""
+          : [
+              `<nav class="languages" aria-label="${escapeHtml(String(t("landing.languages", {})))}">`,
+              "  <ul>",
+              ...items.map((item) => `    ${item}`),
+              "  </ul>",
+              "</nav>",
+            ].join("\n    "),
     };
     // Values go in first, so catalog text that happens to contain `{{` is never read as a placeholder.
     const html = template

@@ -536,7 +536,10 @@ language means adding a catalog. No other language ships yet.
   for the message's `<0>` tag. The build (`vite-landing.ts` and `src/landing-page.ts` in
   `packages/preview-app`) writes one page per language in `resources.ts`: the source
   language at the site root and each other language in its own folder, such as `fr/`. Each
-  page sets `lang` and `dir` and lists every page with `hreflang` alternates. Production
+  page sets `lang` and `dir` and lists every page with `hreflang` alternates. When there's more
+  than one language, each page also links to the others, each named in its own language with
+  `Intl.DisplayNames` and marked with `lang`, `hreflang` and `translate="no"`; with one, as in
+  production while only English ships, there are no language links. Production
   builds write only the languages the app ships; other builds, such as the `--mode e2e`
   bundle the page check runs against, also write `en-XA/` and `en-Arab/`. A placeholder or
   key the catalog doesn't have fails the build.
@@ -595,7 +598,9 @@ New Project and Organize dialogs open, a project color's tooltip, the canvas too
 shape edit mode, the element editor, a color highlight, and the toasts for adding and
 combining elements. It runs against a minified `vite build --mode e2e` bundle in
 `dist/preview-app-e2e`, because production builds leave the pseudo-locales out. It also checks
-that a directional icon is mirrored in `en-Arab`. It has no `allow` entries. The fixture's asset,
+that a directional icon is mirrored in `en-Arab`, and follows the landing pages' language links
+from the keyboard, from `en-XA` to `en-Arab`, English and back, running axe on each page. It has no
+`allow` entries. The fixture's asset,
 project and source names are user data, and the element editor's SVG attribute names are code: text
 that shows one by itself is marked `translate="no"`, and the check skips a value that a message
 interpolates into an attribute, such as the name in an `aria-label`.
@@ -637,8 +642,8 @@ npm run storybook   # then pick a language from the Locale toolbar menu
 - Story states that need interaction, such as an open dialog, menu or popover, and
   Storybook's generated Docs pages. The story check only sees each story as it first
   renders.
-- Choosing the landing page's language. The site root is always the source language,
-  and nothing links between the languages' pages except their `hreflang` alternates.
+- Sending readers to their browser's language. The site root is always the source
+  language; readers switch with the language links, which appear once a second language ships.
 - The SVG assets, the generated PNGs, Mermaid diagram contents, and the spec text.
 - How real languages behave: their lengths, fonts, line breaking and plural rules.
   Before a public release, work through the standard's manual checklist in both

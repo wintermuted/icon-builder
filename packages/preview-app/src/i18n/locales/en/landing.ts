@@ -4,6 +4,7 @@ export default {
     "Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark screenshots for review.",
   tagline: "Review SVG icons like code",
   openApp: "Open Icon Builder",
+  languages: "Language",
   steps: {
     label: "How it works",
     prompt: {
