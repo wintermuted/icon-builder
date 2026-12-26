@@ -39,7 +39,9 @@ export function FavoriteColors({
               style={{ "--favorite-color": color } as React.CSSProperties}
               aria-hidden="true"
             />
-            <code translate="no">{color}</code>
+            <code translate="no" dir="ltr">
+              {color}
+            </code>
             <button
               type="button"
               className="project-favorite-color-remove"
@@ -174,13 +176,15 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
                   style={{ backgroundColor: color }}
                   aria-hidden="true"
                 />
-                <code className="project-icon-color-value" translate="no">
+                <code className="project-icon-color-value" translate="no" dir="ltr">
                   {color}
                 </code>
                 <div className="project-icon-color-tooltip">
                   <p className="project-icon-color-tooltip-heading">
-                    <span translate="no">{color}</span> ·{" "}
-                    {t("colors.usedInProjects", { count: names.length })}
+                    <span translate="no" dir="ltr">
+                      {color}
+                    </span>{" "}
+                    · {t("colors.usedInProjects", { count: names.length })}
                   </p>
                   <ResourceLinkList
                     className="project-icon-color-tooltip-links"

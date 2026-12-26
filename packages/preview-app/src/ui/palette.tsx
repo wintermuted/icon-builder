@@ -41,7 +41,7 @@ export function AssetPalette({ asset }: { asset: Asset }) {
             style={{ backgroundColor: color }}
             aria-hidden="true"
           />
-          <span className="asset-color-value" translate="no">
+          <span className="asset-color-value" translate="no" dir="ltr">
             {color}
           </span>
         </span>
