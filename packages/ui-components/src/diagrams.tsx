@@ -29,22 +29,34 @@ export interface DiagramSpec {
  * Shows one Mermaid diagram, or a message with Mermaid's error if it fails to render.
  *
  * It re-renders when `id`, `code`, `theme` or `renderer` change. `theme` is the page theme;
- * `"dark"` uses Mermaid's dark theme and any other value its default theme.
+ * `"dark"` uses Mermaid's dark theme and any other value its default theme. The chart's `svg` gets
+ * a translated role description in place of Mermaid's internal diagram type, such as
+ * `flowchart-v2`.
  */
 export function Diagram({
   id,
   code,
   theme,
   renderer,
+  labelledBy,
 }: {
   id: string;
   code: string;
   theme: string;
   renderer: MermaidRenderer;
+  /**
+   * The id of the element that names the chart, usually its visible heading. It replaces the name
+   * Mermaid gives the chart from the source's `accTitle`. An `accDescr` in the source still
+   * describes it.
+   */
+  labelledBy?: string;
 }) {
   const { t } = useTranslation();
   const root = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
+  // Counts renders, so the effect that names the chart runs after each new `svg`.
+  const [rendered, setRendered] = useState(0);
+  const roleDescription = t("components.diagrams.roleDescription");
   useEffect(() => {
     let active = true;
     renderer.initialize({
@@ -59,6 +71,7 @@ export function Diagram({
         if (active && root.current) {
           root.current.innerHTML = svg;
           setError("");
+          setRendered((count) => count + 1);
         }
       },
       (reason) => {
@@ -70,6 +83,12 @@ export function Diagram({
       active = false;
     };
   }, [id, code, theme, renderer]);
+  useEffect(() => {
+    const svg = root.current?.querySelector("svg");
+    if (!svg) return;
+    if (labelledBy) svg.setAttribute("aria-labelledby", labelledBy);
+    svg.setAttribute("aria-roledescription", roleDescription);
+  }, [rendered, labelledBy, roleDescription]);
   return (
     <>
       <div ref={root} className="mermaid" translate="no" />
@@ -116,12 +135,15 @@ export function Diagrams({
           {renderer &&
             diagrams.map((item, index) => (
               <article key={item.id} className="asset-tile">
-                <h3 translate="no">{item.title}</h3>
+                <h3 id={`diagram-${index}-heading`} translate="no">
+                  {item.title}
+                </h3>
                 <Diagram
                   id={`diagram-${index}`}
                   code={item.code}
                   theme={theme}
                   renderer={renderer}
+                  labelledBy={`diagram-${index}-heading`}
                 />
               </article>
             ))}

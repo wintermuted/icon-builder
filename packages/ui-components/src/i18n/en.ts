@@ -8,6 +8,8 @@ export const components = {
     heading: "Markdown Diagram Specs",
     unavailable: "Diagrams unavailable: Mermaid failed to load. Reload the page to retry.",
     renderFailed: "This diagram couldn't be rendered: <detail>{{error}}</detail>",
+    // What a screen reader calls each chart, in place of Mermaid's internal type.
+    roleDescription: "diagram",
   },
   errorBoundary: {
     heading: "Preview failed",
