@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
 import { expectPseudoLocalized, findPseudoLocaleProblems } from "./pseudo-locale-page.ts";
 import { findReorderedValues } from "./value-order.ts";
-import { serveValuesThatMove, withValuesThatMove } from "./values-that-move.mjs";
+import { collection, serveValuesThatMove, withValuesThatMove } from "./values-that-move.mjs";
 import { pseudoLocalize } from "../src/i18n/pseudo-locale.ts";
 import { components } from "../../ui-components/src/i18n/en.ts";
 
@@ -166,23 +166,21 @@ const states = [
     },
   },
   {
+    // The manager's fields show the name typed and each tag's name, which keep their order too.
     name: "collection name taken",
     route: "project",
     async open(page) {
       await page.route("**/~project-organization", (route) =>
         route.fulfill({
           status: 409,
-          json: { code: "duplicate_collection", values: { name: "Fixture collection" } },
+          json: { code: "duplicate_collection", values: { name: collection } },
         }),
       );
       await page.locator(".project-organization-manager > summary").click();
       const form = page.locator(".organization-managers .organization-create-form").first();
-      await form.locator("input").fill("Fixture collection");
+      await form.locator("input").fill(collection);
       await form.locator("[type=submit]").click();
-      await page
-        .locator(".organization-save-status")
-        .filter({ hasText: "Fixture collection" })
-        .waitFor();
+      await page.locator(".organization-save-status").filter({ hasText: collection }).waitFor();
     },
   },
 ];

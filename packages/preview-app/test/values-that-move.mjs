@@ -12,8 +12,10 @@ const renames = [
   ["#778899", "#C084FC"],
 ];
 const tag = "#3 tag!";
+/** The name of the fixture's collection that {@link serveValuesThatMove} serves. */
+export const collection = "#2 Collection!";
 const organization = {
-  collections: [{ id: "moves", name: "#2 Collection!", assetIds: ["fixture"], tags: [tag] }],
+  collections: [{ id: "moves", name: collection, assetIds: ["fixture"], tags: [tag] }],
   tags: [tag],
   assetTags: { fixture: [tag] },
 };
