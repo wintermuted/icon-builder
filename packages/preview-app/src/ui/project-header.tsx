@@ -47,7 +47,7 @@ export function ProjectHeader({ name, found }: { name: string; found: boolean })
       titleRowClassName="project-detail-title-row"
       title={
         found ? (
-          <span translate={projectTranslate(name)}>{projectLabel(name)}</span>
+          <bdi translate={projectTranslate(name)}>{projectLabel(name)}</bdi>
         ) : (
           t("project.header.notFound")
         )

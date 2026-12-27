@@ -5,6 +5,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
 import { expectPseudoLocalized, findPseudoLocaleProblems } from "./pseudo-locale-page.ts";
+import { findReorderedValues } from "./value-order.ts";
+import { serveValuesThatMove, withValuesThatMove } from "./values-that-move.mjs";
 import { pseudoLocalize } from "../src/i18n/pseudo-locale.ts";
 import { components } from "../../ui-components/src/i18n/en.ts";
 
@@ -226,18 +228,22 @@ async function openPage() {
   return { context, page };
 }
 
+// Each page and state is shown with names and codes that move in right to left unless the app
+// isolates them, and every value has to read as it's written.
 for (const locale of locales) {
   for (const route of routes) {
     test(`${route.name} is fully localized and fits in ${locale}`, async () => {
       const { context, page } = await openPage();
       try {
-        await expectPseudoLocalized(page, route.path, {
+        await serveValuesThatMove(page);
+        await expectPseudoLocalized(page, withValuesThatMove(route.path), {
           locale,
           ready: async () => {
             await page.locator(route.ready).first().waitFor({ state: "attached" });
             await page.waitForLoadState("networkidle");
           },
         });
+        assert.deepEqual(await findReorderedValues(page), []);
       } finally {
         await context.close();
       }
@@ -249,13 +255,15 @@ for (const locale of locales) {
       const route = routes.find(({ name }) => name === state.route);
       const { context, page } = await openPage();
       try {
-        await expectPseudoLocalized(page, route.path, {
+        await serveValuesThatMove(page);
+        await expectPseudoLocalized(page, withValuesThatMove(route.path), {
           locale,
           ready: () => page.locator(route.ready).first().waitFor({ state: "attached" }),
         });
         await state.open(page);
         await page.waitForLoadState("networkidle");
         assert.deepEqual(await findPseudoLocaleProblems(page, { locale }), []);
+        assert.deepEqual(await findReorderedValues(page), []);
       } finally {
         await context.close();
       }

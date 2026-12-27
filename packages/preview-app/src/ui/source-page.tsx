@@ -35,9 +35,7 @@ export function SourcePage({
   const reference = source
     ? `Steering source: ${window.location.href}\nRepository file: ${source.src}`
     : window.location.href;
-  const project = (
-    <span translate={projectTranslate(projectName)}>{projectLabel(projectName)}</span>
-  );
+  const project = <bdi translate={projectTranslate(projectName)}>{projectLabel(projectName)}</bdi>;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(reference);
@@ -55,7 +53,7 @@ export function SourcePage({
           !source ? (
             t("sources.page.notFound")
           ) : source.title ? (
-            <span translate="no">{source.title}</span>
+            <bdi translate="no">{source.title}</bdi>
           ) : (
             t("sources.page.title")
           )
@@ -70,7 +68,7 @@ export function SourcePage({
             <Trans
               i18nKey="sources.page.backTo"
               values={{ name: projectLabel(projectName) }}
-              components={[<span key="data" translate={projectTranslate(projectName)} />]}
+              components={[<bdi key="data" translate={projectTranslate(projectName)} />]}
             />
           </a>
         }

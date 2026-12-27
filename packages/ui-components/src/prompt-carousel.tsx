@@ -40,6 +40,7 @@ export function PromptCarousel({ prompts, idPrefix, copyButtonRef }: PromptCarou
         id={id("sample-prompt")}
         className="project-prompt-sample"
         translate={prompts[activeIndex] === undefined ? undefined : "no"}
+        dir={prompts[activeIndex] === undefined ? undefined : "auto"}
       >
         {prompts[activeIndex] ?? t("components.promptCarousel.empty")}
       </CodeBlock>

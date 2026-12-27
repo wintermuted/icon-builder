@@ -101,7 +101,9 @@ export function AssetOrganizationDialog({
             >
               <img src={`../${asset.source}`} alt={asset.label} translate="no" />
             </PreviewSurface>
-            <figcaption translate="no">{asset.label}</figcaption>
+            <figcaption translate="no">
+              <bdi>{asset.label}</bdi>
+            </figcaption>
           </figure>
           <div className="asset-organization-fields">
             <p className="asset-organization-hint">{t("organization.dialog.hint")}</p>
@@ -126,7 +128,9 @@ export function AssetOrganizationDialog({
                           )
                         }
                       />
-                      <span translate="no">{item.name}</span>
+                      <span translate="no">
+                        <bdi>{item.name}</bdi>
+                      </span>
                     </label>
                   ))}
                   {createdCollections.map((name) => (
@@ -146,7 +150,9 @@ export function AssetOrganizationDialog({
                           )
                         }
                       />
-                      <span translate="no">{name}</span>
+                      <span translate="no">
+                        <bdi>{name}</bdi>
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -200,7 +206,9 @@ export function AssetOrganizationDialog({
                           )
                         }
                       />
-                      <span translate="no">{tag}</span>
+                      <span translate="no">
+                        <bdi>{tag}</bdi>
+                      </span>
                     </label>
                   ))}
                 </div>

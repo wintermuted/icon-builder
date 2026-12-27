@@ -557,8 +557,9 @@ language means adding a catalog. No other language ships yet.
   with the active language, and asset and project lists sort with `Intl.Collator`
   (`compareText` in `i18n/format.ts`). Outside production, `config.ts` calls
   `installPseudoFormats()`, and Storybook's `i18n.ts` always does, so the pseudo-locales
-  format dates and numbers like Swiss English with accents (`20.12.2026`, `1’234.5`), and a
-  value hard-coded to `en-US` stands out.
+  format dates and numbers like Swiss English with accents (`20.12.2026`, and `1’234.5` in
+  `en-XA` or `1 234.5`, with a narrow no-break space, in `en-Arab`), and a value hard-coded
+  to `en-US` stands out.
 - **Layout.** The CSS uses logical properties (`margin-inline-start`,
   `inset-inline-end`, `text-align: start`), and arrows and chevrons that point
   sideways mirror in right-to-left layouts, through `[dir="rtl"]` selectors on the `dir` the app sets. Don't use `:dir(rtl)`: Vite's CSS minifier rewrites it as a `:lang()` list that leaves out `en-Arab`. Stylelint fails on physical CSS. A few rules stay physical on purpose, each
@@ -567,7 +568,10 @@ language means adding a catalog. No other language ships yet.
   lines up with the SVG's screen coordinates. The editor also places its guides and handles
   in screen coordinates from script.
 - **User data.** Asset labels, project, collection and tag names, colors, file paths,
-  prompts and diagram contents aren't UI text. They're marked `translate="no"`.
+  prompts and diagram contents aren't UI text. They're marked `translate="no"`, and each
+  is isolated so it keeps its own order in a right-to-left sentence: in a `<bdi>` in
+  markup, with `dir="ltr"` for a code or path, and between U+2068 and U+2069
+  (`isolateValue` in `i18n/markup.ts`) in a native `title` or the document title.
 - **Server errors.** The preview server sends no English. A failed request returns an
   error code and any values it needs, such as
   `{ "code": "project_not_found", "values": { "project": "Overworld" } }`. The codes are
@@ -590,6 +594,7 @@ language means adding a catalog. No other language ships yet.
 | A `t()` key that isn't in the English catalog, or a locale whose keys, plural forms or `{{variables}}` don't match English                                                        | `packages/preview-app/test/catalogs.test.mjs`, in `npm run test:i18n`                                        |
 | A preview server error code with no catalog message, or a message that drops the values the server sends                                                                          | `packages/preview-app/test/server-errors.test.mjs`, in `npm run test:i18n`                                   |
 | A page with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                                      | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`                                   |
+| A name, code or number that `en-Arab` draws in a different order from how it's written, such as `#C084FC` drawn as `C084FC#`                                                      | `packages/preview-app/test/pseudo-locale.test.mjs`, through `test/value-order.ts`, in `npm run test:i18n`    |
 | A story with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, sideways scrolling or an axe violation in `en-XA` or `en-Arab`                    | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n`                           |
 
 The page check opens every page in both pseudo-locales: the landing page, the home and About tabs, a
@@ -604,6 +609,15 @@ from the keyboard, from `en-XA` to `en-Arab`, English and back, running axe on e
 project and source names are user data, and the element editor's SVG attribute names are code: text
 that shows one by itself is marked `translate="no"`, and the check skips a value that a message
 interpolates into an attribute, such as the name in an `aria-label`.
+
+Each page and state is checked with names, a collection, a tag and colors that move in right to
+left unless the app isolates them, such as `#1 Fixture Project!` and `#ABC123`
+(`test/values-that-move.mjs`). `en-Arab` marks each interpolated value with invisible tag
+characters (U+E007B and U+E007D) rather than isolating it, so a value the app doesn't isolate
+moves as it would in Arabic. `test/value-order.ts` then fails on any value, in a message or in
+text the app writes itself, that's drawn in a different order from how it's written, in the page's
+text, a `title` or `placeholder`, or the document title. It skips SVG, which Mermaid lays out
+itself.
 
 The story check opens every story in the static Storybook build in both pseudo-locales, as
 each first renders, and runs the story's axe checks again. Storybook sets the frame's title to the

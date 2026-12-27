@@ -242,36 +242,33 @@ test("numeric refs preserve DOM handles and cleanup resets the original popover 
   });
 });
 
-test("a hex code in a message keeps its # first in right to left without pseudo-locale isolates", async () => {
+test("a hex code in a message keeps its # first in right to left", async () => {
   await page.evaluate(() => (window.location.hash = "project/Fixture%20Project"));
   await page.locator('.source-material-swatch[data-color="#A1B2C3"]').waitFor();
-  // A real right-to-left catalog has no isolates around its values, so this strips en-Arab's.
+  // en-Arab leaves interpolated values bare, as a real right-to-left catalog does.
   await page.evaluate(async () => {
     const url = performance
       .getEntriesByType("resource")
       .map((entry) => entry.name)
       .find((name) => new URL(name).pathname.endsWith("/i18n/config.ts"));
     const { default: i18n } = await import(url);
-    const strip = (value) =>
-      typeof value === "string"
-        ? value.replace(/[\u2068\u2069]/g, "")
-        : Object.fromEntries(Object.entries(value).map(([key, item]) => [key, strip(item)]));
-    const catalog = strip(i18n.getResourceBundle("en-Arab", "translation"));
-    i18n.addResourceBundle("en-Arab", "translation", catalog, true, true);
     await i18n.changeLanguage("en-Arab");
   });
   assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
   await page.locator('.source-material-swatch[data-color="#A1B2C3"]').click();
   const color = page.locator(".app-toast [translate=no]");
-  assert.equal(await color.textContent(), "#A1B2C3");
+  // en-Arab marks the value with invisible tag characters, which aren't drawn.
+  const text = await color.textContent();
+  assert.equal(text.replace(/[\u{E007B}\u{E007D}]/gu, ""), "#A1B2C3");
   const [hash, letter] = await color.evaluate((element) => {
+    const at = element.textContent.indexOf("#");
     const x = (index) => {
       const range = document.createRange();
       range.setStart(element.firstChild, index);
       range.setEnd(element.firstChild, index + 1);
       return range.getBoundingClientRect().left;
     };
-    return [x(0), x(1)];
+    return [x(at), x(at + 1)];
   });
   assert.ok(hash < letter, `The # is at ${hash}, right of the A at ${letter}`);
 });

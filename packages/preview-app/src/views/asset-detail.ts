@@ -19,7 +19,7 @@ import {
 import { showToast } from "../app-shell.js";
 import { loadAssetSvgData } from "../svg/analysis.js";
 import { parseSvgViewBox } from "../svg/geometry.js";
-import { appendTranslation, translateMessage } from "../i18n/markup.js";
+import { appendTranslation, isolateValue, translateMessage } from "../i18n/markup.js";
 import {
   renderAssetPrimarySvg,
   setPrimarySvgLayerHighlight,
@@ -257,14 +257,18 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     viewBoxEditor.hidden = false;
     viewBoxInputs[0]?.focus();
   };
-  title.textContent = asset.label;
+  const label = document.createElement("bdi");
+  label.textContent = asset.label;
+  title.replaceChildren(label);
   title.setAttribute("translate", "no");
   deepLink.href = window.location.href;
   deepLink.setAttribute("aria-label", i18n.t("asset.labelDeepLink", { label: asset.label }));
   projectLink.href = projectRouteHref(projectName);
-  const backTo = i18n.t("asset.backTo", { name: projectLabel(projectName) });
-  projectLink.setAttribute("aria-label", backTo);
-  projectLink.title = backTo;
+  projectLink.setAttribute(
+    "aria-label",
+    i18n.t("asset.backTo", { name: projectLabel(projectName) }),
+  );
+  projectLink.title = i18n.t("asset.backTo", { name: isolateValue(projectLabel(projectName)) });
   overview.hidden = false;
   layersSection.hidden = false;
   const previewSizes = uniqueSortedSizes(asset);
