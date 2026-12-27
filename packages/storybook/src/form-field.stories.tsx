@@ -62,7 +62,14 @@ export const Inline: Story = {
     required: false,
     hint: undefined,
     children: (
-      <input type="number" className="wm-input" defaultValue={8} min={1} style={{ width: 80 }} />
+      <input
+        type="number"
+        dir="ltr"
+        className="wm-input"
+        defaultValue={8}
+        min={1}
+        style={{ width: 80 }}
+      />
     ),
   },
 };

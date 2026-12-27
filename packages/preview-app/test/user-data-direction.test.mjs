@@ -5,10 +5,10 @@ import { startPreviewTestServer } from "./preview-test-server.mjs";
 import { findReorderedValues } from "./value-order.ts";
 import { collection, serveValuesThatMove, tag, withValuesThatMove } from "./values-that-move.mjs";
 
-// In en-Arab, each field that edits user data or code has to show what's typed in it as written:
-// a name that starts and ends with punctuation, or an SVG ID with a digit after a hyphen, moves in
-// right to left unless the field takes the value's direction. While it's empty, the field follows
-// the page, so its caret and placeholder start on the right.
+// In en-Arab, each field that edits user data, code or a number has to show what's typed in it as
+// written: a name that starts and ends with punctuation, an SVG ID with a digit after a hyphen, or a
+// negative number moves in right to left unless the field takes the value's direction. While it's
+// empty, a name or code field follows the page, so its caret and placeholder start on the right.
 const name = "#4 Typed name!";
 const id = "group-2";
 const projectPath = "#project/Fixture%20Project";
@@ -70,6 +70,46 @@ async function openCollection(page) {
   await page.locator(".project-organization-manager > summary").click();
   await page.locator("#project-collection-filter").selectOption("moves");
   await page.locator(".organization-collection-editor > summary").click();
+}
+
+/** Serves the fixture with its triangle in a group, so the layers list shows the group's fields. */
+function serveGroup(page) {
+  return page.route("**/assets/svg/fixture.svg", async (route) => {
+    const response = await route.fetch();
+    const svg = (await response.text()).replace(/<polygon[^>]*\/>/, `<g id="${id}">$&</g>`);
+    await route.fulfill({ response, body: svg });
+  });
+}
+
+/**
+ * Returns the visible number fields, not checked before, that don't show a negative number as
+ * written in en-Arab. Each field shows a number of its own, -31, -32 and so on, set without an
+ * input event so the app doesn't apply it, and gets its value back afterwards.
+ */
+async function negativeNumberProblems(page, where) {
+  const fields = await page.evaluate(() =>
+    [...document.querySelectorAll("input[type=number]:not([data-number-checked])")]
+      .filter((field) => field.checkVisibility())
+      .map((field, index) => {
+        field.dataset.numberChecked = field.value;
+        field.value = String(-31 - index);
+        return (field.id || field.className || field.parentElement?.className || "input").trim();
+      }),
+  );
+  const problems = fields.length ? [] : [`${where}: no number fields`];
+  try {
+    for (const found of await findReorderedValues(page)) {
+      const field = fields[-31 - Number(found.value)];
+      if (found.in === "value" && field)
+        problems.push(`${where}, ${field}: ${found.value} is drawn as ${found.drawn}`);
+    }
+  } finally {
+    await page.evaluate(() => {
+      for (const field of document.querySelectorAll("input[data-number-checked]"))
+        if (/^-\d+$/.test(field.value)) field.value = field.dataset.numberChecked;
+    });
+  }
+  return problems;
 }
 
 test("the project page's fields show names as written in en-Arab", async () => {
@@ -155,13 +195,10 @@ test("the New Project dialog's fields show the name and folder as written in en-
 });
 
 test("the asset editor's fields show the title and a group's ID as written in en-Arab", async () => {
-  // The fixture's triangle in a group, so the layers list shows the group's ID.
-  const { context, page } = await openArab("#asset/fixture", ".asset-element-group-name", (page) =>
-    page.route("**/assets/svg/fixture.svg", async (route) => {
-      const response = await route.fetch();
-      const svg = (await response.text()).replace(/<polygon[^>]*\/>/, `<g id="${id}">$&</g>`);
-      await route.fulfill({ response, body: svg });
-    }),
+  const { context, page } = await openArab(
+    "#asset/fixture",
+    ".asset-element-group-name",
+    serveGroup,
   );
   try {
     await page.locator("[data-accessibility-editor] .asset-accessibility-edit").click();
@@ -175,6 +212,47 @@ test("the asset editor's fields show the title and a group's ID as written in en
       ],
       [],
     );
+  } finally {
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await context.close();
+  }
+});
+
+test("the asset editor's number fields show negative numbers as written in en-Arab", async () => {
+  const { context, page } = await openArab(
+    "#asset/fixture",
+    ".asset-element-group-opacity",
+    serveGroup,
+  );
+  try {
+    // The page has the grid spacing and the group's opacity; each editor adds its own fields.
+    const problems = await negativeNumberProblems(page, "asset page");
+    await page.locator("#asset-viewbox-edit").click();
+    await page.locator("#asset-viewbox-x").waitFor();
+    problems.push(...(await negativeNumberProblems(page, "viewBox editor")));
+    await page.locator("#asset-viewbox-cancel").click();
+    await page.locator("[data-source-size-summary] .asset-accessibility-edit").click();
+    await page.locator("[data-source-size-editor] input").first().waitFor();
+    problems.push(...(await negativeNumberProblems(page, "source size editor")));
+    await page.keyboard.press("Escape");
+    await page.locator(".asset-layer-opacity-value").first().click();
+    await page.locator(".asset-layer-opacity-editor:popover-open input[type=number]").waitFor();
+    problems.push(...(await negativeNumberProblems(page, "opacity editor")));
+    await page.keyboard.press("Escape");
+    await page.locator("#asset-detail-layers .asset-layer-edit-button").first().click();
+    const panel = page.locator("#asset-layer-editor-panel");
+    await panel.waitFor();
+    problems.push(...(await negativeNumberProblems(page, "element editor")));
+
+    // A rotation typed into the element editor, as a person would.
+    const rotation = panel.locator(
+      ".asset-layer-attributes:not(.asset-layer-dimensions-list) input[type=number]",
+    );
+    await rotation.last().fill("-30");
+    for (const found of await findReorderedValues(page))
+      if (found.in === "value" && found.value === "-30")
+        problems.push(`rotation: -30 is drawn as ${found.drawn}`);
+    assert.deepEqual(problems, []);
   } finally {
     await page.unrouteAll({ behavior: "ignoreErrors" });
     await context.close();

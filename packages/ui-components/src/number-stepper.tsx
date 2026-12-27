@@ -39,6 +39,7 @@ export interface NumberStepperProps {
 /**
  * Lets the user enter a number or change it with increase and decrease buttons.
  *
+ * The input reads left to right in every language, so a minus sign stays in front of the number.
  * Throws a `RangeError` when `step` is not positive and finite.
  */
 export function NumberStepper({
@@ -86,6 +87,7 @@ export function NumberStepper({
         ref={input}
         className={`wm-number-stepper-input ${inputClassName}`}
         type="number"
+        dir="ltr"
         aria-label={label}
         value={value}
         defaultValue={value === undefined ? defaultValue : undefined}

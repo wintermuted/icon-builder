@@ -53,6 +53,7 @@ export function createGroupTree(
           : {};
         const groupOpacity = document.createElement("input");
         groupOpacity.type = "number";
+        groupOpacity.dir = "ltr";
         groupOpacity.min = "0";
         groupOpacity.max = "1";
         groupOpacity.step = "0.01";

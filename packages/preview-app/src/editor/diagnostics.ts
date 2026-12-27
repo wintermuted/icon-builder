@@ -104,6 +104,7 @@ export function renderAssetSourceSizeEditor(
     [heightInput, i18n.t("editor.sourceSize.heightInput")],
   ]) {
     input.type = "number";
+    input.dir = "ltr";
     input.min = "0.01";
     input.step = "0.01";
     input.required = true;

@@ -167,6 +167,7 @@ function AssetEditor({ assetId }: { assetId: string }) {
               <input
                 id="asset-grid-size-input"
                 type="number"
+                dir="ltr"
                 min="1"
                 step="1"
                 defaultValue="8"
