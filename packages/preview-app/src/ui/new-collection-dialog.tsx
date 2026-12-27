@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ActionGroup, Dialog, FormField } from "@wm-asset-workflows/ui-components";
 import { showToast } from "../app-shell.js";
-import { translateMessage } from "../i18n/markup.js";
+import { fieldDir, translateMessage } from "../i18n/markup.js";
 import type { Asset } from "../types.js";
 import type { OrganizationProps } from "./project-organization.js";
 
@@ -73,6 +73,7 @@ export function NewCollectionDialog({
           <input
             ref={nameInput}
             className="wm-input"
+            dir={fieldDir(name)}
             autoComplete="off"
             maxLength={100}
             readOnly={busy}

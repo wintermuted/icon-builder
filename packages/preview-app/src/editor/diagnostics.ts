@@ -6,6 +6,7 @@ import { EditableValue, PropertyList } from "@wm-asset-workflows/ui-components";
 import type { EditorPresentation } from "./presentation.js";
 import i18n from "../i18n/config.js";
 import { activeLanguage } from "../i18n/format.js";
+import { updateFieldDir } from "../i18n/markup.js";
 
 /**
  * Formats a number in the active language without digit grouping, keeping at least
@@ -232,6 +233,7 @@ export function renderAssetDiagnostics(
         const titleInput = document.createElement("input");
         titleInput.type = "text";
         titleInput.setAttribute("aria-label", i18n.t("editor.accessibility.title"));
+        titleInput.addEventListener("input", () => updateFieldDir(titleInput));
         titleLabel.appendChild(titleInput);
         const descriptionLabel = document.createElement("label");
         descriptionLabel.textContent = i18n.t("editor.accessibility.description");
@@ -241,6 +243,7 @@ export function renderAssetDiagnostics(
           "aria-label",
           i18n.t("editor.accessibility.descriptionInput"),
         );
+        descriptionInput.addEventListener("input", () => updateFieldDir(descriptionInput));
         descriptionLabel.appendChild(descriptionInput);
         const actions = document.createElement("div");
         actions.className = "asset-accessibility-actions";
@@ -265,6 +268,8 @@ export function renderAssetDiagnostics(
             onEdit: () => {
               titleInput.value = accessibility.title;
               descriptionInput.value = accessibility.description;
+              updateFieldDir(titleInput);
+              updateFieldDir(descriptionInput);
               editor.hidden = false;
               titleInput.focus();
             },

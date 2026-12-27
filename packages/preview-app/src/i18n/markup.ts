@@ -41,6 +41,38 @@ export function isolateValue(value: string): string {
   return `\u2068${value}\u2069`;
 }
 
+/** How a field's value reads: `auto` for a name or other text a person writes, `ltr` for code. */
+export type FieldText = "auto" | "ltr";
+
+/**
+ * Returns the `dir` for a field that holds user data or code, so its value reads as written in a
+ * right-to-left page. While the field is empty it returns `undefined`, so the caret and a translated
+ * placeholder follow the page: Chrome draws an empty `dir="auto"` field left to right.
+ *
+ * @param value - The field's value.
+ * @param text - `auto` for a name or other text a person writes, which then takes its own
+ *   direction, or `ltr` for code such as an SVG ID. Defaults to `auto`.
+ */
+export function fieldDir(value: string, text: FieldText = "auto"): FieldText | undefined {
+  return value ? text : undefined;
+}
+
+/**
+ * Sets the `dir` of a field that React doesn't control, or that DOM code builds, from its value with
+ * {@link fieldDir}. Call it on each `input` event and after setting the value from script.
+ *
+ * @param field - The field.
+ * @param text - `auto` for a name or other text a person writes, `ltr` for code. Defaults to `auto`.
+ */
+export function updateFieldDir(
+  field: HTMLInputElement | HTMLTextAreaElement,
+  text: FieldText = "auto",
+) {
+  const dir = fieldDir(field.value, text);
+  if (dir) field.dir = dir;
+  else field.removeAttribute("dir");
+}
+
 /**
  * Appends a translated message to an element the way react-i18next's `<Trans>` renders markup, for
  * DOM code. Each name that {@link translateMessage} marks becomes a `<bdi translate="no">`, so an
