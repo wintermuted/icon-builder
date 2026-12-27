@@ -53,7 +53,8 @@ export interface RangeNumberControlProps {
 /**
  * Lets the user pick a number in a range with a slider, a number input and step buttons.
  *
- * Throws a `RangeError` when `min` or `max` is not finite, `min` is not below `max`, or `step`
+ * The number input reads left to right in every language, so a minus sign stays in front of the
+ * number. Throws a `RangeError` when `min` or `max` is not finite, `min` is not below `max`, or `step`
  * is not positive and finite.
  */
 export function RangeNumberControl({
@@ -170,6 +171,7 @@ export function RangeNumberControl({
           {...shared}
           ref={number}
           type="number"
+          dir="ltr"
           aria-label={inputLabel}
           className={`wm-range-number-input ${numberClass}`}
           onChange={(event) => {

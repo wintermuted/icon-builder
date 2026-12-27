@@ -104,6 +104,7 @@ export function AnalysisPanel() {
                   <input
                     id={`asset-viewbox-${name}`}
                     type="number"
+                    dir="ltr"
                     step="0.01"
                     min={name === "width" || name === "height" ? "0.01" : undefined}
                     aria-label={viewBoxFields[name].ariaLabel}
