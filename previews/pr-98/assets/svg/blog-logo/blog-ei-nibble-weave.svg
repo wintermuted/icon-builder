@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Nibble Weave</title>
-  <desc>A rotated four-by-four bit matrix stores the hexadecimal nibbles 5, 7, 4 and D, one per row.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="4" d="m64 8 56 56-56 56L8 64Z"/>
-  <path fill="#FFFFFF" transform="rotate(45 64 64)" d="M46 28h14v14H46Zm36 0h14v14H82ZM46 46h14v14H46Zm18 0h14v14H64Zm18 0h14v14H82ZM46 64h14v14H46ZM28 82h14v14H28Zm18 0h14v14H46Zm36 0h14v14H82Z"/>
-</svg>

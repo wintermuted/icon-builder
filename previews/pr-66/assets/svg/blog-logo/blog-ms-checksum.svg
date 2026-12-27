@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Checksum</title>
-  <desc>Nested verification chevrons resolve into a solitary terminal block.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="9" d="m18 38 46-22 46 22M28 58l36-18 36 18M38 78l26-14 26 14"/>
-  <path fill="#FFFFFF" d="M55 92h18v18H55Z"/>
-</svg>

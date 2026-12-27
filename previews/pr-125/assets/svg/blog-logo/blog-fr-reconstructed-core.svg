@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Reconstructed Core</title>
-  <desc>Four surviving corner fragments bracket a reconstructed central cell.</desc>
-  <g fill="#FFFFFF">
-    <path id="corner" d="M18 46V18h28v12H30v16Z"/>
-    <use href="#corner" transform="rotate(90 64 64)"/><use href="#corner" transform="rotate(180 64 64)"/><use href="#corner" transform="rotate(270 64 64)"/>
-    <path d="M50 50h28v28H50Z"/>
-  </g>
-</svg>

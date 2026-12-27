@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Protocol Knot</title>
-  <desc>A deterministic routing path knots around two open square counters.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="9" d="M14 30h68v68H46V62h68M46 14v68H14m100 16H82M62 114V98"/>
-  <g fill="#FFFFFF"><circle cx="14" cy="30" r="7"/><circle cx="114" cy="62" r="7"/></g>
-</svg>

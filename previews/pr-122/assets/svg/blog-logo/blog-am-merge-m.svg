@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Merge M</title>
-  <desc>Two branches converge into a shared stem, hiding an M in the graph.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="miter" d="M20 108V24l44 44 44-44v84M64 68v40"/>
-  <circle cx="64" cy="68" r="9" fill="#FFFFFF"/>
-</svg>

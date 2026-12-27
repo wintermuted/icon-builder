@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Zero Crossing</title>
-  <desc>A sine wave crosses a flat reference axis, joining motion and stillness.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="9" d="M10 64h108M12 88C28 8 44 8 64 64s36 56 52-24"/>
-</svg>

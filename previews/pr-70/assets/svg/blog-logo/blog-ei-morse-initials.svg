@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Morse Initials</title>
-  <desc>W is dot-dash-dash above M as dash-dash in International Morse code.</desc>
-  <circle fill="#FFFFFF" cx="20" cy="44" r="7"/>
-  <path fill="#FFFFFF" d="M40 37h28v14H40Zm42 0h28v14H82ZM24 77h34v14H24Zm48 0h34v14H72Z"/>
-</svg>

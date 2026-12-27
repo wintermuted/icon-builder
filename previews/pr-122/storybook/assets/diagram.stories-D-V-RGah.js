@@ -1,6 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{ct as t,t as n}from"./src-C8HrwJh7.js";import{n as r}from"./iframe-pegqKyti.js";import{n as i,t as a}from"./mermaid.core-DL3k_Xun.js";var o,s,c,l,u;function d(){return(d=e((()=>{a(),n(),o=r(),s={id:`shared-diagram`,title:`Shared/Display/Diagram`,component:t,args:{id:`storybook-diagram`,code:`flowchart LR
-  SVG[SVG source] --> Preview --> Export[PNG export]`,theme:`light`,renderer:i},argTypes:{renderer:{control:!1},id:{control:!1},theme:{control:!1}},render:(e,n)=>(0,o.jsx)(t,{...e,id:`diagram-${n.id}`,theme:n.globals.theme})},c={},l={args:{code:`not valid Mermaid syntax`}},u=[`Workflow`,`InvalidSource`],c.parameters={...c.parameters,docs:{...c.parameters?.docs,source:{originalSource:`{}`,...c.parameters?.docs?.source}}},l.parameters={...l.parameters,docs:{...l.parameters?.docs,source:{originalSource:`{
-  args: {
-    code: "not valid Mermaid syntax"
-  }
-}`,...l.parameters?.docs?.source}}}})))()}d();export{l as InvalidSource,c as Workflow,u as __namedExportsOrder,s as default};
