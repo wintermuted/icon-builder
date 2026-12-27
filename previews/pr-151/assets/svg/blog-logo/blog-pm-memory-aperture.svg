@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Memory Aperture</title>
+  <desc>A rectilinear aperture overwrites fragments of an older circular seal.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="8" d="M50 18a46 46 0 0 0-30 70m12 16a46 46 0 0 0 42 8M44 76V40h66v66H74M58 90H44"/>
+</svg>

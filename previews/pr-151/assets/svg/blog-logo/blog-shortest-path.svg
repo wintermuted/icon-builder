@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Shortest Path - a highlighted minimum-length route across a lattice</title>
+  <g fill="none" stroke="#FFFFFF">
+    <path stroke-width="3" d="M24 24h80v80H24Zm0 40h80M64 24v80"/>
+    <path stroke-width="12" stroke-linejoin="miter" d="M24 104V64h40V24h40"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="24" cy="24" r="5"/>
+    <circle cx="64" cy="24" r="6"/>
+    <circle cx="104" cy="24" r="9"/>
+    <circle cx="24" cy="64" r="6"/>
+    <circle cx="64" cy="64" r="6"/>
+    <circle cx="104" cy="64" r="5"/>
+    <circle cx="24" cy="104" r="9"/>
+    <circle cx="64" cy="104" r="5"/>
+    <circle cx="104" cy="104" r="5"/>
+  </g>
+</svg>

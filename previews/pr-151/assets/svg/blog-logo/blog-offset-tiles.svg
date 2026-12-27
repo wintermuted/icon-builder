@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Offset Tiles - four modular squares with a shifted corner</title>
+  <g fill="#FFFFFF">
+    <path d="M20 30h34v34H20Z"/>
+    <path d="M66 18h34v34H66Z"/>
+    <path d="M20 76h34v34H20Z"/>
+    <path d="M66 64h34v34H66Z"/>
+  </g>
+</svg>
