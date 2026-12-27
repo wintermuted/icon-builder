@@ -6,7 +6,10 @@ export interface ReorderedValue {
   value: string;
   /** The value's characters in the order they're drawn, left to right, a line at a time. */
   drawn: string;
-  /** Where the value is: `text`, `document title`, or the attribute it's in, such as `title`. */
+  /**
+   * Where the value is: `text`, `document title`, `value` for what a form field shows, or the
+   * attribute it's in, such as `title`.
+   */
   in: string;
   /** The text the value is in, without the pseudo-locale's marks. */
   context: string;
@@ -26,9 +29,11 @@ export interface ReorderedValue {
  *   `en-Arab` every catalog word is overridden right to left, so a text node with a letter or digit
  *   and no override or mark is the app's own.
  *
- * It looks at visible text, outside SVG, which Mermaid lays out itself, and at the `title` and
+ * It looks at visible text, outside SVG, which Mermaid lays out itself; at the `title` and
  * `placeholder` of visible elements and the document title, which the browser draws as plain text
- * on one line in the element's direction.
+ * on one line in the element's direction; and at what visible text fields and `<select>`s show,
+ * which the browser draws the same way, but with the field's own `unicode-bidi`, so a field with
+ * `dir="auto"` takes its direction from its value.
  *
  * @param page - A Playwright page showing a pseudo-locale.
  * @returns The reordered values. Empty when every value reads as written.
@@ -96,23 +101,43 @@ export function findReorderedValues(page: Page): Promise<ReorderedValue[]> {
     for (let node = walker.nextNode(); node; node = walker.nextNode())
       if (!node.parentElement?.closest("svg")) compare(node as Text, "text");
 
-    // The browser draws a tooltip, a placeholder or the document title as plain text, in the
-    // direction of its element.
+    // The browser draws a tooltip, a placeholder, a field's value or the document title as plain
+    // text, in the direction of its element. Inside a field, the field's `unicode-bidi` applies too.
     const probe = document.createElement("div");
     probe.style.cssText = "position: fixed; top: 0; inset-inline-start: 0; white-space: pre;";
     probe.style.visibility = "hidden";
     document.body.append(probe);
-    const drawPlain = (text: string, element: Element, where: string) => {
-      probe.dir = getComputedStyle(element).direction;
+    const drawPlain = (text: string, element: Element, where: string, inside = false) => {
+      const style = getComputedStyle(element);
+      probe.dir = style.direction;
+      probe.style.unicodeBidi = inside ? style.unicodeBidi : "";
       probe.textContent = text;
       if (probe.firstChild) compare(probe.firstChild as Text, where);
     };
+    const shown = (element: Element) => element.checkVisibility() && !element.closest("svg");
+    // Field types that show their value as text.
+    const textTypes = new Set(["text", "search", "url", "email", "tel", "number"]);
     try {
       for (const attribute of ["title", "placeholder"]) {
         for (const element of document.querySelectorAll(`[${attribute}]`)) {
-          if (!element.getClientRects().length || element.closest("svg")) continue;
-          drawPlain(element.getAttribute(attribute) ?? "", element, attribute);
+          if (!shown(element)) continue;
+          drawPlain(
+            element.getAttribute(attribute) ?? "",
+            element,
+            attribute,
+            attribute === "placeholder",
+          );
         }
+      }
+      for (const field of document.querySelectorAll("input, textarea, select")) {
+        if (!shown(field)) continue;
+        if (field instanceof HTMLSelectElement)
+          drawPlain(field.selectedOptions[0]?.text ?? "", field, "value", true);
+        else if (
+          field instanceof HTMLTextAreaElement ||
+          (field instanceof HTMLInputElement && textTypes.has(field.type))
+        )
+          drawPlain(field.value, field, "value", true);
       }
       drawPlain(document.title, document.documentElement, "document title");
     } finally {

@@ -61,8 +61,9 @@ export function rotationFieldValue(rotation = 0) {
 /**
  * Creates a multi-line text field for geometry attributes such as `d` or `points`.
  *
- * `onChange` receives the trimmed text on each input and is not called while the field is
- * empty. Clicks and key presses don't reach the surrounding row.
+ * The field reads left to right in every language, because its value is SVG code. `onChange`
+ * receives the trimmed text on each input and is not called while the field is empty. Clicks and
+ * key presses don't reach the surrounding row.
  *
  * @returns The `field` wrapper and its `input` textarea, so callers can update the value later.
  */
@@ -73,6 +74,7 @@ export function createGeometryField({ value, ariaLabel, onChange }) {
   input.className = "asset-layer-attr-input asset-layer-attr-input--geometry";
   input.rows = 3;
   input.spellcheck = false;
+  input.dir = "ltr";
   input.value = value;
   input.setAttribute("aria-label", ariaLabel);
   input.addEventListener("click", (event) => event.stopPropagation());

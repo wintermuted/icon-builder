@@ -571,7 +571,11 @@ language means adding a catalog. No other language ships yet.
   prompts and diagram contents aren't UI text. They're marked `translate="no"`, and each
   is isolated so it keeps its own order in a right-to-left sentence: in a `<bdi>` in
   markup, with `dir="ltr"` for a code or path, and between U+2068 and U+2069
-  (`isolateValue` in `i18n/markup.ts`) in a native `title` or the document title.
+  (`isolateValue` in `i18n/markup.ts`) in a native `title` or the document title. A field
+  where a name is typed or renamed uses `dir="auto"`, which takes its direction from the
+  name without changing it. An empty field follows the page instead, because Chrome draws
+  an empty `dir="auto"` field left to right. A field that holds code, such as an element's
+  `points` or `d`, uses `dir="ltr"`.
 - **Server errors.** The preview server sends no English. A failed request returns an
   error code and any values it needs, such as
   `{ "code": "project_not_found", "values": { "project": "Overworld" } }`. The codes are
@@ -616,8 +620,8 @@ left unless the app isolates them, such as `#1 Fixture Project!` and `#ABC123`
 characters (U+E007B and U+E007D) rather than isolating it, so a value the app doesn't isolate
 moves as it would in Arabic. `test/value-order.ts` then fails on any value, in a message or in
 text the app writes itself, that's drawn in a different order from how it's written, in the page's
-text, a `title` or `placeholder`, or the document title. It skips SVG, which Mermaid lays out
-itself.
+text, a `title` or `placeholder`, what a visible text field or select shows, or the document title.
+It skips SVG, which Mermaid lays out itself.
 
 The story check opens every story in the static Storybook build in both pseudo-locales, as
 each first renders, and runs the story's axe checks again. Storybook sets the frame's title to the

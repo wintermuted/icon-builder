@@ -68,6 +68,9 @@ export function CreateTag({
         )}
         <input
           name="name"
+          // Chrome draws an empty dir="auto" field left to right, so it follows the page until a
+          // name is typed.
+          dir={name ? "auto" : undefined}
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
@@ -156,6 +159,7 @@ export function CollectionEditor({
             {t("organization.collectionName")}
             <input
               name="name"
+              dir="auto"
               defaultValue={collection.name}
               maxLength={100}
               required

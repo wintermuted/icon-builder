@@ -229,6 +229,9 @@ export function ProjectOrganizationControls({
                 {t("organization.newCollectionName")}
                 <input
                   name="name"
+                  // Chrome draws an empty dir="auto" field left to right, so it follows the page
+                  // until a name is typed.
+                  dir={name ? "auto" : undefined}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   required
@@ -260,7 +263,14 @@ export function ProjectOrganizationControls({
                       values={{ name: tag }}
                       components={{ name: <bdi translate="no" /> }}
                     />
-                    <input name="name" defaultValue={tag} maxLength={60} required disabled={busy} />
+                    <input
+                      name="name"
+                      dir="auto"
+                      defaultValue={tag}
+                      maxLength={60}
+                      required
+                      disabled={busy}
+                    />
                   </label>
                   <button type="submit" className="btn btn-sm" disabled={busy}>
                     {t("organization.renameTag")}
