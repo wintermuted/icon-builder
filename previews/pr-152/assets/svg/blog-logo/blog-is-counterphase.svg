@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Counterphase</title>
+  <desc>Opposing arcs hold a short, unmoving carrier between them.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="10" d="M50 24a40 40 0 0 0 0 80m28-80a40 40 0 0 1 0 80M48 64h32"/>
+</svg>

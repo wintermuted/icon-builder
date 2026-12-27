@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 128" role="img" aria-labelledby="title">
+  <title id="title">Pixel Terminal</title>
+  <desc>Lowercase wintermuted built from a strict eight-unit terminal grid.</desc>
+  <defs>
+    <path id="w" d="M0 56h8v32H0Zm32 0h8v32h-8ZM16 72h8v16h-8ZM8 88h8v8H8Zm16 0h8v8h-8Z"/>
+    <path id="i" d="M16 40h8v8h-8Zm0 16h8v32h8v8H8v-8h8Z"/>
+    <path id="n" d="M0 56h32v8H8v32H0Zm32 8h8v32h-8Z"/>
+    <path id="t" d="M16 40h8v16h16v8H24v24h16v8H16V64H0v-8h16Z"/>
+    <path id="e" d="M8 56h24v8H8Zm-8 8h8v24H0Zm32 0h8v16H8v-8h24ZM8 88h32v8H8Z"/>
+    <path id="r" d="M0 56h8v8h8v-8h24v8H16v8H8v24H0Z"/>
+    <path id="m" d="M0 56h32v8h8v32h-8V64h-8v32h-8V64H8v32H0Z"/>
+    <path id="u" d="M0 56h8v32h24V56h8v40H8v-8H0Z"/>
+    <path id="d" d="M32 40h8v56H8v-8h24V64H8v24H0V64h8v-8h24Z"/>
+  </defs>
+  <g fill="#FFFFFF">
+    <use href="#w" x="20"/><use href="#i" x="68"/><use href="#n" x="116"/>
+    <use href="#t" x="164"/><use href="#e" x="212"/><use href="#r" x="260"/>
+    <use href="#m" x="308"/><use href="#u" x="356"/><use href="#t" x="404"/>
+    <use href="#e" x="452"/><use href="#d" x="500"/>
+  </g>
+</svg>

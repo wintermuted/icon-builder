@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Neural Fork - one intelligence branching into separate nodes</title>
+  <path fill="none" stroke="#FFFFFF" stroke-width="10" d="M64 105V65L30 40V26m34 39 34-25V26"/>
+  <g fill="#FFFFFF">
+    <path d="M30 10l14 14-14 14-14-14Z"/>
+    <path d="M98 10l14 14-14 14-14-14Z"/>
+    <path d="M64 90l14 14-14 14-14-14Z"/>
+  </g>
+</svg>

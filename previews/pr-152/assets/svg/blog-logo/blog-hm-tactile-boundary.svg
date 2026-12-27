@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Tactile Boundary</title>
+  <desc>Fingerprint-like curves meet a strictly rectangular enclosure.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="8" d="M64 20h44v88H64C8 108 8 20 64 20Zm0 20c-32 0-32 48 0 48m0-34v20m20-34v48"/>
+</svg>
