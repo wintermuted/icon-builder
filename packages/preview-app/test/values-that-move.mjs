@@ -11,7 +11,8 @@ const renames = [
   ["#112233", "#ABC123"],
   ["#778899", "#C084FC"],
 ];
-const tag = "#3 tag!";
+/** The name of the fixture's tag that {@link serveValuesThatMove} serves. */
+export const tag = "#3 tag!";
 /** The name of the fixture's collection that {@link serveValuesThatMove} serves. */
 export const collection = "#2 Collection!";
 const organization = {

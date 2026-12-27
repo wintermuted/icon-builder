@@ -38,7 +38,12 @@ export interface InlineRenameProps extends Omit<
   statusProps?: HTMLAttributes<HTMLParagraphElement>;
 }
 
-/** Lets the user rename something in place, with a text input and Save and Cancel buttons. */
+/**
+ * Lets the user rename something in place, with a text input and Save and Cancel buttons.
+ *
+ * The input takes the direction of the name in it, so a left-to-right name reads as written on a
+ * right-to-left page. While it's empty it follows the page.
+ */
 export function InlineRename({
   open,
   value,
@@ -68,6 +73,8 @@ export function InlineRename({
         type="text"
         className="wm-input"
         aria-label={label}
+        // Chrome draws an empty dir="auto" field left to right, so the empty field follows the page.
+        dir={value ? "auto" : undefined}
         {...inputProps}
         ref={input}
         value={value}

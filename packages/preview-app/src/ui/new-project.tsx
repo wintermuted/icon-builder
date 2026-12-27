@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { projectRouteHref } from "../project/model.js";
 import { slugify } from "../app-shell.js";
+import { fieldDir } from "../i18n/markup.js";
 import {
   ActionGroup,
   CodeBlock,
@@ -143,6 +144,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
                 name="name"
                 type="text"
                 className="wm-input"
+                dir={fieldDir(name)}
                 placeholder={t("newProject.namePlaceholder")}
                 required
                 autoComplete="off"
@@ -172,6 +174,7 @@ export function NewProject({ onClose }: { onClose(): void }) {
                 name="slug"
                 type="text"
                 className="wm-input"
+                dir={fieldDir(slug, "ltr")}
                 placeholder={t("newProject.slugPlaceholder")}
                 required
                 autoComplete="off"

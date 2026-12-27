@@ -32,8 +32,8 @@ export interface ReorderedValue {
  * It looks at visible text, outside SVG, which Mermaid lays out itself; at the `title` and
  * `placeholder` of visible elements and the document title, which the browser draws as plain text
  * on one line in the element's direction; and at what visible text fields and `<select>`s show,
- * which the browser draws the same way, but with the field's own `unicode-bidi`, so a field with
- * `dir="auto"` takes its direction from its value.
+ * which the browser draws the same way, but with the field's own `unicode-bidi`, or a select's
+ * selected option's, so `dir="auto"` takes its direction from the value.
  *
  * @param page - A Playwright page showing a pseudo-locale.
  * @returns The reordered values. Empty when every value reads as written.
@@ -131,9 +131,11 @@ export function findReorderedValues(page: Page): Promise<ReorderedValue[]> {
       }
       for (const field of document.querySelectorAll("input, textarea, select")) {
         if (!shown(field)) continue;
-        if (field instanceof HTMLSelectElement)
-          drawPlain(field.selectedOptions[0]?.text ?? "", field, "value", true);
-        else if (
+        if (field instanceof HTMLSelectElement) {
+          // A select draws its selected option in the option's direction.
+          const option = field.selectedOptions[0];
+          if (option) drawPlain(option.text, option, "value", true);
+        } else if (
           field instanceof HTMLTextAreaElement ||
           (field instanceof HTMLInputElement && textTypes.has(field.type))
         )

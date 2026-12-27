@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { fieldDir, isolateValue, updateFieldDir } from "../i18n/markup.js";
 import { matchesAssetSearch } from "../project/model.js";
 import { Icon } from "@wm-asset-workflows/ui-components";
 import type { Asset, AssetCollection, OrganizationTarget } from "../types.js";
@@ -68,9 +69,7 @@ export function CreateTag({
         )}
         <input
           name="name"
-          // Chrome draws an empty dir="auto" field left to right, so it follows the page until a
-          // name is typed.
-          dir={name ? "auto" : undefined}
+          dir={fieldDir(name)}
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
@@ -159,8 +158,9 @@ export function CollectionEditor({
             {t("organization.collectionName")}
             <input
               name="name"
-              dir="auto"
+              dir={fieldDir(collection.name)}
               defaultValue={collection.name}
+              onInput={(event) => updateFieldDir(event.currentTarget)}
               maxLength={100}
               required
               disabled={busy}
@@ -175,7 +175,11 @@ export function CollectionEditor({
             disabled={busy}
             onClick={() => {
               if (
-                window.confirm(t("organization.confirmDeleteCollection", { name: collection.name }))
+                window.confirm(
+                  t("organization.confirmDeleteCollection", {
+                    name: isolateValue(collection.name),
+                  }),
+                )
               )
                 void save({ action: "delete-collection", collectionId: collection.id });
             }}
@@ -197,6 +201,7 @@ export function CollectionEditor({
             {t("organization.findAssets")}
             <input
               type="search"
+              dir={fieldDir(search)}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />

@@ -5,6 +5,7 @@ import { sanitizeSvgId } from "../svg/geometry.js";
 import { collectElementNumbers } from "../svg/analysis.js";
 import type { LayerBindings } from "../controller-types.js";
 import i18n from "../i18n/config.js";
+import { updateFieldDir } from "../i18n/markup.js";
 
 /** Returns the collapse button's label for a group, in the active language. */
 function collapseLabel(collapsed: boolean) {
@@ -75,16 +76,19 @@ export function createGroupTree(
         nameInput.type = "text";
         nameInput.className = "asset-element-group-name";
         nameInput.value = node.element.getAttribute("id") || "";
+        updateFieldDir(nameInput, "ltr");
         nameInput.placeholder = i18n.t("editor.group.unnamed");
         nameInput.setAttribute("aria-label", i18n.t("editor.group.name"));
         nameInput.title = i18n.t("editor.group.nameTitle");
         nameInput.addEventListener("pointerdown", (event) => event.stopPropagation());
         nameInput.addEventListener("keydown", (event) => event.stopPropagation());
+        nameInput.addEventListener("input", () => updateFieldDir(nameInput, "ltr"));
         nameInput.addEventListener("change", () => {
           const nextId = sanitizeSvgId(nameInput.value);
           if (nextId) node.element.setAttribute("id", nextId);
           else node.element.removeAttribute("id");
           nameInput.value = nextId;
+          updateFieldDir(nameInput, "ltr");
         });
         header.appendChild(nameInput);
         const addToGroupButton = document.createElement("button");

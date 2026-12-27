@@ -218,7 +218,7 @@ test("project UI creates collections, assigns reusable tags, and retains organiz
       (name) =>
         document
           .querySelector(".project-organization-filters select")
-          ?.selectedOptions[0]?.textContent.startsWith(name),
+          ?.selectedOptions[0]?.textContent.startsWith(`\u2068${name}\u2069`),
       name,
     );
     return (await read()).projects[0].organization.collections.find((item) => item.name === name)

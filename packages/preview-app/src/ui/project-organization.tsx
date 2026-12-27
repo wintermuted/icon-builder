@@ -4,6 +4,7 @@ import { appState } from "../app-state.js";
 import { showToast } from "../app-shell.js";
 import { Icon, StatusMessage } from "@wm-asset-workflows/ui-components";
 import { CollectionEditor, CreateTag, TagLabels, formName } from "./organization-editors.js";
+import { fieldDir, isolateValue, updateFieldDir } from "../i18n/markup.js";
 import type {
   Asset,
   AssetCollection,
@@ -160,6 +161,7 @@ export function ProjectOrganizationControls({
           <input
             id="project-asset-search"
             type="search"
+            dir={fieldDir(search)}
             placeholder={t("organization.searchPlaceholder")}
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
@@ -176,7 +178,7 @@ export function ProjectOrganizationControls({
             {organization.collections.map((item) => (
               <option key={item.id} value={item.id}>
                 {t("organization.collectionOption", {
-                  name: item.name,
+                  name: isolateValue(item.name),
                   assets: item.assetIds.length,
                 })}
               </option>
@@ -192,7 +194,7 @@ export function ProjectOrganizationControls({
           >
             <option value="">{t("organization.allTags")}</option>
             {organization.tags.map((tag) => (
-              <option key={tag} value={tag} translate="no">
+              <option key={tag} value={tag} translate="no" dir="auto">
                 {tag}
               </option>
             ))}
@@ -229,9 +231,7 @@ export function ProjectOrganizationControls({
                 {t("organization.newCollectionName")}
                 <input
                   name="name"
-                  // Chrome draws an empty dir="auto" field left to right, so it follows the page
-                  // until a name is typed.
-                  dir={name ? "auto" : undefined}
+                  dir={fieldDir(name)}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   required
@@ -265,8 +265,9 @@ export function ProjectOrganizationControls({
                     />
                     <input
                       name="name"
-                      dir="auto"
+                      dir={fieldDir(tag)}
                       defaultValue={tag}
+                      onInput={(event) => updateFieldDir(event.currentTarget)}
                       maxLength={60}
                       required
                       disabled={busy}
@@ -281,7 +282,11 @@ export function ProjectOrganizationControls({
                     disabled={busy}
                     aria-label={t("organization.deleteTagLabel", { tag })}
                     onClick={() => {
-                      if (window.confirm(t("organization.confirmDeleteTag", { tag })))
+                      if (
+                        window.confirm(
+                          t("organization.confirmDeleteTag", { tag: isolateValue(tag) }),
+                        )
+                      )
                         void save({ action: "delete-tag", tag });
                     }}
                   >

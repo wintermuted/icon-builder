@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Dialog, PreviewSurface, StatusMessage } from "@wm-asset-workflows/ui-components";
+import { fieldDir } from "../i18n/markup.js";
 import type { Asset } from "../types.js";
 import { assetTags, type OrganizationProps } from "./project-organization.js";
 
@@ -167,6 +168,7 @@ export function AssetOrganizationDialog({
                     components={{ name: <bdi translate="no" /> }}
                   />
                   <input
+                    dir={fieldDir(collectionName)}
                     value={collectionName}
                     maxLength={100}
                     onChange={(event) => setCollectionName(event.target.value)}
@@ -223,6 +225,7 @@ export function AssetOrganizationDialog({
                     components={{ name: <bdi translate="no" /> }}
                   />
                   <input
+                    dir={fieldDir(name)}
                     value={name}
                     maxLength={60}
                     onChange={(event) => setName(event.target.value)}
