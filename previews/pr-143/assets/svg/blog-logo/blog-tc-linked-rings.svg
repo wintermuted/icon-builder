@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Linked Rings</title>
-  <desc>Two rings exchange over and under at their crossings to form a linked pair.</desc>
-  <defs>
-    <mask id="first"><path fill="#FFFFFF" d="M0 0h128v128H0Z"/><circle fill="#000000" cx="53" cy="79" r="8"/></mask>
-    <mask id="second"><path fill="#FFFFFF" d="M0 0h128v128H0Z"/><circle fill="#000000" cx="75" cy="49" r="8"/></mask>
-  </defs>
-  <g fill="none" stroke="#FFFFFF" stroke-width="8"><circle cx="45" cy="50" r="30" mask="url(#first)"/><circle cx="83" cy="78" r="30" mask="url(#second)"/></g>
-</svg>

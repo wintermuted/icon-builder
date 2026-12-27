@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Vector Horizon</title>
-  <desc>A sparse perspective grid recedes toward a small sun above the digital horizon.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="6" d="M50 54h28l36 54H14Zm7 0-23 54m30-54v54m7-54 23 54M38 72h52M26 90h76"/>
-  <circle fill="#FFFFFF" cx="64" cy="28" r="11"/>
-</svg>
