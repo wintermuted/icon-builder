@@ -428,7 +428,12 @@ production and nested PR prefixes, including all 73 stories, 32 generated Docs
 pages, and interactive checks for the extracted controls and layout primitives,
 and `main` deploys only once it passes; the preview workflow checks a pull
 request's staged copy again before publishing it.
-Closing a PR removes its entire preview directory, including Storybook.
+Closing a PR removes its entire preview directory, including Storybook, and deploys
+Pages again, so the preview returns 404 within minutes
+(`.github/workflows/cleanup-preview-pages.yml`). The cleanup and each preview deploy
+also remove the preview of any other PR that isn't open, with
+`scripts/node/prune-previews.mjs`, so a preview whose cleanup was missed or
+cancelled doesn't stay published; both check that the removed previews return 404.
 
 Vite uses relative asset URLs and an isolated Storybook configuration, so the
 same static catalog works at production and nested PR paths. Add stories under

@@ -1,13 +1,25 @@
 name: Cleanup PR Preview
+# Removes a closed pull request's preview from gh-pages, with any other preview whose pull request
+# isn't open, then deploys gh-pages to Pages and checks the preview is gone. Pages serves the
+# artifact the last deploy uploaded, not the branch, so without the deploy the preview stays live
+# until the next one.
 
 on:
   pull_request:
     types:
       - closed
 
+# contents: write — push to gh-pages
+# pull-requests: read — list the open pull requests whose previews stay
+# pages: write, id-token: write — deploy to Pages
 permissions:
   contents: write
+  pull-requests: read
+  pages: write
+  id-token: write
 
+# Queues behind the deploys and previews that write gh-pages, in order, so a preview that's still
+# deploying when its pull request closes is removed after it.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -16,16 +28,29 @@ concurrency:
 jobs:
   cleanup:
     runs-on: ubuntu-latest
+    # Longer than deploy-pages' own 10-minute wait for the deployment.
+    timeout-minutes: 20
+    env:
+      PREVIEWS_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/previews
+      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
 
       - name: Configure git identity
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Remove preview directory from gh-pages
+      - name: Remove the previews of closed pull requests from gh-pages
+        id: remove
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if ! git ls-remote --exit-code --heads origin gh-pages > /dev/null 2>&1; then
             echo "gh-pages does not exist; nothing to clean."
@@ -33,19 +58,89 @@ jobs:
           fi
 
           git fetch origin gh-pages
-          git worktree add --detach ./gh-pages-out FETCH_HEAD
+          git worktree add --detach gh-pages-out FETCH_HEAD
 
-          preview_dir="gh-pages-out/previews/pr-${{ github.event.pull_request.number }}"
-          if [ ! -d "$preview_dir" ]; then
-            echo "Preview directory does not exist; nothing to clean."
-            exit 0
-          fi
-
-          rm -rf "$preview_dir"
+          rm -rf "gh-pages-out/previews/pr-$PR_NUMBER"
+          node scripts/node/prune-previews.mjs gh-pages-out
 
           cd gh-pages-out
           git add -A
           if ! git diff --staged --quiet; then
-            git commit -m "Cleanup preview for PR #${{ github.event.pull_request.number }}"
+            git commit -m "Cleanup preview for PR #$PR_NUMBER"
             git push --force origin HEAD:refs/heads/gh-pages
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          # Nothing left to remove, but a cleanup whose deploy failed may have pushed already.
+          status=$(curl -s -o /dev/null -w "%{http_code}" "$PREVIEWS_URL/pr-$PR_NUMBER/preview/?run=$GITHUB_RUN_ID")
+          if [ "$status" = "200" ]; then
+            echo "::notice::The preview isn't on gh-pages but is still served, so deploying again."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "There was no preview to remove (HTTP $status)."
+          fi
+
+      - name: Configure Pages
+        if: steps.remove.outputs.deploy == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.remove.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: gh-pages-out
+
+      - name: Wait for Pages artifact visibility
+        if: steps.remove.outputs.deploy == 'true'
+        uses: actions/github-script@v7
+        env:
+          PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+        with:
+          script: |
+            const name = process.env.PAGES_ARTIFACT_NAME;
+            for (let attempt = 1; attempt <= 12; attempt++) {
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: context.runId,
+              });
+              const matches = artifacts.filter((artifact) => artifact.name === name && !artifact.expired);
+              if (matches.length === 1) {
+                core.info(`Pages artifact ${name} is visible.`);
+                return;
+              }
+              if (matches.length > 1) {
+                throw new Error(`Expected one Pages artifact ${name}, found ${matches.length}.`);
+              }
+              core.info(`Pages artifact ${name} is not visible yet (attempt ${attempt}/12).`);
+              if (attempt < 12) await new Promise((resolve) => setTimeout(resolve, 5000));
+            }
+            throw new Error(`Pages artifact ${name} did not become visible after 12 attempts.`);
+
+      - name: Deploy to GitHub Pages
+        if: steps.remove.outputs.deploy == 'true'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      # The query string skips Pages' CDN cache, which keeps a page for up to 10 minutes.
+      - name: Check the removed previews are gone
+        if: steps.remove.outputs.deploy == 'true'
+        env:
+          REMOVED: pr-${{ github.event.pull_request.number }} ${{ steps.remove.outputs.removed }}
+        run: |
+          for name in $REMOVED; do
+            url="$PREVIEWS_URL/$name/preview/?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            for i in 1 2 3 4 5 6; do
+              status=$(curl -s -o /dev/null -w "%{http_code}" "$url")
+              echo "$url: attempt $i: HTTP $status"
+              [ "$status" = "404" ] && break
+              sleep 10
+            done
+            if [ "$status" != "404" ]; then
+              echo "::error::$url still returns HTTP $status after the deploy."
+              exit 1
+            fi
+          done
