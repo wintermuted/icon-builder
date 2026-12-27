@@ -65,21 +65,29 @@ jobs:
 
           cd gh-pages-out
           git add -A
-          if ! git diff --staged --quiet; then
-            git commit -m "Cleanup preview for PR #$PR_NUMBER"
+          removed="$(git diff --staged --name-only --diff-filter=D -- previews | cut -d/ -f2 | sort -uV | xargs)"
+          if [ -n "$removed" ]; then
+            git commit -m "Cleanup preview for PR #$PR_NUMBER" -m "Removed: $removed"
             git push --force origin HEAD:refs/heads/gh-pages
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # Nothing left to remove, but a cleanup whose deploy failed may have pushed already.
-          status=$(curl -s -o /dev/null -w "%{http_code}" "$PREVIEWS_URL/pr-$PR_NUMBER/preview/?run=$GITHUB_RUN_ID")
-          if [ "$status" = "200" ]; then
-            echo "::notice::The preview isn't on gh-pages but is still served, so deploying again."
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
           else
-            echo "There was no preview to remove (HTTP $status)."
+            # Nothing left to remove, but an earlier attempt of this cleanup may have pushed and then
+            # failed to deploy. Its commit lists what it removed; deploy again if any of it is served.
+            removed="$(git log -1 --format=%B --grep="^Cleanup preview for PR #$PR_NUMBER\$" | sed -n 's/^Removed: //p')"
+            served=""
+            for name in $(printf '%s\n' "pr-$PR_NUMBER" $removed | sort -uV); do
+              status=$(curl -s -o /dev/null -w "%{http_code}" "$PREVIEWS_URL/$name/preview/?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+              echo "$name: HTTP $status"
+              if [ "$status" = "200" ]; then served="$served $name"; fi
+            done
+            if [ -z "$served" ]; then
+              echo "There was no preview to remove, and none of them is served."
+              exit 0
+            fi
+            echo "::notice::Deploying again, because these removed previews are still served:$served"
+            removed="${served# }"
           fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+          echo "previews=$removed" >> "$GITHUB_OUTPUT"
 
       - name: Configure Pages
         if: steps.remove.outputs.deploy == 'true'
@@ -129,7 +137,7 @@ jobs:
       - name: Check the removed previews are gone
         if: steps.remove.outputs.deploy == 'true'
         env:
-          REMOVED: pr-${{ github.event.pull_request.number }} ${{ steps.remove.outputs.removed }}
+          REMOVED: ${{ steps.remove.outputs.previews }}
         run: |
           for name in $REMOVED; do
             url="$PREVIEWS_URL/$name/preview/?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
