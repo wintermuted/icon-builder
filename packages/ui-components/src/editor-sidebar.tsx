@@ -7,7 +7,8 @@ import { Icon } from "./icon.js";
  *
  * `side` picks the left or right sidebar, `label` is its heading and accessible name, and
  * `children` is shown in its body. The collapsed state is saved to `localStorage` under
- * `storageKey`, which defaults to `wm-assets-<side>-sidebar-collapsed`.
+ * `storageKey`, which defaults to `wm-assets-<side>-sidebar-collapsed`. When the key changes, the
+ * sidebar shows the state saved under the new key.
  */
 export function EditorSidebar({
   side,
@@ -21,8 +22,10 @@ export function EditorSidebar({
   storageKey?: string;
 }) {
   const { t, i18n } = useTranslation();
-  const key = storageKey;
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(key) === "true");
+  const read = () => ({ key: storageKey, collapsed: localStorage.getItem(storageKey) === "true" });
+  const [saved, setSaved] = useState(read);
+  if (saved.key !== storageKey) setSaved(read());
+  const { collapsed } = saved;
   const toggleLabel = t(collapsed ? "components.sidebar.expand" : "components.sidebar.collapse", {
     label: label.toLocaleLowerCase(i18n.resolvedLanguage ?? i18n.language),
   });
@@ -44,8 +47,8 @@ export function EditorSidebar({
           aria-label={toggleLabel}
           title={toggleLabel}
           onClick={() => {
-            localStorage.setItem(key, String(!collapsed));
-            setCollapsed(!collapsed);
+            localStorage.setItem(storageKey, String(!collapsed));
+            setSaved({ key: storageKey, collapsed: !collapsed });
           }}
         >
           <Icon
