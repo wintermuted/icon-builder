@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Dissolving Lattice</title>
+  <desc>An ordered block lattice loses scale and alignment toward its outer edge.</desc>
+  <path fill="#FFFFFF" d="M14 26h22v22H14Zm0 28h22v22H14Zm0 28h22v22H14Zm28-56h22v22H42Zm0 28h22v22H42Zm0 28h22v22H42Zm30-52h16v16H72Zm-2 26h18v18H70Zm3 28h14v14H73Zm29-62 12 5-5 12-12-5Zm-5 35h10v10H97Zm9 27 9 9-9 9-9-9Z"/>
+</svg>
