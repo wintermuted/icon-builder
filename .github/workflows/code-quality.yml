@@ -104,7 +104,7 @@ jobs:
       - name: Test the agent eval graders
         run: npm run test:evals
 
-      - name: Check the browser jobs' Playwright image and time limits
+      - name: Check the browser jobs' Playwright image and time limits, and the preview pruning
         run: npm run test:workflows
 
       - name: Test the WCAG checks badge

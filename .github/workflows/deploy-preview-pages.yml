@@ -2,6 +2,8 @@ name: Deploy Preview to GitHub Pages
 # Publishes each pull request's preview under previews/pr-<number>/ on gh-pages, keeping the root,
 # which only the deploy job in code-quality.yml writes, after main's page scans, so the published
 # WCAG checks badge describes the build it ships with. Deploying gh-pages republishes that root.
+# It also removes the preview of any pull request that isn't open, as cleanup-preview-pages.yml
+# does, so a preview whose cleanup was missed stops being served at the next preview.
 
 on:
   pull_request:
@@ -134,6 +136,9 @@ jobs:
             core.setOutput('deployment_id', String(deployment.data.id));
 
       - name: Deploy the preview to gh-pages
+        id: publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if git ls-remote --exit-code --heads origin gh-pages > /dev/null 2>&1; then
             git fetch origin gh-pages
@@ -141,6 +146,8 @@ jobs:
           else
             git worktree add --orphan -b gh-pages gh-pages-out
           fi
+
+          node scripts/node/prune-previews.mjs gh-pages-out
 
           preview_dir="gh-pages-out/previews/pr-${{ github.event.pull_request.number }}"
           rm -rf "$preview_dir"
@@ -231,6 +238,27 @@ jobs:
             done
             if [ "$status" != "200" ]; then
               echo "Health check failed: $url did not return 200 after 5 attempts."
+              exit 1
+            fi
+          done
+
+      # The query string skips Pages' CDN cache, which keeps a page for up to 10 minutes.
+      - name: Check the removed previews are gone
+        if: steps.publish.outputs.removed != ''
+        env:
+          PREVIEWS_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/previews
+          REMOVED: ${{ steps.publish.outputs.removed }}
+        run: |
+          for name in $REMOVED; do
+            url="$PREVIEWS_URL/$name/preview/?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            for i in 1 2 3 4 5 6; do
+              status=$(curl -s -o /dev/null -w "%{http_code}" "$url")
+              echo "$url: attempt $i: HTTP $status"
+              [ "$status" = "404" ] && break
+              sleep 10
+            done
+            if [ "$status" != "404" ]; then
+              echo "::error::$url still returns HTTP $status after the deploy."
               exit 1
             fi
           done
