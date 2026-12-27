@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Bit Shift - two shift chevrons advance a single bit</title>
-  <g fill="#FFFFFF">
-    <path d="M12 30l34 34-34 34V78l14-14-14-14Z"/>
-    <path d="M50 30l34 34-34 34V78l14-14-14-14Z"/>
-    <path d="M96 55h18v18H96Z"/>
-  </g>
-</svg>
