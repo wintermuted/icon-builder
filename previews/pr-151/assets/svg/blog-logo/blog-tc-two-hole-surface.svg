@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Two Hole Surface</title>
-  <desc>A connected planar surface holds two separate holes without breaking its outer boundary.</desc>
-  <path fill="#FFFFFF" fill-rule="evenodd" d="M12 44q0-18 18-18h68q18 0 18 18v40q0 18-18 18H30q-18 0-18-18Zm24 2a18 18 0 1 1 0 36 18 18 0 0 1 0-36Zm56 0a18 18 0 1 1 0 36 18 18 0 0 1 0-36Z"/>
-</svg>
