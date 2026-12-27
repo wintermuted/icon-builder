@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Patched Orbit</title>
-  <desc>A square-cornered replacement restores continuity to a curved orbit.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="10" d="M108 64a44 44 0 1 1-44-44h44v44"/>
-  <path fill="#FFFFFF" d="M93 29h9v9h-9Z"/>
-</svg>
