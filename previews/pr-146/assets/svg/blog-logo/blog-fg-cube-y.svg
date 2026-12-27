@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Cube and Y</title>
-  <desc>Three white cube faces leave a transparent Y where their shared edges should meet.</desc>
-  <defs><mask id="edges"><path fill="#FFFFFF" d="M0 0h128v128H0Z"/><path fill="none" stroke="#000000" stroke-width="9" d="m18 38 46 26 46-26M64 64v52"/></mask></defs>
-  <path fill="#FFFFFF" mask="url(#edges)" d="m64 12 46 26v52l-46 26-46-26V38Z"/>
-</svg>
