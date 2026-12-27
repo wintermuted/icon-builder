@@ -4,21 +4,13 @@ import { saveAssetSvg } from "./assets.js";
 import { serveStaticFile } from "./config.js";
 import { updateProjectOrganization } from "./organization.js";
 import { PreviewError, errorResponse } from "./errors.js";
+import { readJsonBody } from "./request-body.js";
 
 /**
- * Reads a request body and parses it as JSON.
- *
- * @throws `PreviewError` with code `invalid_json` if the body is not valid JSON.
+ * The largest steering image upload, in megabytes. The upload sends the image as a base64 data URL,
+ * a third larger than the file, so this takes images of about 24 MB.
  */
-async function readRequestJson(req) {
-  let body = "";
-  for await (const chunk of req) body += chunk;
-  try {
-    return JSON.parse(body);
-  } catch {
-    throw new PreviewError("invalid_json", "Invalid JSON");
-  }
-}
+const MAX_IMAGE_REQUEST_MEGABYTES = 32;
 
 /** Sends a value as a JSON response with an HTTP status. */
 function json(res, status, body) {
@@ -39,8 +31,9 @@ function fail(res, error) {
  * grounding images (`/~asset`, `/~scaffold`, `/~grounding-image`, `/~project-organization`,
  * `/~project-color`, `/~project` and `/~grounding-source`), and static files, answering 404 for
  * files that can't be read. A failed `POST` answers with a `code` and any `values`, never with
- * English text. Live reloads are held back while a `POST` runs and for 1 to 2 seconds after a
- * successful edit.
+ * English text. A `POST` body may be up to 3 MB, or 32 MB for a steering image, and a larger one is
+ * refused with `request_too_large`. Live reloads are held back while a `POST` runs and for 1 to 2
+ * seconds after a successful edit.
  *
  * `root` is the repository root, `reload` the {@link createReloadSupport} result, and `built`
  * whether to serve the built preview app. `built` defaults to `false`.
@@ -53,7 +46,7 @@ export function createRequestHandler({ root, reload, built = false }) {
     }
     if (req.method === "POST" && req.url === "/~asset") {
       try {
-        const payload = await readRequestJson(req);
+        const payload = await readJsonBody(req);
         const result = await saveAssetSvg(
           root,
           String(payload.id || "").trim(),
@@ -68,7 +61,7 @@ export function createRequestHandler({ root, reload, built = false }) {
     }
     if (req.method === "POST" && req.url === "/~scaffold") {
       try {
-        const payload = await readRequestJson(req);
+        const payload = await readJsonBody(req);
         const name = String(payload.name || "").trim();
         const slug = String(payload.slug || "")
           .trim()
@@ -98,7 +91,7 @@ export function createRequestHandler({ root, reload, built = false }) {
     }
     if (req.method === "POST" && req.url === "/~grounding-image") {
       try {
-        const payload = await readRequestJson(req);
+        const payload = await readJsonBody(req, MAX_IMAGE_REQUEST_MEGABYTES);
         const projectName = String(payload.project || "").trim();
         const rawFilename = String(payload.filename || "").trim();
         const filename = rawFilename.replace(/[^a-zA-Z0-9._-]+/g, "-");
@@ -121,7 +114,7 @@ export function createRequestHandler({ root, reload, built = false }) {
     }
     if (req.method === "POST" && req.url === "/~project-organization") {
       try {
-        const payload = await readRequestJson(req);
+        const payload = await readJsonBody(req);
         const result = await updateProjectOrganization(root, payload?.project, payload?.mutation);
         reload.suppressFor(1000);
         json(res, 200, { ok: true, ...result });
@@ -132,7 +125,7 @@ export function createRequestHandler({ root, reload, built = false }) {
     }
     if (req.method === "POST" && req.url === "/~project-color") {
       try {
-        const payload = await readRequestJson(req);
+        const payload = await readJsonBody(req);
         const result = await updateProjectColor(
           root,
           String(payload.project || "").trim(),
@@ -151,7 +144,7 @@ export function createRequestHandler({ root, reload, built = false }) {
     }
     if (req.method === "POST" && req.url === "/~project") {
       try {
-        const payload = await readRequestJson(req);
+        const payload = await readJsonBody(req);
         const currentName = String(payload.project || "").trim();
         const nextName = String(payload.name || "").trim();
         if (!currentName || !nextName || nextName.length > 100)
@@ -170,7 +163,7 @@ export function createRequestHandler({ root, reload, built = false }) {
     }
     if (req.method === "POST" && req.url === "/~grounding-source") {
       try {
-        const payload = await readRequestJson(req);
+        const payload = await readJsonBody(req);
         await updateGroundingSource(
           root,
           String(payload.project || "").trim(),

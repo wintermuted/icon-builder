@@ -209,7 +209,8 @@ export class CanvasFiles {
    *   invalid. The name must be 1 to 100 characters.
    * @throws `CanvasFault` with code `duplicate_project` (409) if the name, slug or directory
    *   already exists.
-   * @throws `CanvasFault` with code `invalid_path` if `assets/svg` is a symbolic link.
+   * @throws `CanvasFault` with code `invalid_path` if `assets/svg` is a symbolic link. A
+   *   repository path that goes through a symbolic link is allowed.
    * @throws `CanvasFault` with code `partial_write` (500) if creation and cleanup both fail.
    */
   async createProject(input: { name: string; slug: string }) {
@@ -230,7 +231,7 @@ export class CanvasFiles {
     )
       throw new CanvasFault("duplicate_project", "Project name or slug already exists.", 409);
     const base = await realpath(resolve(this.root, "assets", "svg"));
-    if (base !== resolve(this.root, "assets", "svg"))
+    if (base !== resolve(await realpath(this.root), "assets", "svg"))
       throw new CanvasFault(
         "invalid_path",
         "Canvas project creation requires a canonical assets/svg directory.",

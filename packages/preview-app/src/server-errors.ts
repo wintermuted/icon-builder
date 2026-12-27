@@ -15,7 +15,8 @@ const messages: Record<PreviewErrorCode, (values: Values) => string> = {
   server_error: () => translateMessage("serverErrors.serverError"),
   invalid_json: () => translateMessage("serverErrors.invalidJson"),
   invalid_request: () => translateMessage("serverErrors.invalidRequest"),
-  request_too_large: () => translateMessage("serverErrors.requestTooLarge"),
+  request_too_large: (values) =>
+    translateMessage("serverErrors.requestTooLarge", { maximum: Number(values.maximum) || 3 }),
   invalid_origin: () => translateMessage("serverErrors.invalidOrigin"),
   missing_token: () => translateMessage("serverErrors.missingToken"),
   unknown_panel: () => translateMessage("serverErrors.unknownPanel"),

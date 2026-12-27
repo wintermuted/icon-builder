@@ -132,4 +132,46 @@ export async function verifyLayoutInteractions(page, base) {
         "Footer follows short content to the viewport bottom",
       );
   }
+
+  // The story's side control gives the sidebar another storage key, as the Controls panel does by
+  // sending updateStoryArgs, and the sidebar then shows the state saved under the new key.
+  const sidebarStory = "shared-editorsidebar--analysis";
+  const savedKey = (side) => `wm-storybook-${side}-sidebar-collapsed`;
+  await show("editorsidebar--analysis");
+  await page.evaluate(
+    ([left, right]) => {
+      localStorage.setItem(left, "false");
+      localStorage.setItem(right, "true");
+    },
+    [savedKey("left"), savedKey("right")],
+  );
+  await show("editorsidebar--analysis");
+  const expanded = () => page.locator(".asset-detail-sidebar-toggle").getAttribute("aria-expanded");
+  assert.equal(await expanded(), "true");
+  await page.evaluate(
+    (storyId) =>
+      globalThis.__STORYBOOK_ADDONS_CHANNEL__.emit("updateStoryArgs", {
+        storyId,
+        updatedArgs: { side: "right" },
+      }),
+    sidebarStory,
+  );
+  await page.locator(".asset-detail-sidebar--right").waitFor();
+  assert.equal(await expanded(), "false", "The right sidebar shows its saved collapsed state");
+  await page.locator(".asset-detail-sidebar-toggle").click();
+  assert.equal(await expanded(), "true");
+  assert.deepEqual(
+    await page.evaluate(
+      ([left, right]) => [localStorage.getItem(left), localStorage.getItem(right)],
+      [savedKey("left"), savedKey("right")],
+    ),
+    ["false", "false"],
+    "Expanding the right sidebar saves under the right key only",
+  );
+  await page.evaluate(
+    (keys) => {
+      for (const key of keys) localStorage.removeItem(key);
+    },
+    [savedKey("left"), savedKey("right")],
+  );
 }

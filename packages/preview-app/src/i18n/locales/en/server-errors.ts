@@ -6,7 +6,8 @@ export default {
   serverError: "The preview server couldn't finish the request. Check its log for details.",
   invalidJson: "The preview server couldn't read the request.",
   invalidRequest: "The preview server rejected the request as malformed.",
-  requestTooLarge: "The request is too large. Canvas requests must be under 3 MB.",
+  requestTooLarge:
+    "The request is too large. The preview server accepts up to {{maximum, number(style: unit; unit: megabyte)}}.",
   invalidOrigin: "The canvas request came from an unexpected address. Reopen the canvas.",
   missingToken: "The canvas couldn't identify this panel. Reopen the canvas.",
   unknownPanel: "This canvas panel is no longer connected. Reopen the Icon Builder canvas.",

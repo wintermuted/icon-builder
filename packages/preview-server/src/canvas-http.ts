@@ -2,27 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { CanvasService } from "./canvas-service.js";
 import { CanvasFault } from "./canvas-files.js";
 import { errorResponse } from "./errors.js";
-
-/**
- * Reads a request body as JSON.
- *
- * @throws `CanvasFault` with code `request_too_large` (413) if the body reaches 3 MB.
- * @throws `CanvasFault` with code `invalid_json` if the body is not valid JSON.
- */
-async function body(req: IncomingMessage) {
-  req.setEncoding("utf8");
-  let text = "";
-  for await (const chunk of req) {
-    text += chunk;
-    if (Buffer.byteLength(text) > 3 * 1024 * 1024)
-      throw new CanvasFault("request_too_large", "Canvas requests must be under 3 MB.", 413);
-  }
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new CanvasFault("invalid_json", "Invalid JSON.");
-  }
-}
+import { readJsonBody as body } from "./request-body.js";
 
 /**
  * Creates the HTTP handler for canvas requests, which have paths starting with `/~`.

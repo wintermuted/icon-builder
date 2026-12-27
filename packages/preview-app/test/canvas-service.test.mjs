@@ -128,6 +128,45 @@ test("catalog, revisions, safe saves, creation and duplicate rejection", () =>
     });
   }));
 
+// A repository reached through a symbolic link, such as a temporary folder on macOS or a linked
+// worktree, has an ordinary assets/svg inside it, so the canvas creates projects and assets there.
+test("projects and assets are created when the repository path goes through a symbolic link", () =>
+  fixture(async () => {
+    const parent = await mkdtemp(join(tmpdir(), "canvas-linked-root-"));
+    try {
+      const linked = join(parent, "repository");
+      await symlink(root, linked, "junction");
+      const linkedService = new CanvasService(linked);
+      assert.deepEqual(
+        await linkedService.invoke("create_project", { name: "Linked", slug: "linked" }),
+        { name: "Linked", slug: "linked", alreadyExists: false },
+      );
+      await linkedService.invoke("create_asset", {
+        id: "linked-mark",
+        project: "Linked",
+        label: "Linked mark",
+        svg,
+        variants: [{ size: 64, theme: "dark" }],
+      });
+      assert.equal(
+        await readFile(join(root, "assets", "svg", "linked", "linked-mark.svg"), "utf8"),
+        svg,
+      );
+      // assets/svg itself still has to be an ordinary directory.
+      const outside = join(parent, "outside");
+      await mkdir(outside);
+      await rm(join(root, "assets", "svg"), { recursive: true });
+      await symlink(outside, join(root, "assets", "svg"), "junction");
+      await assert.rejects(
+        linkedService.invoke("create_project", { name: "Redirected", slug: "redirected" }),
+        { code: "invalid_path" },
+      );
+      assert.deepEqual(await readdir(outside), []);
+    } finally {
+      await rm(parent, { recursive: true, force: true });
+    }
+  }));
+
 test("dirty or disconnected panels block agent writes, clean panels permit them", () =>
   fixture(async () => {
     const opened = await service.invoke("open", { instanceId: "one", assetId: "mark" });

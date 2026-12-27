@@ -64,6 +64,10 @@ test("error messages fill in the values the server sends, formatted for the lang
   );
   assert.equal(message("invalid_tag_name"), "Enter a tag name of 1 to 1,000 characters.");
   assert.equal(
+    serverErrorMessage({ code: "request_too_large", values: { maximum: "32" } }, "fallback"),
+    "The request is too large. The preview server accepts up to 32 MB.",
+  );
+  assert.equal(
     serverErrorMessage({ code: "invalid_project" }, "fallback"),
     "Enter a project name of 1 to 100 characters.",
   );
