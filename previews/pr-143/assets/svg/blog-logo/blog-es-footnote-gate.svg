@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Footnote Gate</title>
+  <desc>An open editorial bracket is annotated by a small raised six-stroke note marker.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="10" d="M74 24H30v80h44"/>
+  <path fill="none" stroke="#FFFFFF" stroke-width="6" d="M94 10v40M78 20l32 20M78 40l32-20"/>
+</svg>

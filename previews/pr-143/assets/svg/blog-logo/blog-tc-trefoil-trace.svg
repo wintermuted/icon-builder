@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Trefoil Trace</title>
+  <desc>A parametric trefoil projection alternates over and under through three crossings.</desc>
+  <defs><mask id="crossings"><path fill="#FFFFFF" d="M0 0h128v128H0Z"/><g fill="#000000"><circle cx="64" cy="93.5" r="8"/><circle cx="41.9" cy="55.25" r="8"/><circle cx="86.1" cy="55.25" r="8"/></g></mask></defs>
+  <g fill="none" stroke="#FFFFFF" stroke-width="7">
+    <path mask="url(#crossings)" d="M64 51C78.8 51 93.4 56.9 101.9 65.7S112.6 85.8 108.2 93.5 92.9 105 81 102 56.7 89.3 49.3 76.5 39.7 48 43.1 36.3 55.1 17 64 17 81.6 24.5 84.9 36.3 86.1 63.7 78.7 76.5 58.9 99 47 102 24.3 101.2 19.8 93.5 17.6 74.5 26.1 65.7 49.2 51 64 51Z"/>
+    <path id="bridge" d="M73.98 99.54C67.15 96.47 60.5 91.36 55.12 84.89"/>
+    <use href="#bridge" transform="rotate(120 64 68)"/><use href="#bridge" transform="rotate(240 64 68)"/>
+  </g>
+</svg>
