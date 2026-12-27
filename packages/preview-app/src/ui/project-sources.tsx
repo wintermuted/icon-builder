@@ -42,7 +42,7 @@ export function ProjectSource({ source, projectName, favorites, onFavorite }: Pr
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const title = source.title || t("sources.defaultTitle");
-  const titleText = source.title ? <span translate="no">{source.title}</span> : title;
+  const titleText = source.title ? <bdi translate="no">{source.title}</bdi> : title;
   const kind = (source.kind || "text").toLowerCase();
   const href = sourceRouteHref(projectName, source.src);
   useEffect(() => {
@@ -89,6 +89,7 @@ export function ProjectSource({ source, projectName, favorites, onFavorite }: Pr
             target="_blank"
             rel="noopener noreferrer"
             translate={source.url ? "no" : undefined}
+            dir={source.url ? "ltr" : undefined}
           >
             {source.url || t("sources.openUrl")}
           </a>
@@ -96,11 +97,14 @@ export function ProjectSource({ source, projectName, favorites, onFavorite }: Pr
           <a
             href={resolveAssetPath(source.path || source.url || "")}
             translate={source.path || source.url ? "no" : undefined}
+            dir={source.path || source.url ? "ltr" : undefined}
           >
             {source.path || source.url || t("sources.openFile")}
           </a>
         ) : (
-          <p translate="no">{source.text || null}</p>
+          <p translate="no">
+            <bdi>{source.text || null}</bdi>
+          </p>
         )}
       </PreviewCard>
     );

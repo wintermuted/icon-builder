@@ -311,8 +311,11 @@ test("dragging into collapsed and empty collections adds and persists membership
   assert.equal(await grid.getByText("Uncollected (1)", { exact: true }).count(), 0);
 
   await startDrag(preview("Roundels (2)", "Editor fixture"));
-  const target = tray.getByText("Empty collection", { exact: true });
-  await hoverDropTarget(target);
+  const name = tray.getByText("Empty collection", { exact: true });
+  const target = tray.locator("li", {
+    has: page.getByText("Empty collection", { exact: true }),
+  });
+  await hoverDropTarget(name);
   assert.equal(await target.getAttribute("data-drag-over"), "true");
   assert.equal(await tray.getByText("Roundels", { exact: true }).count(), 0);
   await page.mouse.up();

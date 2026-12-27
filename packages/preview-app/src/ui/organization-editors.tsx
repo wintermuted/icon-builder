@@ -18,7 +18,7 @@ export function TagLabels({ tags }: { tags: string[] }) {
     <ul className="organization-tag-labels" aria-label={t("organization.tags")}>
       {tags.map((tag) => (
         <li key={tag} translate="no">
-          {tag}
+          <bdi>{tag}</bdi>
         </li>
       ))}
     </ul>
@@ -106,7 +106,9 @@ function TagAssignment({
                 void save({ action: "set-tag", target, tag, selected: event.target.checked })
               }
             />
-            <span translate="no">{tag}</span>
+            <span translate="no">
+              <bdi>{tag}</bdi>
+            </span>
           </label>
         ))}
       </div>
@@ -214,7 +216,9 @@ export function CollectionEditor({
                     })
                   }
                 />
-                <span translate="no">{asset.label}</span>
+                <span translate="no">
+                  <bdi>{asset.label}</bdi>
+                </span>
               </label>
             ))}
           </div>

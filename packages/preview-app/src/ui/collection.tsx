@@ -8,6 +8,7 @@ import {
   primaryProjectAsset,
 } from "../project/model.js";
 import { appState } from "../app-state.js";
+import { isolateValue } from "../i18n/markup.js";
 import {
   EmptyState,
   Icon,
@@ -56,7 +57,7 @@ export function Collection({ onNewProject }: { onNewProject(): void }) {
                     href={projectRouteHref(name)}
                     translate={projectTranslate(name)}
                   >
-                    {projectLabel(name)}
+                    <bdi>{projectLabel(name)}</bdi>
                   </a>
                 </h4>
                 <p>{t("home.itemCount", { count: assets.length })}</p>
@@ -118,6 +119,7 @@ export function AssetCard({
 }) {
   const { t } = useTranslation();
   const href = `#asset/${encodeURIComponent(asset.id)}`;
+  const favoriteKey = favorite ? "home.assetCard.removeFavorite" : "home.assetCard.addFavorite";
   const copyLink = async () => {
     const url = new URL(window.location.href);
     url.hash = href;
@@ -147,7 +149,7 @@ export function AssetCard({
           </PreviewSurface>
         </a>
       }
-      title={<span translate="no">{asset.label}</span>}
+      title={<bdi translate="no">{asset.label}</bdi>}
       titleHref={href}
       footer={
         <div className="asset-tile-footer">
@@ -161,11 +163,8 @@ export function AssetCard({
                 icon="Star"
                 data-favorite-asset={asset.id}
                 aria-pressed={favorite}
-                label={
-                  favorite
-                    ? t("home.assetCard.removeFavorite", { label: asset.label })
-                    : t("home.assetCard.addFavorite", { label: asset.label })
-                }
+                label={t(favoriteKey, { label: asset.label })}
+                title={t(favoriteKey, { label: isolateValue(asset.label) })}
                 onClick={onFavoriteChange}
               />
             )}

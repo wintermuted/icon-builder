@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { appState } from "../app-state.js";
 import { showToast } from "../app-shell.js";
@@ -102,7 +102,14 @@ export function AssetOrganization({
     <div className="asset-organization">
       {!!collections.length && (
         <p className="asset-collection-names" aria-label={t("organization.collections")}>
-          <span translate="no">{collections.map((item) => item.name).join(" · ")}</span>
+          <span translate="no">
+            {collections.map((item, index) => (
+              <Fragment key={item.id}>
+                {index > 0 && " · "}
+                <bdi>{item.name}</bdi>
+              </Fragment>
+            ))}
+          </span>
         </p>
       )}
       <TagLabels tags={tags} />

@@ -136,7 +136,7 @@ export function Diagrams({
             diagrams.map((item, index) => (
               <article key={item.id} className="asset-tile">
                 <h3 id={`diagram-${index}-heading`} translate="no">
-                  {item.title}
+                  <bdi>{item.title}</bdi>
                 </h3>
                 <Diagram
                   id={`diagram-${index}`}

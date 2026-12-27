@@ -1,4 +1,5 @@
 import i18n from "./i18n/config.js";
+import { isolateValue } from "./i18n/markup.js";
 import { appState } from "./app-state.js";
 import type { Route } from "./app-shell.js";
 import { projectForAsset, projectLabel } from "./project/model.js";
@@ -9,28 +10,34 @@ let shownRoute: Route | null = null;
 /**
  * Returns the name of the page a route shows, in the active language: the asset, project or
  * steering image it names, or the page that says it wasn't found. Any other route shows the home
- * page, so it's named after it.
+ * page, so it's named after it. Each name is isolated, because the browser draws the title as plain
+ * text in the page's direction.
  */
 function pageName(route: Route) {
   if (route.page === "asset") {
     const asset = appState.assetById.get(route.assetId);
     if (!asset) return i18n.t("asset.notFound");
-    const project = projectLabel(projectForAsset(asset));
-    return i18n.t("app.pageInProject", { name: asset.label, project });
+    const project = isolateValue(projectLabel(projectForAsset(asset)));
+    return i18n.t("app.pageInProject", { name: isolateValue(asset.label), project });
   }
   if (route.page === "project") {
     const found =
       appState.projectMetaByName.has(route.projectName) ||
       appState.assetData.some((asset) => projectForAsset(asset) === route.projectName);
-    return found ? projectLabel(route.projectName) : i18n.t("project.header.notFound");
+    return found
+      ? isolateValue(projectLabel(route.projectName))
+      : i18n.t("project.header.notFound");
   }
   if (route.page === "source") {
     const source = appState.projectMetaByName
       .get(route.projectName)
       ?.agentSteer?.sources?.find((item) => item.kind === "image" && item.src === route.sourcePath);
     if (!source) return i18n.t("sources.page.notFound");
-    const name = source.title || i18n.t("sources.page.title");
-    return i18n.t("app.pageInProject", { name, project: projectLabel(route.projectName) });
+    const name = source.title ? isolateValue(source.title) : i18n.t("sources.page.title");
+    return i18n.t("app.pageInProject", {
+      name,
+      project: isolateValue(projectLabel(route.projectName)),
+    });
   }
   return route.tab === "diagrams" ? i18n.t("app.nav.about") : i18n.t("app.nav.home");
 }

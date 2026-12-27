@@ -184,13 +184,16 @@ test("card composition, carousel focus, and notifications retain desktop/mobile 
 });
 
 // WCAG 2.4.2 Page Titled: each page's title names it, then the app, and follows hash navigation.
+// Names are isolated (U+2068 to U+2069), so they keep their order in a right-to-left title.
 test("each route's document title names its page, then the app", async () => {
+  const isolated = (name) => `\u2068${name}\u2069`;
+  const project = isolated("Fixture Project");
   const titles = [
-    ["project/Fixture%20Project", "Fixture Project | Icon Builder"],
-    ["asset/fixture", "Editor fixture · Fixture Project | Icon Builder"],
+    ["project/Fixture%20Project", `${project} | Icon Builder`],
+    ["asset/fixture", `${isolated("Editor fixture")} · ${project} | Icon Builder`],
     [
       "source/Fixture%20Project/assets%2Fsvg%2Fsteering.svg",
-      "Reference · Fixture Project | Icon Builder",
+      `${isolated("Reference")} · ${project} | Icon Builder`,
     ],
     ["logos", "Home | Icon Builder"],
     ["diagrams", "About | Icon Builder"],

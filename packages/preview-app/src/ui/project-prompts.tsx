@@ -306,7 +306,7 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
           <div className="project-all-assets-header">
             <h5 id="project-all-assets-heading" aria-live="polite">
               {collection ? (
-                <span translate="no">{collection.name}</span>
+                <bdi translate="no">{collection.name}</bdi>
               ) : activeTag ? (
                 t("prompts.taggedAssets")
               ) : (
@@ -342,7 +342,7 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
                   <details className="project-collapsible-card" open>
                     <summary>
                       <h6 id={`project-asset-group-${group.id}`}>
-                        {group.collection ? <span translate="no">{group.name}</span> : group.name}
+                        {group.collection ? <bdi translate="no">{group.name}</bdi> : group.name}
                         {t("prompts.assetCount", { count: group.assets.length })}
                       </h6>
                       <Icon name="ChevronDown" />
@@ -383,7 +383,7 @@ export function ProjectAssets({ project, assets }: { project: Project; assets: A
             </li>
             {dropCollections.map((item) => (
               <li key={item.id} translate="no" {...collectionDropProps(item, "tray")}>
-                {item.name}
+                <bdi>{item.name}</bdi>
               </li>
             ))}
           </ul>

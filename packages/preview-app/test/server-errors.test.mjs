@@ -155,15 +155,13 @@ test("the page title follows the active language", async () => {
   const { appState } = await loader.ssrLoadModule("/packages/preview-app/src/app-state.ts");
   const { showRouteTitle } = await loader.ssrLoadModule("/packages/preview-app/src/page-title.ts");
   appState.projectMetaByName.set("Overworld", { name: "Overworld" });
+  const page = "\u2068Overworld\u2069";
   try {
     showRouteTitle({ tab: "logos", page: "project", projectName: "Overworld" });
-    assert.equal(document.title, "Overworld | Icon Builder");
+    assert.equal(document.title, `${page} | Icon Builder`);
     await i18n.changeLanguage("en-XA");
-    assert.equal(
-      document.title,
-      i18n.t("app.pageTitle", { page: "Overworld", app: i18n.t("app.productName") }),
-    );
-    assert.notEqual(document.title, "Overworld | Icon Builder");
+    assert.equal(document.title, i18n.t("app.pageTitle", { page, app: i18n.t("app.productName") }));
+    assert.notEqual(document.title, `${page} | Icon Builder`);
     showRouteTitle({ tab: "diagrams", page: "collection" });
     assert.equal(
       document.title,

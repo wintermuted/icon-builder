@@ -77,7 +77,9 @@ export function ProjectPage({ projectName }: { projectName: string }) {
                     return (
                       <article key={slot.id} className="icon-slot-card">
                         <div className="icon-slot-header">
-                          <h5 translate={slot.customTitle ? "no" : undefined}>{slot.title}</h5>
+                          <h5 translate={slot.customTitle ? "no" : undefined}>
+                            {slot.customTitle ? <bdi>{slot.title}</bdi> : slot.title}
+                          </h5>
                           <p className="icon-slot-usage">{slot.usage}</p>
                         </div>
                         <div className="icon-slot-body">
@@ -106,7 +108,7 @@ export function ProjectPage({ projectName }: { projectName: string }) {
                           )}
                           {slot.note && (
                             <p className="icon-slot-note" translate="no">
-                              {slot.note}
+                              <bdi>{slot.note}</bdi>
                             </p>
                           )}
                         </div>
@@ -144,7 +146,7 @@ export function ProjectPage({ projectName }: { projectName: string }) {
                   <ul id="project-steer-notes" className="project-steer-notes">
                     {steer.notes.map((note, index) => (
                       <li key={index} translate="no">
-                        {note}
+                        <bdi>{note}</bdi>
                       </li>
                     ))}
                   </ul>

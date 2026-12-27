@@ -192,7 +192,7 @@ export function ProjectIconColors({ projectName }: { projectName: string }) {
                       const count = projects?.get(name)?.length || 0;
                       return {
                         href: projectRouteHref(name),
-                        label: <span translate={projectTranslate(name)}>{projectLabel(name)}</span>,
+                        label: <bdi translate={projectTranslate(name)}>{projectLabel(name)}</bdi>,
                         metadata: (
                           <span className="project-icon-color-tooltip-count">
                             {t("colors.iconCount", { count })}
