@@ -23,5 +23,11 @@
       }
     ]
   },
+  "overrides": [
+    {
+      "files": ["packages/preview-app/test/pseudo-locale-page.ts"],
+      "rules": { "eslint/max-lines": "off" }
+    }
+  ],
   "ignorePatterns": ["node_modules/**", ".nx/**", "dist/**", "outputs/**", "tools/fixtures/**"]
 }

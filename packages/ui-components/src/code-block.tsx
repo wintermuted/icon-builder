@@ -8,7 +8,9 @@ export interface CodeBlockProps extends ComponentPropsWithRef<"pre"> {
 
 /**
  * Shows preformatted text, such as code or a prompt, in a styled block. A block that doesn't wrap
- * scrolls sideways, so it joins the tab order to let keyboard users scroll it.
+ * scrolls sideways, so it joins the tab order to let keyboard users scroll it. The block takes the
+ * page's direction, so give code `dir="ltr"` and user text, such as a prompt, `dir="auto"`, or a
+ * right-to-left page moves their punctuation, drawing `<svg` as `svg<`.
  */
 export function CodeBlock({ wrap = true, className = "", ...props }: CodeBlockProps) {
   return (

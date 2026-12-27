@@ -8,7 +8,7 @@ import {
   primaryProjectAsset,
 } from "../project/model.js";
 import { appState } from "../app-state.js";
-import { isolateValue } from "../i18n/markup.js";
+import { isolate } from "../i18n/isolate.js";
 import {
   EmptyState,
   Icon,
@@ -164,7 +164,7 @@ export function AssetCard({
                 data-favorite-asset={asset.id}
                 aria-pressed={favorite}
                 label={t(favoriteKey, { label: asset.label })}
-                title={t(favoriteKey, { label: isolateValue(asset.label) })}
+                title={t(favoriteKey, { label: isolate(asset.label) })}
                 onClick={onFavoriteChange}
               />
             )}

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { fieldDir, isolateValue, updateFieldDir } from "../i18n/markup.js";
+import { isolate } from "../i18n/isolate.js";
+import { fieldDir, updateFieldDir } from "../i18n/markup.js";
 import { matchesAssetSearch } from "../project/model.js";
 import { Icon } from "@wm-asset-workflows/ui-components";
 import type { Asset, AssetCollection, OrganizationTarget } from "../types.js";
@@ -177,7 +178,7 @@ export function CollectionEditor({
               if (
                 window.confirm(
                   t("organization.confirmDeleteCollection", {
-                    name: isolateValue(collection.name),
+                    name: isolate(collection.name),
                   }),
                 )
               )

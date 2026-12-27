@@ -5,8 +5,12 @@ import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
 import { expectPseudoLocalized, findPseudoLocaleProblems } from "./pseudo-locale-page.ts";
-import { findReorderedValues } from "./value-order.ts";
-import { collection, serveValuesThatMove, withValuesThatMove } from "./values-that-move.mjs";
+import {
+  collection,
+  findReorderedFieldValues,
+  serveValuesThatMove,
+  withValuesThatMove,
+} from "./values-that-move.mjs";
 import { pseudoLocalize } from "../src/i18n/pseudo-locale.ts";
 import { components } from "../../ui-components/src/i18n/en.ts";
 
@@ -227,7 +231,8 @@ async function openPage() {
 }
 
 // Each page and state is shown with names and codes that move in right to left unless the app
-// isolates them, and every value has to read as it's written.
+// isolates them. In en-Arab, the page check fails any value that isn't drawn as it reads isolated,
+// and findReorderedFieldValues does the same for what the page's form fields show.
 for (const locale of locales) {
   for (const route of routes) {
     test(`${route.name} is fully localized and fits in ${locale}`, async () => {
@@ -241,7 +246,7 @@ for (const locale of locales) {
             await page.waitForLoadState("networkidle");
           },
         });
-        assert.deepEqual(await findReorderedValues(page), []);
+        if (locale === "en-Arab") assert.deepEqual(await findReorderedFieldValues(page), []);
       } finally {
         await context.close();
       }
@@ -261,7 +266,7 @@ for (const locale of locales) {
         await state.open(page);
         await page.waitForLoadState("networkidle");
         assert.deepEqual(await findPseudoLocaleProblems(page, { locale }), []);
-        assert.deepEqual(await findReorderedValues(page), []);
+        if (locale === "en-Arab") assert.deepEqual(await findReorderedFieldValues(page), []);
       } finally {
         await context.close();
       }

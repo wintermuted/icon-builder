@@ -19,7 +19,8 @@ import {
 import { showToast } from "../app-shell.js";
 import { loadAssetSvgData } from "../svg/analysis.js";
 import { parseSvgViewBox } from "../svg/geometry.js";
-import { appendTranslation, isolateValue, translateMessage } from "../i18n/markup.js";
+import { isolate } from "../i18n/isolate.js";
+import { appendTranslation, translateMessage } from "../i18n/markup.js";
 import {
   renderAssetPrimarySvg,
   setPrimarySvgLayerHighlight,
@@ -268,7 +269,7 @@ export function renderAssetDetail(assetId, presentation: EditorPresentation) {
     "aria-label",
     i18n.t("asset.backTo", { name: projectLabel(projectName) }),
   );
-  projectLink.title = i18n.t("asset.backTo", { name: isolateValue(projectLabel(projectName)) });
+  projectLink.title = i18n.t("asset.backTo", { name: isolate(projectLabel(projectName)) });
   overview.hidden = false;
   layersSection.hidden = false;
   const previewSizes = uniqueSortedSizes(asset);
