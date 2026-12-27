@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Checksum Scar</title>
+  <desc>A tiled memory field keeps an empty diagonal and one displaced surviving fragment.</desc>
+  <path fill="#FFFFFF" d="M18 18h24v24H18Zm32 0h24v24H50ZM18 50h24v24H18Zm64 0h24v24H82ZM50 82h24v24H50Zm32 0h24v24H82Zm10-68h14v14H92Z"/>
+</svg>
