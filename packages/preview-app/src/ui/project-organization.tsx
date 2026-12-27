@@ -4,7 +4,8 @@ import { appState } from "../app-state.js";
 import { showToast } from "../app-shell.js";
 import { Icon, StatusMessage } from "@wm-asset-workflows/ui-components";
 import { CollectionEditor, CreateTag, TagLabels, formName } from "./organization-editors.js";
-import { fieldDir, isolateValue, updateFieldDir } from "../i18n/markup.js";
+import { isolate } from "../i18n/isolate.js";
+import { fieldDir, updateFieldDir } from "../i18n/markup.js";
 import type {
   Asset,
   AssetCollection,
@@ -178,7 +179,7 @@ export function ProjectOrganizationControls({
             {organization.collections.map((item) => (
               <option key={item.id} value={item.id}>
                 {t("organization.collectionOption", {
-                  name: isolateValue(item.name),
+                  name: isolate(item.name),
                   assets: item.assetIds.length,
                 })}
               </option>
@@ -282,11 +283,7 @@ export function ProjectOrganizationControls({
                     disabled={busy}
                     aria-label={t("organization.deleteTagLabel", { tag })}
                     onClick={() => {
-                      if (
-                        window.confirm(
-                          t("organization.confirmDeleteTag", { tag: isolateValue(tag) }),
-                        )
-                      )
+                      if (window.confirm(t("organization.confirmDeleteTag", { tag: isolate(tag) })))
                         void save({ action: "delete-tag", tag });
                     }}
                   >

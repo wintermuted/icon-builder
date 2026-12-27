@@ -32,15 +32,6 @@ export function translateMessage(key: ParseKeys, options?: TOptions): string {
     .replaceAll(lessThan, "<");
 }
 
-/**
- * Returns a value wrapped in invisible first-strong isolates (U+2068 and U+2069), for translated
- * text that can't hold a `<bdi>`, such as a `title` attribute. A left-to-right value such as
- * `#C084FC` then keeps its order inside a right-to-left sentence.
- */
-export function isolateValue(value: string): string {
-  return `\u2068${value}\u2069`;
-}
-
 /** How a field's value reads: `auto` for a name or other text a person writes, `ltr` for code. */
 export type FieldText = "auto" | "ltr";
 

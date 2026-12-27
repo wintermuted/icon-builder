@@ -14,6 +14,7 @@
     "scripts/lockfile-registry.mjs",
     "packages/preview-app/src/i18n/pseudo-locale.ts",
     "packages/preview-app/src/i18n/catalog-check.ts",
+    "packages/preview-app/src/i18n/isolate.ts",
     "packages/preview-app/test/pseudo-locale-page.ts",
     "manifests/assets.json",
     "preview/spec-index.json",

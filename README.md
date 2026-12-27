@@ -195,7 +195,10 @@ Oxlint enforces **at most 500 lines per authored JavaScript/TypeScript file**,
 including blank lines and comments. Keep modules comfortably below the cap after
 formatting; do not add file overrides or inline disables. This applies to source,
 scripts, declarations, and tests, not CSS, HTML, JSON, Python, SVG, or Markdown.
-Vite's generated output under `dist/preview-app/` remains excluded.
+Vite's generated output under `dist/preview-app/` remains excluded. The one override is
+for `packages/preview-app/test/pseudo-locale-page.ts`, which is copied unchanged from
+corpo and has to match its copy there, so it can't be split here; `.oxlintrc.json` turns
+off only `max-lines`, only for that file.
 
 The React entrypoint is `packages/preview-app/src/main.tsx`; TSX components under
 `ui/` render the shell, project collection, project/source pages, dialogs, and editor
@@ -576,7 +579,7 @@ language means adding a catalog. No other language ships yet.
   prompts and diagram contents aren't UI text. They're marked `translate="no"`, and each
   is isolated so it keeps its own order in a right-to-left sentence: in a `<bdi>` in
   markup, with `dir="ltr"` for a code or path, and between U+2068 and U+2069
-  (`isolateValue` in `i18n/markup.ts`) in text the browser draws itself: a native `title`,
+  (`isolate()` in `i18n/isolate.ts`) in text the browser draws itself: a native `title`,
   the document title, a `confirm()` prompt or a `<select>`'s option. An option that's only
   a name, such as a tag, uses `dir="auto"` instead. A field that edits a name or other
   text a person writes uses `dir="auto"`, which takes its direction from the text without
@@ -601,17 +604,17 @@ language means adding a catalog. No other language ships yet.
 
 ### What's checked
 
-| Problem                                                                                                                                                                                                                                            | Check                                                                                                        |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Text written directly in JSX, or a string literal in `alt`, `aria-label`, `title`, `placeholder` and similar attributes                                                                                                                            | `npm run lint`, through the shared `.oxlintrc.i18n.json` (`react/jsx-no-literals`)                           |
-| `toLocaleString()`, `toLocaleDateString()`, `toLocaleTimeString()` or an `Intl` formatter called without a locale, with `undefined` or `[]`, or with a hard-coded `en` or `en-US`                                                                  | `npm run lint`, through `.oxlintrc.i18n.json` and `tools/i18n-plugin.mjs` (`wintermuted-i18n/active-locale`) |
-| Physical CSS that doesn't mirror in right-to-left locales, such as `margin-left`, `left`, `text-align: right` or `linear-gradient(to right, ...)`                                                                                                  | `npm run lint`, through Stylelint and `.stylelintrc.i18n.json`, in CSS files and HTML `<style>` blocks       |
-| A `t()` key that isn't in the English catalog, or a locale whose keys, plural forms or `{{variables}}` don't match English                                                                                                                         | `packages/preview-app/test/catalogs.test.mjs`, in `npm run test:i18n`                                        |
-| A preview server error code with no catalog message, or a message that drops the values the server sends                                                                                                                                           | `packages/preview-app/test/server-errors.test.mjs`, in `npm run test:i18n`                                   |
-| A page with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, or sideways scrolling in `en-XA` or `en-Arab`                                                                                                       | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`                                   |
-| A name, code or number that `en-Arab` draws in a different order from how it's written, such as `#C084FC` drawn as `C084FC#`                                                                                                                       | `packages/preview-app/test/pseudo-locale.test.mjs`, through `test/value-order.ts`, in `npm run test:i18n`    |
-| A field that edits a name, code or number and draws what's typed out of order in `en-Arab`, such as `-30` drawn as `30-`, or a name or code field that doesn't follow the page while empty, or a delete confirmation that doesn't isolate the name | `packages/preview-app/test/user-data-direction.test.mjs`, in `npm run test:i18n`                             |
-| A story with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, sideways scrolling or an axe violation in `en-XA` or `en-Arab`                                                                                     | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n`                           |
+| Problem                                                                                                                                                                                                                                                             | Check                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text written directly in JSX, or a string literal in `alt`, `aria-label`, `title`, `placeholder` and similar attributes                                                                                                                                             | `npm run lint`, through the shared `.oxlintrc.i18n.json` (`react/jsx-no-literals`)                                                                                                                      |
+| `toLocaleString()`, `toLocaleDateString()`, `toLocaleTimeString()` or an `Intl` formatter called without a locale, with `undefined` or `[]`, or with a hard-coded `en` or `en-US`                                                                                   | `npm run lint`, through `.oxlintrc.i18n.json` and `tools/i18n-plugin.mjs` (`wintermuted-i18n/active-locale`)                                                                                            |
+| Physical CSS that doesn't mirror in right-to-left locales, such as `margin-left`, `left`, `text-align: right` or `linear-gradient(to right, ...)`                                                                                                                   | `npm run lint`, through Stylelint and `.stylelintrc.i18n.json`, in CSS files and HTML `<style>` blocks                                                                                                  |
+| A `t()` key that isn't in the English catalog, or a locale whose keys, plural forms or `{{variables}}` don't match English                                                                                                                                          | `packages/preview-app/test/catalogs.test.mjs`, in `npm run test:i18n`                                                                                                                                   |
+| A preview server error code with no catalog message, or a message that drops the values the server sends                                                                                                                                                            | `packages/preview-app/test/server-errors.test.mjs`, in `npm run test:i18n`                                                                                                                              |
+| A page with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, sideways scrolling, or a container holding the main content that scrolls sideways or cuts it off, in `en-XA` or `en-Arab`                                            | `packages/preview-app/test/pseudo-locale.test.mjs`, in `npm run test:i18n`                                                                                                                              |
+| A name, code or number that `en-Arab` draws in a different order from how it reads isolated, such as `#C084FC` drawn as `C084FC#`, in the page's text, a `title` or `placeholder`, the document title, or what a text field or select shows                         | `packages/preview-app/test/pseudo-locale.test.mjs`, through `findReorderedValues` in `test/pseudo-locale-page.ts` and `findReorderedFieldValues` in `test/values-that-move.mjs`, in `npm run test:i18n` |
+| A field that edits a name, code or number and draws what's typed out of order in `en-Arab`, such as `-30` drawn as `30-`, or a name or code field that doesn't follow the page while empty, or a delete confirmation that doesn't isolate the name                  | `packages/preview-app/test/user-data-direction.test.mjs`, in `npm run test:i18n`                                                                                                                        |
+| A story with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, sideways scrolling, a container that scrolls sideways or cuts its content off, a value drawn out of order in `en-Arab`, or an axe violation in `en-XA` or `en-Arab` | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n`                                                                                                                      |
 
 The page check opens every page in both pseudo-locales: the landing page, the home and About tabs, a
 project page, the asset editor and a steering source page. It checks them again with the
@@ -630,10 +633,18 @@ Each page and state is checked with names, a collection, a tag and colors that m
 left unless the app isolates them, such as `#1 Fixture Project!` and `#ABC123`
 (`test/values-that-move.mjs`). `en-Arab` marks each interpolated value with invisible tag
 characters (U+E007B and U+E007D) rather than isolating it, so a value the app doesn't isolate
-moves as it would in Arabic. `test/value-order.ts` then fails on any value, in a message or in
-text the app writes itself, that's drawn in a different order from how it's written, in the page's
-text, a `title` or `placeholder`, what a visible text field or select shows, or the document title.
-It skips SVG, which Mermaid lays out itself.
+moves as it would in Arabic. In `en-Arab`, the page check, through corpo's `findReorderedValues`,
+then fails on any value, in a message or in text the app writes itself, that's drawn in a different
+order from how it reads isolated, in the page's text, a `title` or `placeholder`, or the document
+title. It skips SVG, which Mermaid lays out itself. That check doesn't read form fields, so
+`findReorderedFieldValues` in `test/values-that-move.mjs` draws what each visible text field or
+select shows again as page text, in the direction the browser draws it, and checks that too. Two
+tests in `test/user-data-direction.test.mjs` take the isolation off a value and expect each check
+to fail.
+
+The page check also fails a container that holds the main content and scrolls sideways or cuts it
+off with `overflow-x: hidden` or `clip`, in either pseudo-locale. It only logs a strip of tabs or
+tools that scrolls, two-dimensional content such as code or a table, and text an ellipsis cuts off.
 
 The story check opens every story in the static Storybook build in both pseudo-locales, as
 each first renders, and runs the story's axe checks again. Storybook sets the frame's title to the
@@ -641,8 +652,8 @@ story ID, so `packages/storybook/.storybook/preview-head.html` marks that `<titl
 `translate="no"`, which the check skips.
 
 `.oxlintrc.i18n.json`, `tools/i18n-plugin.mjs`, `.stylelintrc.i18n.json`,
-`i18n/pseudo-locale.ts`, `i18n/catalog-check.ts` and `test/pseudo-locale-page.ts` are
-copied unchanged from corpo. Oxfmt skips them; don't edit them here. `.stylelintrc.json`
+`i18n/pseudo-locale.ts`, `i18n/isolate.ts`, `i18n/catalog-check.ts` and
+`test/pseudo-locale-page.ts` are copied unchanged from corpo. Oxfmt skips them; don't edit them here. `.stylelintrc.json`
 extends the shared Stylelint configuration, reads HTML files with `postcss-html` so the
 landing page template's `<style>` is checked too, and skips build output. Tests and their
 fixtures (`*.test.tsx`) may contain literal English and format without a locale.

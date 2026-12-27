@@ -1,5 +1,5 @@
 import i18n from "./i18n/config.js";
-import { isolateValue } from "./i18n/markup.js";
+import { isolate } from "./i18n/isolate.js";
 import { appState } from "./app-state.js";
 import type { Route } from "./app-shell.js";
 import { projectForAsset, projectLabel } from "./project/model.js";
@@ -17,26 +17,24 @@ function pageName(route: Route) {
   if (route.page === "asset") {
     const asset = appState.assetById.get(route.assetId);
     if (!asset) return i18n.t("asset.notFound");
-    const project = isolateValue(projectLabel(projectForAsset(asset)));
-    return i18n.t("app.pageInProject", { name: isolateValue(asset.label), project });
+    const project = isolate(projectLabel(projectForAsset(asset)));
+    return i18n.t("app.pageInProject", { name: isolate(asset.label), project });
   }
   if (route.page === "project") {
     const found =
       appState.projectMetaByName.has(route.projectName) ||
       appState.assetData.some((asset) => projectForAsset(asset) === route.projectName);
-    return found
-      ? isolateValue(projectLabel(route.projectName))
-      : i18n.t("project.header.notFound");
+    return found ? isolate(projectLabel(route.projectName)) : i18n.t("project.header.notFound");
   }
   if (route.page === "source") {
     const source = appState.projectMetaByName
       .get(route.projectName)
       ?.agentSteer?.sources?.find((item) => item.kind === "image" && item.src === route.sourcePath);
     if (!source) return i18n.t("sources.page.notFound");
-    const name = source.title ? isolateValue(source.title) : i18n.t("sources.page.title");
+    const name = source.title ? isolate(source.title) : i18n.t("sources.page.title");
     return i18n.t("app.pageInProject", {
       name,
-      project: isolateValue(projectLabel(route.projectName)),
+      project: isolate(projectLabel(route.projectName)),
     });
   }
   return route.tab === "diagrams" ? i18n.t("app.nav.about") : i18n.t("app.nav.home");

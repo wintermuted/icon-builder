@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
+import { findPseudoLocaleProblems } from "./pseudo-locale-page.ts";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
-import { findReorderedValues } from "./value-order.ts";
-import { collection, serveValuesThatMove, tag, withValuesThatMove } from "./values-that-move.mjs";
+import {
+  collection,
+  findReorderedFieldValues,
+  project,
+  serveValuesThatMove,
+  tag,
+  withValuesThatMove,
+} from "./values-that-move.mjs";
 
 // In en-Arab, each field that edits user data, code or a number has to show what's typed in it as
 // written: a name that starts and ends with punctuation, an SVG ID with a digit after a hyphen, or a
@@ -58,7 +65,7 @@ async function fieldProblems(page, field, value, label) {
   if ((await direction()) !== "rtl") problems.push(`${label}: empty, it doesn't follow the page`);
   await field.fill(value);
   if ((await direction()) !== "ltr") problems.push(`${label}: ${value} doesn't read left to right`);
-  for (const found of await findReorderedValues(page))
+  for (const found of await findReorderedFieldValues(page))
     if (found.in === "value" && found.value === value)
       problems.push(`${label}: ${value} is drawn as ${found.drawn}`);
   await field.fill("");
@@ -98,7 +105,7 @@ async function negativeNumberProblems(page, where) {
   );
   const problems = fields.length ? [] : [`${where}: no number fields`];
   try {
-    for (const found of await findReorderedValues(page)) {
+    for (const found of await findReorderedFieldValues(page)) {
       const field = fields[-31 - Number(found.value)];
       if (found.in === "value" && field)
         problems.push(`${where}, ${field}: ${found.value} is drawn as ${found.drawn}`);
@@ -112,6 +119,59 @@ async function negativeNumberProblems(page, where) {
   return problems;
 }
 
+// The pseudo-locale page checks pass only if the app isolates every value. This shows they can
+// fail: it unwraps each <bdi> and drops each dir="auto" that holds only the project's name, as if
+// the app showed the name bare, and the en-Arab page check then reports the name drawn out of order.
+test("the order check fails the project's name in en-Arab when it isn't isolated", async () => {
+  const { context, page } = await openArab(projectPath, "#project-asset-grid article");
+  try {
+    const unisolated = await page.evaluate((name) => {
+      const bare = (element) =>
+        element.textContent.replace(/[\u{E007B}\u{E007D}\u2068\u2069]/gu, "").trim() === name;
+      const found = [...document.body.querySelectorAll("bdi, [dir=auto]")].filter(bare);
+      for (const element of found) {
+        if (element.localName !== "bdi") {
+          element.removeAttribute("dir");
+          continue;
+        }
+        const span = document.createElement("span");
+        for (const { name, value } of element.attributes) span.setAttribute(name, value);
+        span.append(...element.childNodes);
+        element.replaceWith(span);
+      }
+      return found.length;
+    }, project);
+    assert.ok(unisolated > 0, "the project page shows the project's name isolated");
+    const problems = await findPseudoLocaleProblems(page, { locale: "en-Arab" });
+    const moves = `moves ${JSON.stringify(project)}`;
+    assert.ok(
+      problems.some((problem) => problem.includes(moves)),
+      problems.join("\n"),
+    );
+  } finally {
+    await context.close();
+  }
+});
+
+// The checks here pass only if each field takes its value's direction. This shows they can fail:
+// with the project name field following the page, en-Arab draws the typed name out of order.
+test("the field check fails a name field that follows the page in en-Arab", async () => {
+  const { context, page } = await openArab(projectPath, "#project-asset-grid article");
+  try {
+    await page.locator("#project-rename-button").click();
+    const rename = page.locator("#project-rename-input");
+    await rename.fill(name);
+    await rename.evaluate((field) => (field.dir = "rtl"));
+    const found = await findReorderedFieldValues(page);
+    assert.deepEqual(
+      found.map((item) => [item.in, item.value]),
+      [["value", name]],
+    );
+  } finally {
+    await context.close();
+  }
+});
+
 test("the project page's fields show names as written in en-Arab", async () => {
   const { context, page } = await openArab(projectPath, "#project-asset-grid article");
   try {
@@ -123,7 +183,7 @@ test("the project page's fields show names as written in en-Arab", async () => {
 
     await openCollection(page);
     await page.locator("#project-asset-tag-filter").selectOption(tag);
-    for (const found of await findReorderedValues(page))
+    for (const found of await findReorderedFieldValues(page))
       if (found.in === "value") problems.push(`filter: ${found.value} is drawn as ${found.drawn}`);
     // The filters show the tag and the collection too, so only the fields show what's typed next.
     await page.locator("#project-asset-tag-filter").selectOption("");
@@ -249,7 +309,7 @@ test("the asset editor's number fields show negative numbers as written in en-Ar
       ".asset-layer-attributes:not(.asset-layer-dimensions-list) input[type=number]",
     );
     await rotation.last().fill("-30");
-    for (const found of await findReorderedValues(page))
+    for (const found of await findReorderedFieldValues(page))
       if (found.in === "value" && found.value === "-30")
         problems.push(`rotation: -30 is drawn as ${found.drawn}`);
     assert.deepEqual(problems, []);
