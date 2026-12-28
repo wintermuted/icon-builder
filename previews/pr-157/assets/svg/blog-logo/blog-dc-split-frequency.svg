@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Split Frequency</title>
+  <desc>A vertical null divides the lower signal into two channels beneath a unified upper disc.</desc>
+  <defs><clipPath id="disc"><circle cx="64" cy="64" r="48"/></clipPath></defs>
+  <path fill="#FFFFFF" clip-path="url(#disc)" d="M16 16h96v42H16Zm0 50h42v10H16Zm54 0h42v10H70ZM16 84h42v10H16Zm54 0h42v10H70ZM16 102h42v10H16Zm54 0h42v10H70Z"/>
+</svg>

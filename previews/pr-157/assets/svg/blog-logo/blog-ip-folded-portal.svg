@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Folded Portal</title>
+  <desc>A square spiral turns into a second plane at its outer corner.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="miter" d="M18 108V20h72v68H42V44h24v20M96 26l14 14v68H28"/>
+</svg>

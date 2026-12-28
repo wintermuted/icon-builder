@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Twin Core</title>
+  <desc id="description">Two opposing angular shells surround an isolated diamond core, evoking dual intelligence and a fractured digital boundary.</desc>
+  <g fill="#FFFFFF">
+    <path d="M58 14v24L32 64l26 26v24L8 64Z"/>
+    <path d="M70 14l50 50-50 50V90l26-26-26-26Z"/>
+    <path d="M64 50l14 14-14 14-14-14Z"/>
+  </g>
+</svg>

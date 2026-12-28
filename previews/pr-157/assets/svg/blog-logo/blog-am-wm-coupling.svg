@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">WM Coupling</title>
+  <desc>Mirrored angular letterforms interlock without touching.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="miter" d="M16 54V18l48 40 48-40v36M16 74v36l48-40 48 40V74"/>
+</svg>

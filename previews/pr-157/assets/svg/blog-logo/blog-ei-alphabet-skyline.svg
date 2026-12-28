@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Alphabet Skyline</title>
+  <desc>Eleven bar heights encode wintermuted as alphabet positions, using three units per letter rank.</desc>
+  <path fill="#FFFFFF" d="M12 39h6v69h-6ZM22 81h6v27h-6ZM32 66h6v42h-6ZM42 48h6v60h-6ZM52 93h6v15h-6ZM62 54h6v54h-6ZM72 69h6v39h-6ZM82 45h6v63h-6ZM92 48h6v60h-6ZM102 93h6v15h-6ZM112 96h6v12h-6Z"/>
+</svg>
