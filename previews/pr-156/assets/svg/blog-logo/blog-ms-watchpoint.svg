@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Watchpoint</title>
+  <desc>An angular observer watches above three unequal diagnostic terminals.</desc>
+  <path fill="none" stroke="#FFFFFF" stroke-width="8" d="m12 54 52-30 52 30-52 30ZM40 90v18m24-16v26m24-28v18"/>
+  <path fill="#FFFFFF" d="M58 38h12v32H58Z"/>
+</svg>

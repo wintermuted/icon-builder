@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Cold Asterisk</title>
+  <desc>A six-ray editorial asterisk holds a deliberately silent center.</desc>
+  <defs><mask id="center"><path fill="#FFFFFF" d="M0 0h128v128H0Z"/><circle fill="#000000" cx="64" cy="64" r="13"/></mask></defs>
+  <path fill="none" stroke="#FFFFFF" stroke-width="14" mask="url(#center)" d="M64 16v96M22 40l84 48M22 88l84-48"/>
+</svg>
