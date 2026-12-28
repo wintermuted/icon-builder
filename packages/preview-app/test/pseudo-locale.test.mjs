@@ -433,6 +433,27 @@ for (const locale of locales) {
   });
 }
 
+// A missing page in a language's folder gets that language's 404 page, which the build puts there.
+for (const locale of locales) {
+  test(`404 page is fully localized, fits and passes axe in ${locale}`, async () => {
+    const { context, page } = await openPage();
+    try {
+      await expectPseudoLocalized(page, `../${locale}/404.html`, {
+        locale,
+        ready: () => page.locator("main h1").waitFor(),
+      });
+      // WCAG 2.2 Level AA, per the wintermuted accessibility standard.
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((n) => n.target)}`);
+      assert.deepEqual(found, [], `axe on the ${locale} 404 page`);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 // This build has more than one language, so each landing page links to the others.
 test("the landing pages reach each other from the keyboard and pass the pseudo-locale and axe checks", async () => {
   const { context, page } = await openPage();

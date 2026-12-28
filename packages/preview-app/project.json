@@ -13,6 +13,8 @@
         "{workspaceRoot}/preview/index.html",
         "{workspaceRoot}/preview/styles.css",
         "{workspaceRoot}/site/index.html",
+        "{workspaceRoot}/site/404.html",
+        "{workspaceRoot}/site/public/**/*",
         "{workspaceRoot}/assets/svg/wintermuted-brand/wm-wintermuted-mark.svg",
         { "env": "SITE_URL" }
       ],

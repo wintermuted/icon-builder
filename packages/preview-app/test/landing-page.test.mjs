@@ -3,11 +3,12 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadConfigFromFile } from "vite";
-import { buildLandingPages } from "../src/landing-page.ts";
+import { buildLandingPages, buildNotFoundPages } from "../src/landing-page.ts";
 import { siteUrl, withSiteUrl } from "../src/site-url.ts";
 
 const source = (path) => readFile(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 const template = await source("../../../site/index.html");
+const notFoundTemplate = await source("../../../site/404.html");
 const appPage = await source("../../../preview/index.html");
 const htmlTag = (html) => html.match(/<html\b[^>]*>/)[0];
 const SITE_URL = "https://example.com/icons/";
@@ -63,6 +64,44 @@ test("other builds add a landing page in each pseudo-locale, linked from every p
   ])
     assert.ok(arab.includes(item), item);
   assert.ok(pages[0].html.includes('<a href="./en-XA/" hreflang="en-XA"'));
+});
+
+test("the 404 page, shown at any depth, starts its links at the site root", () => {
+  const pages = buildNotFoundPages({ template: notFoundTemplate, pseudo: false });
+  assert.deepEqual(
+    pages.map(({ language, path }) => [language, path]),
+    [["en", "404.html"]],
+  );
+  const [{ html }] = pages;
+  assert.equal(htmlTag(html), '<html lang="en" dir="ltr">');
+  assert.match(html, /<title>Page not found \| Icon Builder<\/title>/);
+  assert.match(html, /<h1>Page not found<\/h1>/);
+  // Without the site's address, the root is the domain's.
+  assert.match(html, /<a class="primary" href="\/">Go to the home page<\/a>/);
+  assert.match(html, /<a href="\/preview\/">Open Icon Builder<\/a>/);
+  assert.ok(html.includes('href="/assets/svg/wintermuted-brand/wm-wintermuted-mark.svg"'));
+  assert.doesNotMatch(html, /\{\{|\b(?:href|src)="\.|rel="canonical"|og:url/);
+});
+
+test("other builds add a 404 page in each pseudo-locale's folder, linking in that language", () => {
+  const pages = buildNotFoundPages({ template: notFoundTemplate, pseudo: true, siteUrl: SITE_URL });
+  assert.deepEqual(
+    pages.map(({ language, path }) => [language, path]),
+    [
+      ["en", "404.html"],
+      ["en-XA", "en-XA/404.html"],
+      ["en-Arab", "en-Arab/404.html"],
+    ],
+  );
+  assert.match(pages[0].html, /<a class="primary" href="\/icons\/">/);
+  const arab = pages[2].html;
+  assert.equal(htmlTag(arab), '<html lang="en-Arab" dir="rtl">');
+  assert.match(arab, /<a class="primary" href="\/icons\/en-Arab\/">/);
+  assert.match(arab, /<a href="\/icons\/preview\/\?lng=en-Arab">/);
+  assert.ok(
+    arab.includes('src="/icons/assets/svg/wm-assets-workflows/wm-assets-workflows-icon.svg"'),
+  );
+  assert.doesNotMatch(arab, /\{\{|Page not found|Open Icon Builder/);
 });
 
 test("a template placeholder that isn't a value or a catalog message stops the build", () => {
@@ -126,7 +165,7 @@ test("the build works at a domain's root or under a path, with links from SITE_U
   assert.equal(unset.base, "./");
   assert.deepEqual(
     unset.landing.map(([fileName]) => fileName),
-    ["index.html"],
+    ["index.html", "404.html"],
   );
   for (const page of [unset.landing[0][1], unset.app]) {
     assert.doesNotMatch(page, ADDRESS_LINKS);
@@ -149,6 +188,8 @@ test("the build works at a domain's root or under a path, with links from SITE_U
     assert.ok(landing.includes(`<link rel="alternate" hreflang="en" href="${address}" />`));
     assert.ok(landing.includes(`<link rel="alternate" hreflang="x-default" href="${address}" />`));
     assert.match(landing, /<a class="primary" href="\.\/preview\/">/);
+    const notFound = new Map(built.landing).get("404.html");
+    assert.ok(notFound.includes(`<a href="${new URL(address).pathname}preview/">`), setting);
   }
 });
 
