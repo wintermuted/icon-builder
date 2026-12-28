@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Quorum</title>
-  <desc>Three active participants retain a shared center while a fourth remains disconnected.</desc>
-  <path fill="none" stroke="#FFFFFF" stroke-width="7" d="m24 30 40 30 40-30M64 60v44M54 72 40 86M12 92h20v20H12Z"/>
-  <path fill="#FFFFFF" d="M14 20h20v20H14Zm80 0h20v20H94ZM54 98h20v20H54Zm10-52 14 14-14 14-14-14Z"/>
-</svg>

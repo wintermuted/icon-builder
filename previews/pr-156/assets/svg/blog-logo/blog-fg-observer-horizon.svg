@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Observer Horizon</title>
-  <desc>An observing eye also contains a sunrise and a flat horizon within its transparent lens.</desc>
-  <path fill="#FFFFFF" fill-rule="evenodd" d="M12 64Q64 12 116 64 64 116 12 64Zm16 0q36-34 72 0-36 34-72 0Z"/>
-  <path fill="#FFFFFF" d="M46 64a18 18 0 0 1 36 0ZM28 64h72v6H28Z"/>
-</svg>
