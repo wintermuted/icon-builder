@@ -113,6 +113,10 @@ jobs:
   # Builds the Pages site, which the `site` job completes with the WCAG checks badge.
   build:
     runs-on: ubuntu-latest
+    # pages: read lets configure-pages read the site's address from the Pages settings.
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -129,8 +133,16 @@ jobs:
       - name: Verify compiler toolchain
         run: npm run test:toolchain
 
+      # Reads the site's address from the repository's Pages settings, so the build follows a
+      # custom domain or a new address without a code change.
+      - name: Read the site's address
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Build every project
         run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
 
       - name: Build spec index
         run: npm run build:specs
@@ -152,6 +164,7 @@ jobs:
         run: node --test scripts/node/site-metadata.test.mjs
         env:
           SITE_DIR: _site
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
 
       - name: Generate browser bundle size badge
         run: node scripts/node/browser-bundle-size.mjs dist/preview-app _site/badges/browser-size.json
@@ -455,14 +468,17 @@ jobs:
 
       - name: Deploy to GitHub Pages
         if: steps.current.outputs.current == 'true'
+        id: deployment
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Health check
         if: steps.current.outputs.current == 'true'
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          base="${PAGE_URL%/}"
           for path in "" preview/ storybook/ storybook/iframe.html storybook/index.json badges/accessibility.json; do
             url="$base/$path"
             echo "Health check URL: $url"

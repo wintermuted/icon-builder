@@ -80,8 +80,16 @@ jobs:
       - name: Typecheck with TypeScript 7
         run: npm run typecheck
 
+      # Reads the site's address from the repository's Pages settings. The preview's pages name the
+      # site's address as their canonical URL, as production's do, and its links are built from it.
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Build packages with the TypeScript 6 API
         run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
 
       - name: Build spec index
         run: npm run build:specs
@@ -103,6 +111,7 @@ jobs:
         run: node --test scripts/node/site-metadata.test.mjs
         env:
           SITE_DIR: _site
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
 
       - name: Generate browser bundle size badge
         run: node scripts/node/browser-bundle-size.mjs dist/preview-app _site/badges/browser-size.json
@@ -164,9 +173,11 @@ jobs:
       - name: Post PR preview comment
         if: github.event_name == 'pull_request'
         uses: actions/github-script@v7
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
         with:
           script: |
-            const base = 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}';
+            const base = process.env.SITE_URL.replace(/\/$/, '');
             const previewUrl = `${base}/previews/pr-${{ github.event.pull_request.number }}/preview/`;
             const storybookUrl = `${base}/previews/pr-${{ github.event.pull_request.number }}/storybook/`;
             const sha = '${{ github.sha }}'.substring(0, 7);
@@ -179,9 +190,6 @@ jobs:
               repo: context.repo.repo,
               body,
             });
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -222,8 +230,10 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Health check
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
-          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/previews/pr-${{ github.event.pull_request.number }}"
+          base="${SITE_URL%/}/previews/pr-${{ github.event.pull_request.number }}"
           for path in "" preview/ storybook/ storybook/iframe.html storybook/index.json; do
             url="$base/$path"
             echo "Health check URL: $url"
@@ -246,11 +256,11 @@ jobs:
       - name: Check the removed previews are gone
         if: steps.publish.outputs.removed != ''
         env:
-          PREVIEWS_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/previews
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
           REMOVED: ${{ steps.publish.outputs.removed }}
         run: |
           for name in $REMOVED; do
-            url="$PREVIEWS_URL/$name/preview/?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            url="${SITE_URL%/}/previews/$name/preview/?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
             for i in 1 2 3 4 5 6; do
               status=$(curl -s -o /dev/null -w "%{http_code}" "$url")
               echo "$url: attempt $i: HTTP $status"
@@ -266,6 +276,8 @@ jobs:
       - name: Mark PR deployment success
         if: github.event_name == 'pull_request' && success()
         uses: actions/github-script@v7
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
         with:
           script: |
             const deploymentId = Number('${{ steps.create_deployment.outputs.deployment_id }}');
@@ -274,7 +286,7 @@ jobs:
               return;
             }
 
-            const previewUrl = 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/previews/pr-${{ github.event.pull_request.number }}/preview/';
+            const previewUrl = `${process.env.SITE_URL.replace(/\/$/, '')}/previews/pr-${{ github.event.pull_request.number }}/preview/`;
             const runUrl = 'https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}';
 
             await github.rest.repos.createDeploymentStatus({

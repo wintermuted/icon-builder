@@ -15,7 +15,7 @@ const types = {
 };
 
 /**
- * Serves the static Storybook build under a path prefix, as GitHub Pages does, and resolves to its
+ * Serves the static Storybook build under a path prefix, as a static host does, and resolves to its
  * base URL, which ends in the prefix, and a `close` function.
  */
 export async function serveStorybook(prefix) {

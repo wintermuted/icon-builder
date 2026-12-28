@@ -14,7 +14,8 @@ const meta = {
         external: true,
       },
       {
-        href: "https://wintermuted.github.io/icon-builder/preview/",
+        // Storybook is published next to the app, so this opens the app on whatever host serves it.
+        href: "../preview/",
         label: sampleText("Asset preview"),
         external: true,
       },
