@@ -1,25 +1,17 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
 import { newSpacedPhoneContext } from "./phone-context.mjs";
-import { buildLandingPages, buildNotFoundPages } from "../src/landing-page.ts";
-import { siteUrl } from "../src/site-url.ts";
+import { routeSitePages } from "./site-pages.mjs";
 
 // WCAG 2.2 Level AA, per the wintermuted accessibility standard.
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const file = (path) => fileURLToPath(new URL(path, import.meta.url));
 // Serves the pinned Mermaid build instead of the CDN copy so diagrams render offline.
 const mermaid = file("../../../node_modules/mermaid/dist/mermaid.min.js");
-// The English landing page as a production build renders it from site/index.html and the catalog.
-const landingPage = buildLandingPages({
-  template: await readFile(file("../../../site/index.html"), "utf8"),
-  pseudo: false,
-}).find(({ path }) => path === "index.html").html;
-const notFoundTemplate = await readFile(file("../../../site/404.html"), "utf8");
 const projectHash = "project/Fixture%20Project";
 const pages = [
   { name: "home", path: "/preview/index.html#logos", ready: "#new-project-btn" },
@@ -255,21 +247,7 @@ async function openPage(page, { path, ready, open }, query) {
   await page.route("https://cdn.jsdelivr.net/**", (route) =>
     route.fulfill({ path: mermaid, contentType: "text/javascript" }),
   );
-  const prefix = new URL(server.url).pathname.replace(/\/$/, "");
-  await page.route(
-    (url) => url.pathname === `${prefix}/index.html`,
-    (route) => route.fulfill({ body: landingPage, contentType: "text/html" }),
-  );
-  // The English 404 page, with its links starting at the test server's root, and its status.
-  const [notFound] = buildNotFoundPages({
-    template: notFoundTemplate,
-    pseudo: false,
-    siteUrl: siteUrl(server.url),
-  });
-  await page.route(
-    (url) => url.pathname === `${prefix}/404.html`,
-    (route) => route.fulfill({ status: 404, body: notFound.html, contentType: "text/html" }),
-  );
+  await routeSitePages(page, server.url);
   const [pathname, hash = ""] = path.split("#");
   await page.goto(`${server.url}${pathname}?${query}${hash ? `#${hash}` : ""}`, {
     waitUntil: "domcontentloaded",
