@@ -19,7 +19,9 @@ after(async () => {
   await browser?.close();
 });
 
-for (const prefix of ["/icon-builder/storybook/", "/icon-builder/previews/pr-42/storybook/"]) {
+// A site at a domain's root, and a pull request's preview of a site served under a path.
+const prefixes = ["/storybook/", "/icons/previews/pr-42/storybook/"];
+for (const prefix of prefixes) {
   test(`static Storybook renders at ${prefix}`, async () => {
     const site = await serveStorybook(prefix);
     const context = await browser.newContext();
@@ -61,8 +63,8 @@ for (const prefix of ["/icon-builder/storybook/", "/icon-builder/previews/pr-42/
         accessibilityFailures.push(
           ...(await storyAccessibilityFailures(page, entry.id, "light theme")),
         );
-        // Check the dark theme once, at the production path.
-        if (prefix === "/icon-builder/storybook/") {
+        // Check the dark theme once, at the domain's root.
+        if (prefix === prefixes[0]) {
           await page.goto(`${base}iframe.html?id=${entry.id}&viewMode=story&globals=theme:dark`);
           await page.locator("html[data-theme=dark] #storybook-root > *").first().waitFor();
           accessibilityFailures.push(

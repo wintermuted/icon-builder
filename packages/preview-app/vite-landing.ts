@@ -13,9 +13,11 @@ import { buildLandingPages } from "./src/landing-page.ts";
  *
  * @param root - The repository root.
  * @param mode - The Vite mode the build runs in.
+ * @param siteUrl - The site's address, from `siteUrl()` in `src/site-url.ts`, for the pages'
+ *   canonical, `og:url` and `hreflang` links, or `undefined` to leave those links out.
  * @returns The plugin.
  */
-export function landingPages(root: string, mode: string): Plugin {
+export function landingPages(root: string, mode: string, siteUrl: string | undefined): Plugin {
   const template = resolve(root, "site/index.html");
   return {
     name: "landing-pages",
@@ -25,6 +27,7 @@ export function landingPages(root: string, mode: string): Plugin {
       const pages = buildLandingPages({
         template: await readFile(template, "utf8"),
         pseudo: mode !== "production",
+        siteUrl,
       });
       for (const page of pages)
         this.emitFile({ type: "asset", fileName: page.path, source: page.html });

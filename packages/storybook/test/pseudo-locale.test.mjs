@@ -14,7 +14,7 @@ let browser;
 let site;
 before(async () => {
   await readFile(resolve(storybookRoot, "index.html"));
-  site = await serveStorybook("/icon-builder/storybook/");
+  site = await serveStorybook("/storybook/");
   browser = await chromium.launch();
 });
 after(async () => {

@@ -404,11 +404,38 @@ its asset and data URLs resolve one level below the site root. The app's build
 writes the landing page from the template `site/index.html` and the catalog (see
 [Internationalization](#internationalization)), so `dist/preview-app/` holds the
 whole site root. Both pages carry the same title, description, Open Graph and
-Twitter card tags, and the canonical URL `https://wintermuted.github.io/icon-builder/`.
+Twitter card tags, and the same canonical URL, the site's address (see
+[Site address](#site-address)).
 CI's build job runs `scripts/node/site-metadata.test.mjs` against the assembled
-site, so `main` deploys only a site that passes it, and the preview workflow runs
-it again before publishing a pull request's preview. Without `SITE_DIR`, it
-renders the landing page from the template and the catalog and checks that.
+site, with `SITE_DIR` and the `SITE_URL` it was built for, so `main` deploys
+only a site that passes it, and the preview workflow runs it again before
+publishing a pull request's preview. Without `SITE_DIR`, it renders both pages
+from their templates and the catalog, for `SITE_URL` or an example address, and
+checks those.
+
+### Site address
+
+The build works at a domain's root or under any path, because the site's files
+link to each other with relative URLs. Only the canonical, `og:url` and
+`hreflang` links need the site's address. They take it from one setting,
+`SITE_URL`, through `packages/preview-app/src/site-url.ts`, and the pages name
+no host themselves: `site/index.html` writes it as `{{url}}` and
+`preview/index.html` as `{{siteUrl}}`. For example,
+`SITE_URL=https://example.com/icons/ npm run build` gives both pages the canonical
+URL `https://example.com/icons/`. A build without `SITE_URL`, as in development
+and the tests, leaves those links out, and a `SITE_URL` that isn't an `http` or
+`https` address without a query or fragment stops the build. Nx keys the cached
+app build on `SITE_URL`. Any other absolute URL the site adds, such as
+`og:image` or a sitemap, should come from `SITE_URL` too.
+
+CI reads the address from the repository's Pages settings with
+`actions/configure-pages` and builds with its `base_url`, so a custom domain or a
+new address needs no code change. The deploy's health check uses the
+`page_url` that `actions/deploy-pages` returns, and the preview and cleanup
+workflows build each preview's URL from `base_url`.
+
+The app page loads Mermaid from `cdn.jsdelivr.net`, so a host that sends a
+Content-Security-Policy must allow scripts from it.
 
 ### Storybook publishing
 
@@ -426,8 +453,8 @@ alongside the app at `/icon-builder/preview/`. PR deployments include both at
 `/icon-builder/previews/pr-<number>/preview/` and
 `/icon-builder/previews/pr-<number>/storybook/`; preview comments link to both.
 CI's build job stages `dist/storybook/` into the same site as the app, and the
-deploy health-checks both surfaces. CI's storybook job renders the catalog at
-production and nested PR prefixes, including all 73 stories, 32 generated Docs
+deploy health-checks both surfaces. CI's storybook job renders the catalog at a
+domain's root and under a nested PR path, including all 73 stories, 32 generated Docs
 pages, and interactive checks for the extracted controls and layout primitives,
 and `main` deploys only once it passes; the preview workflow checks a pull
 request's staged copy again before publishing it.
@@ -439,7 +466,7 @@ also remove the preview of any other PR that isn't open, with
 cancelled doesn't stay published; both check that the removed previews return 404.
 
 Vite uses relative asset URLs and an isolated Storybook configuration, so the
-same static catalog works at production and nested PR paths. Add stories under
+same static catalog works at a domain's root and under any path. Add stories under
 `packages/storybook/src/`; source output stays ignored under `dist/`.
 
 ### Dependency and Compiler Upgrades

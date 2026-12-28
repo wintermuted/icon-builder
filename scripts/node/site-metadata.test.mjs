@@ -6,12 +6,18 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { buildLandingPages } from "../../packages/preview-app/src/landing-page.ts";
 import { resources, sourceLanguage } from "../../packages/preview-app/src/i18n/resources.ts";
+import { siteUrl, withSiteUrl } from "../../packages/preview-app/src/site-url.ts";
 
-// Checks the Pages root and the app share the product copy and one canonical URL.
-// Set SITE_DIR to the assembled Pages site to check the deployed files. Without it, the root page
-// is rendered from site/index.html and the catalog the way a production build renders it.
+// Checks the Pages root and the app share the product copy and one canonical URL, the site's
+// address. Set SITE_DIR to the assembled Pages site to check the deployed files, and SITE_URL to
+// the address it was built for, as CI does. Without SITE_DIR, the pages are rendered from
+// site/index.html, preview/index.html and the catalog the way a production build renders them, for
+// SITE_URL or, when it isn't set, an example address.
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const siteDir = process.env.SITE_DIR && resolve(process.env.SITE_DIR);
+const CANONICAL =
+  siteUrl(process.env.SITE_URL) ?? (siteDir ? undefined : "https://example.com/icons/");
+if (!CANONICAL) throw new Error("Set SITE_URL to the address the site in SITE_DIR was built for.");
 const pages = {
   root: async () =>
     siteDir
@@ -19,15 +25,18 @@ const pages = {
       : buildLandingPages({
           template: await readFile(resolve(repo, "site/index.html"), "utf8"),
           pseudo: false,
+          siteUrl: CANONICAL,
         }).find(({ language }) => language === sourceLanguage).html,
-  app: () => readFile(resolve(siteDir ?? repo, "preview/index.html"), "utf8"),
+  app: async () =>
+    siteDir
+      ? readFile(resolve(siteDir, "preview/index.html"), "utf8")
+      : withSiteUrl(await readFile(resolve(repo, "preview/index.html"), "utf8"), CANONICAL),
 };
 const pseudoLocales = ["en-XA", "en-Arab"];
 
 const TITLE = "Icon Builder | Review SVG icons like code";
 const DESCRIPTION =
   "Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark screenshots for review.";
-const CANONICAL = "https://wintermuted.github.io/icon-builder/";
 
 function attributes(tag) {
   return Object.fromEntries(

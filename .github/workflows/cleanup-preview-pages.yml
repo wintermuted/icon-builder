@@ -31,11 +31,15 @@ jobs:
     # Longer than deploy-pages' own 10-minute wait for the deployment.
     timeout-minutes: 20
     env:
-      PREVIEWS_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/previews
       PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      # Reads the site's address from the repository's Pages settings, where the previews are.
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -51,7 +55,9 @@ jobs:
         id: remove
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
+          PREVIEWS_URL="${SITE_URL%/}/previews"
           if ! git ls-remote --exit-code --heads origin gh-pages > /dev/null 2>&1; then
             echo "gh-pages does not exist; nothing to clean."
             exit 0
@@ -88,10 +94,6 @@ jobs:
           fi
           echo "deploy=true" >> "$GITHUB_OUTPUT"
           echo "previews=$removed" >> "$GITHUB_OUTPUT"
-
-      - name: Configure Pages
-        if: steps.remove.outputs.deploy == 'true'
-        uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         if: steps.remove.outputs.deploy == 'true'
@@ -138,9 +140,10 @@ jobs:
         if: steps.remove.outputs.deploy == 'true'
         env:
           REMOVED: ${{ steps.remove.outputs.previews }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           for name in $REMOVED; do
-            url="$PREVIEWS_URL/$name/preview/?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            url="${SITE_URL%/}/previews/$name/preview/?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
             for i in 1 2 3 4 5 6; do
               status=$(curl -s -o /dev/null -w "%{http_code}" "$url")
               echo "$url: attempt $i: HTTP $status"

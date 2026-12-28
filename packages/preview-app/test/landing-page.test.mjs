@@ -2,13 +2,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { SITE_URL, buildLandingPages } from "../src/landing-page.ts";
+import { loadConfigFromFile } from "vite";
+import { buildLandingPages } from "../src/landing-page.ts";
+import { siteUrl, withSiteUrl } from "../src/site-url.ts";
 
-const template = await readFile(
-  fileURLToPath(new URL("../../../site/index.html", import.meta.url)),
-  "utf8",
-);
+const source = (path) => readFile(fileURLToPath(new URL(path, import.meta.url)), "utf8");
+const template = await source("../../../site/index.html");
+const appPage = await source("../../../preview/index.html");
 const htmlTag = (html) => html.match(/<html\b[^>]*>/)[0];
+const SITE_URL = "https://example.com/icons/";
+// The links that need the site's address, which a build without it leaves out.
+const ADDRESS_LINKS = /rel="canonical"|og:url|rel="alternate"/;
 
 test("a production build makes only the source-language landing page", () => {
   const pages = buildLandingPages({ template, pseudo: false });
@@ -21,10 +25,12 @@ test("a production build makes only the source-language landing page", () => {
   assert.match(html, /<a class="primary" href="\.\/preview\/">Open Icon Builder<\/a>/);
   // With only one language, there's nothing to switch to.
   assert.doesNotMatch(html, /\{\{|en-XA|en-Arab|<nav/);
+  // Without the site's address, there's nothing to make the canonical or hreflang links from.
+  assert.doesNotMatch(html, ADDRESS_LINKS);
 });
 
 test("other builds add a landing page in each pseudo-locale, linked from every page", () => {
-  const pages = buildLandingPages({ template, pseudo: true });
+  const pages = buildLandingPages({ template, pseudo: true, siteUrl: SITE_URL });
   assert.deepEqual(
     pages.map(({ language, path }) => [language, path]),
     [
@@ -73,5 +79,89 @@ test("a template placeholder that isn't a value or a catalog message stops the b
   assert.throws(
     () => render("{{t:landing.footer.project}}"),
     /landing\.footer\.project has <0>, but the template gives no element for it/,
+  );
+});
+
+test("the pages name no host; the build fills in the site's address", () => {
+  for (const page of [template, appPage]) {
+    assert.doesNotMatch(page, /github\.io|wintermuted\.github/);
+    assert.match(page, /<link rel="canonical" href="\{\{(url|siteUrl)\}\}" \/>/);
+    assert.match(page, /<meta property="og:url" content="\{\{(url|siteUrl)\}\}" \/>/);
+  }
+});
+
+/**
+ * Loads the app's real Vite config with SITE_URL set to `setting`, or unset, and returns the base,
+ * the landing page it builds and the app page it serves.
+ */
+async function buildWith(setting) {
+  const saved = process.env.SITE_URL;
+  if (setting === undefined) delete process.env.SITE_URL;
+  else process.env.SITE_URL = setting;
+  try {
+    const { config } = await loadConfigFromFile(
+      { command: "build", mode: "production" },
+      fileURLToPath(new URL("../vite.config.ts", import.meta.url)),
+    );
+    const plugins = config.plugins.flat(Infinity);
+    const plugin = (name) => plugins.find((candidate) => candidate?.name === name);
+    const files = [];
+    await plugin("landing-pages").generateBundle.call({
+      addWatchFile() {},
+      emitFile: (file) => files.push(file),
+    });
+    return {
+      base: config.base,
+      landing: files.map(({ fileName, source }) => [fileName, source]),
+      app: plugin("app-page-site-url").transformIndexHtml.handler(appPage),
+    };
+  } finally {
+    if (saved === undefined) delete process.env.SITE_URL;
+    else process.env.SITE_URL = saved;
+  }
+}
+
+test("the build works at a domain's root or under a path, with links from SITE_URL alone", async () => {
+  const unset = await buildWith(undefined);
+  assert.equal(unset.base, "./");
+  assert.deepEqual(
+    unset.landing.map(([fileName]) => fileName),
+    ["index.html"],
+  );
+  for (const page of [unset.landing[0][1], unset.app]) {
+    assert.doesNotMatch(page, ADDRESS_LINKS);
+    assert.doesNotMatch(page, /\{\{|github\.io/);
+  }
+
+  for (const [setting, address] of [
+    ["https://icons.example", "https://icons.example/"],
+    ["https://example.com/icons", "https://example.com/icons/"],
+  ]) {
+    const built = await buildWith(setting);
+    // URLs between the site's files are relative, so neither address changes them.
+    assert.equal(built.base, "./");
+    const [[, landing]] = built.landing;
+    for (const page of [landing, built.app]) {
+      assert.ok(page.includes(`<link rel="canonical" href="${address}" />`), setting);
+      assert.ok(page.includes(`<meta property="og:url" content="${address}" />`), setting);
+      assert.doesNotMatch(page, /\{\{|github\.io/);
+    }
+    assert.ok(landing.includes(`<link rel="alternate" hreflang="en" href="${address}" />`));
+    assert.ok(landing.includes(`<link rel="alternate" hreflang="x-default" href="${address}" />`));
+    assert.match(landing, /<a class="primary" href="\.\/preview\/">/);
+  }
+});
+
+test("a SITE_URL that isn't an http or https address without a query stops the build", async () => {
+  assert.equal(siteUrl(" "), undefined);
+  assert.equal(siteUrl("http://localhost:4178/site"), "http://localhost:4178/site/");
+  assert.throws(() => siteUrl("example.com/icons"), /must be an absolute URL/);
+  assert.throws(() => siteUrl("ftp://example.com/icons/"), /must be an http or https URL/);
+  assert.throws(() => siteUrl("https://example.com/icons/?v=1"), /can't have a query or fragment/);
+  assert.throws(() => siteUrl("https://example.com/icons/#top"), /can't have a query or fragment/);
+  await assert.rejects(buildWith("example.com/icons"), /must be an absolute URL/);
+  assert.throws(
+    () => withSiteUrl('<meta\n  content="{{siteUrl}}"\n/>\n', undefined),
+    /must be in a tag on a line of its own/,
   );
 });
