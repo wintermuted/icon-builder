@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { buildLandingPages } from "./src/landing-page.ts";
+import { buildLandingPages, buildNotFoundPages } from "./src/landing-page.ts";
 
 /**
- * Creates the Vite plugin that builds the Pages landing page from `site/index.html` and the
- * catalog, one page per language, next to the app in the build output.
+ * Creates the Vite plugin that builds the site's landing page and 404 page from `site/index.html`,
+ * `site/404.html` and the catalog, one of each per language, next to the app in the build output.
  *
  * Production builds get only the languages the app ships. Other modes, such as the `--mode e2e`
  * build the pseudo-locale page check runs against, also get `en-XA/` and `en-Arab/`, matching the
@@ -13,22 +13,25 @@ import { buildLandingPages } from "./src/landing-page.ts";
  *
  * @param root - The repository root.
  * @param mode - The Vite mode the build runs in.
- * @param siteUrl - The site's address, from `siteUrl()` in `src/site-url.ts`, for the pages'
- *   canonical, `og:url` and `hreflang` links, or `undefined` to leave those links out.
+ * @param siteUrl - The site's address, from `siteUrl()` in `src/site-url.ts`, for the landing pages'
+ *   canonical, `og:url` and `hreflang` links and the 404 pages' links, or `undefined` to leave the
+ *   landing pages' links out and start the 404 pages' links at `/`.
  * @returns The plugin.
  */
 export function landingPages(root: string, mode: string, siteUrl: string | undefined): Plugin {
-  const template = resolve(root, "site/index.html");
+  const landing = resolve(root, "site/index.html");
+  const notFound = resolve(root, "site/404.html");
   return {
     name: "landing-pages",
     apply: "build",
     async generateBundle() {
-      this.addWatchFile(template);
-      const pages = buildLandingPages({
-        template: await readFile(template, "utf8"),
-        pseudo: mode !== "production",
-        siteUrl,
-      });
+      this.addWatchFile(landing);
+      this.addWatchFile(notFound);
+      const pseudo = mode !== "production";
+      const pages = [
+        ...buildLandingPages({ template: await readFile(landing, "utf8"), pseudo, siteUrl }),
+        ...buildNotFoundPages({ template: await readFile(notFound, "utf8"), pseudo, siteUrl }),
+      ];
       for (const page of pages)
         this.emitFile({ type: "asset", fileName: page.path, source: page.html });
     },

@@ -1,0 +1,35 @@
+// Cloudflare Worker configuration for a wintermuted app, from corpo's hosting template.
+// It follows ADR 0007 and the move runbook:
+// https://github.com/wintermuted/corpo/blob/main/hosting/README.md
+// Copy it to the repository root, replace <repo> with the repository's name, and set the
+// two values marked "Set per app". Wrangler 4.135.0 or later reads this file.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The Worker's name. Workers Builds' project name must match it.
+  "name": "icon-builder",
+  // The day you copy this file. Static assets don't depend on it, but Wrangler requires one.
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    // Set per app: the build's output folder, such as "./dist" or "./dist/apps/<app>".
+    // icon-builder's site is _site, as CI assembles it: the app's build (the landing pages, the
+    // 404 pages and preview/), Storybook (storybook/), the SVGs, the manifest, the spec index and
+    // the badges (badges/). See the build and site jobs in .github/workflows/code-quality.yml.
+    "directory": "./_site",
+    // Set per app:
+    // - "single-page-application" for apps with path routes (game-of-life, inventory,
+    //   overworld and sub-killer): unknown pages get index.html with a 200, and the
+    //   app's router shows its not-found view.
+    // - "404-page" for the others: unknown pages get the nearest 404.html with a 404.
+    "not_found_handling": "404-page",
+    // Cloudflare's default: /play serves play.html, and /play.html redirects to /play.
+    "html_handling": "auto-trailing-slash",
+  },
+  // Production is served only at the app's subdomain of jnyeholt.io.
+  "routes": [{ "pattern": "icon-builder.jnyeholt.io", "custom_domain": true }],
+  "workers_dev": false,
+  // Pull request previews are served only on workers.dev, at
+  // <branch>-icon-builder.wintermuted.workers.dev. Never add a jnyeholt.io preview domain.
+  "preview_urls": true,
+  // Worker Previews need this block. A static app has no variables or bindings, so it's empty.
+  "previews": {},
+}

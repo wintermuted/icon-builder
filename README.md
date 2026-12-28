@@ -42,7 +42,9 @@ packages/preview-server/ TypeScript preview HTTP server
 packages/workflows/  TypeScript workflow CLIs and shared paths
 packages/image-generation/ TypeScript CLI around deterministic Pillow generators
 preview/             Static browser output and preview assets
-site/                Pages landing page template; the build fills it in from the catalog
+site/                Landing and 404 page templates; the build fills them in from the catalog
+site/public/         Files the build copies to the site root unchanged, such as _headers
+wrangler.jsonc       Cloudflare Workers config for the site's planned host
 scripts/node/        CLI compatibility entrypoints for package workflows/server
 scripts/python/      Python compatibility entrypoints for image generation
 outputs/png/         Generated PNG assets (git-ignored except .gitkeep)
@@ -413,6 +415,12 @@ publishing a pull request's preview. Without `SITE_DIR`, it renders both pages
 from their templates and the catalog, for `SITE_URL` or an example address, and
 checks those.
 
+The build also writes a 404 page from `site/404.html`: `404.html` at the site
+root, and in each other language's folder. A host shows it at the missing page's
+own address, at any depth, so its links start at the site root, the path of
+`SITE_URL`, or `/` without it. The site metadata test checks that they do and,
+with `SITE_DIR`, that they lead to files in the site.
+
 ### Site address
 
 The build works at a domain's root or under any path, because the site's files
@@ -436,6 +444,18 @@ workflows build each preview's URL from `base_url`.
 
 The app page loads Mermaid from `cdn.jsdelivr.net`, so a host that sends a
 Content-Security-Policy must allow scripts from it.
+
+### Cloudflare
+
+The site is moving to Cloudflare Workers at `icon-builder.jnyeholt.io` (#155),
+following corpo's hosting template and ADR 0007. Nothing deploys there yet.
+`wrangler.jsonc` serves `_site`, the whole site as CI's build and site jobs
+assemble it, and answers a missing page with the nearest `404.html` and a 404
+status. `site/public/_headers` sets the security headers, and lets
+wintermuted-ui's Storybook frame `/storybook/` and read its story index. Its
+Content-Security-Policy doesn't restrict scripts, so Mermaid still loads. To try
+it, assemble `_site` as CI does and run `npx wrangler dev`, which needs no
+Cloudflare account.
 
 ### Storybook publishing
 
@@ -577,7 +597,8 @@ language means adding a catalog. No other language ships yet.
   production while only English ships, there are no language links. Production
   builds write only the languages the app ships; other builds, such as the `--mode e2e`
   bundle the page check runs against, also write `en-XA/` and `en-Arab/`. A placeholder or
-  key the catalog doesn't have fails the build.
+  key the catalog doesn't have fails the build. `site/404.html` works the same way, with its
+  text in `landing.notFound` and one `404.html` per language, without language links.
 - **Messages.** Use interpolation (`"Back to {{name}}"`), never concatenation, and
   plural keys (`_one`, `_other`) with `count`. React code calls `t()` from
   `useTranslation()`; the editor's DOM modules call `i18n.t()`. Code inside a sentence,
@@ -643,8 +664,8 @@ language means adding a catalog. No other language ships yet.
 | A field that edits a name, code or number and draws what's typed out of order in `en-Arab`, such as `-30` drawn as `30-`, or a name or code field that doesn't follow the page while empty, or a delete confirmation that doesn't isolate the name                  | `packages/preview-app/test/user-data-direction.test.mjs`, in `npm run test:i18n`                                                                                                                        |
 | A story with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, sideways scrolling, a container that scrolls sideways or cuts its content off, a value drawn out of order in `en-Arab`, or an axe violation in `en-XA` or `en-Arab` | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n`                                                                                                                      |
 
-The page check opens every page in both pseudo-locales: the landing page, the home and About tabs, a
-project page, the asset editor and a steering source page. It checks them again with the
+The page check opens every page in both pseudo-locales: the landing and 404 pages, the home and About
+tabs, a project page, the asset editor and a steering source page. It checks them again with the
 New Project and Organize dialogs open, a project color's tooltip, the canvas tooltip,
 shape edit mode, the element editor, a color highlight, and the toasts for adding and
 combining elements. It runs against a minified `vite build --mode e2e` bundle in

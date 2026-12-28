@@ -4,7 +4,10 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { buildLandingPages } from "../../packages/preview-app/src/landing-page.ts";
+import {
+  buildLandingPages,
+  buildNotFoundPages,
+} from "../../packages/preview-app/src/landing-page.ts";
 import { resources, sourceLanguage } from "../../packages/preview-app/src/i18n/resources.ts";
 import { siteUrl, withSiteUrl } from "../../packages/preview-app/src/site-url.ts";
 
@@ -93,6 +96,29 @@ test("root page relative links resolve inside the assembled site", { skip: !site
   assert.ok(targets.length > 0);
   for (const target of targets) {
     const file = resolve(siteDir, target.endsWith("/") ? `${target}index.html` : target);
+    assert.ok(existsSync(file), `${target} should exist in the Pages site`);
+  }
+});
+
+test("404 page is at the site root, with links that start at the site's path", async () => {
+  const html = siteDir
+    ? await readFile(resolve(siteDir, "404.html"), "utf8")
+    : buildNotFoundPages({
+        template: await readFile(resolve(repo, "site/404.html"), "utf8"),
+        pseudo: false,
+        siteUrl: CANONICAL,
+      }).find(({ language }) => language === sourceLanguage).html;
+  const root = new URL(CANONICAL).pathname;
+  const targets = [...html.matchAll(/\b(?:href|src)="([^"#?]*)/g)]
+    .map((m) => m[1])
+    .filter((target) => !/^https?:/.test(target));
+  assert.ok(targets.length > 0);
+  for (const target of targets) {
+    // The server shows the page at the missing page's address, at any depth.
+    assert.ok(target.startsWith(root), `${target} should start at ${root}`);
+    if (!siteDir) continue;
+    const path = target.slice(root.length);
+    const file = resolve(siteDir, path === "" || path.endsWith("/") ? `${path}index.html` : path);
     assert.ok(existsSync(file), `${target} should exist in the Pages site`);
   }
 });

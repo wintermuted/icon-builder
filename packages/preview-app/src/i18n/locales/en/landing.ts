@@ -1,4 +1,7 @@
-/** The English text for the Pages landing page, which the build generates from `site/index.html`. */
+/**
+ * The English text for the site's landing page and 404 page, which the build generates from
+ * `site/index.html` and `site/404.html`.
+ */
 export default {
   description:
     "Follow an SVG from a Copilot prompt to reproducible PNG exports and light and dark screenshots for review.",
@@ -27,5 +30,10 @@ export default {
   footer: {
     project: "A <0>Wintermuted</0> project",
     catalog: "Component catalog",
+  },
+  notFound: {
+    title: "Page not found",
+    body: "There's no page at this address. The link may be wrong, or the page may have moved.",
+    home: "Go to the home page",
   },
 };

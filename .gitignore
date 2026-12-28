@@ -13,3 +13,4 @@ outputs/canvas/
 
 preview/spec-index.json
 _site/
+.wrangler/
