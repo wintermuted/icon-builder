@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Terminal Pilcrow</title>
-  <desc>A custom pilcrow combines a rounded paragraph bowl with two monolithic terminal stems.</desc>
-  <path fill="#FFFFFF" fill-rule="evenodd" d="M96 18H52C6 18 6 76 52 76h4v36h14V32h12v80h14ZM56 32h-4c-28 0-28 30 0 30h4Z"/>
-</svg>
