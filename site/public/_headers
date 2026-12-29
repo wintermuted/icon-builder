@@ -22,6 +22,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000
 
+# Keeps every workers.dev address, such as a pull request's preview, out of search results. It
+# doesn't match the app's own address. Cloudflare sends this header there too.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
 # Storybooks that wintermuted-ui's Storybook composes (game-of-life, icon-builder and overworld):
 # remove the # from the next five lines. wintermuted-ui's Storybook, and a local one on
 # localhost, can then show this one in a frame and read its story index, as
@@ -31,6 +36,11 @@
   ! Content-Security-Policy
   Content-Security-Policy: frame-ancestors 'self' https://wintermuted-ui.jnyeholt.io http://localhost:*; base-uri 'self'; object-src 'none'; form-action 'self'
   Access-Control-Allow-Origin: *
+
+# Every app with a Storybook: remove the # from the next two lines, which keep it out of search
+# results. The search standard (search/STANDARD.md in corpo) says which pages belong there.
+/storybook/*
+  X-Robots-Tag: noindex
 
 # Optional: Vite names the files it builds into /assets/ with a content hash, so browsers can
 # keep them for a year. Remove the # from the next two lines only if every file the app

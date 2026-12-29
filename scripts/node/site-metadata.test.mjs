@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -15,7 +16,8 @@ import { siteUrl, withSiteUrl } from "../../packages/preview-app/src/site-url.ts
 // address. Set SITE_DIR to the assembled Pages site to check the deployed files, and SITE_URL to
 // the address it was built for, as CI does. Without SITE_DIR, the pages are rendered from
 // site/index.html, preview/index.html and the catalog the way a production build renders them, for
-// SITE_URL or, when it isn't set, an example address.
+// SITE_URL or, when it isn't set, an example address. With SITE_DIR, it also checks the robots.txt
+// and sitemap.xml that scripts/node/search-files.mjs wrote into the site.
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const siteDir = process.env.SITE_DIR && resolve(process.env.SITE_DIR);
 const CANONICAL =
@@ -63,6 +65,13 @@ function head(html) {
       .filter((l) => l.rel === "canonical")
       .map((l) => l.href),
   };
+}
+
+// Returns the [hreflang, href] pairs of a page's alternate links, or of a sitemap entry's.
+function alternatesOf(markup, tag = "link") {
+  return [...markup.matchAll(new RegExp(`<${tag}\\b[^>]*\\brel="alternate"[^>]*>`, "g"))]
+    .map(([match]) => attributes(match))
+    .map(({ hreflang, href }) => [hreflang, href]);
 }
 
 for (const [name, read] of Object.entries(pages)) {
@@ -127,9 +136,7 @@ test("root page is in the source language and links to the page in each shipped 
   const html = await pages.root();
   const root = attributes(html.match(/<html\b[^>]*>/)[0]);
   assert.deepEqual([root.lang, root.dir], [sourceLanguage, "ltr"]);
-  const alternates = [...html.matchAll(/<link\b[^>]*\brel="alternate"[^>]*>/g)]
-    .map(([tag]) => attributes(tag))
-    .map(({ hreflang, href }) => [hreflang, href]);
+  const alternates = alternatesOf(html);
   const languages = Object.keys(resources);
   assert.deepEqual(alternates, [
     ...languages.map((language) => [
@@ -146,3 +153,39 @@ test("root page is in the source language and links to the page in each shipped 
     assert.ok(!existsSync(resolve(siteDir, locale)), `The ${locale} pseudo-locale isn't published`);
   }
 });
+
+test(
+  "robots.txt names the sitemap, which lists the page in each shipped language",
+  { skip: !siteDir },
+  async () => {
+    assert.equal(
+      await readFile(resolve(siteDir, "robots.txt"), "utf8"),
+      `User-agent: *\nContent-Signal: search=yes, ai-input=yes\nAllow: /\n\nSitemap: ${CANONICAL}sitemap.xml\n`,
+    );
+    const sitemap = await readFile(resolve(siteDir, "sitemap.xml"), "utf8");
+    const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, entry]) => ({
+      loc: entry.match(/<loc>([^<]*)<\/loc>/)?.[1],
+      lastmod: entry.match(/<lastmod>([^<]*)<\/lastmod>/)?.[1],
+      alternates: alternatesOf(entry, "xhtml:link"),
+    }));
+    const languages = Object.keys(resources);
+    assert.deepEqual(
+      entries.map(({ loc }) => loc).sort(),
+      languages
+        .map((language) => (language === sourceLanguage ? CANONICAL : `${CANONICAL}${language}/`))
+        .sort(),
+    );
+    const alternates = alternatesOf(await pages.root());
+    // A shallow clone can't date the pages, so the sitemap leaves lastmod out.
+    const shallow =
+      execFileSync("git", ["rev-parse", "--is-shallow-repository"], {
+        cwd: repo,
+        encoding: "utf8",
+      }).trim() !== "false";
+    for (const entry of entries) {
+      assert.deepEqual(entry.alternates, alternates, `${entry.loc} has the page's alternates`);
+      if (shallow) assert.equal(entry.lastmod, undefined);
+      else assert.ok(!Number.isNaN(Date.parse(entry.lastmod)), `${entry.loc} has a lastmod`);
+    }
+  },
+);
