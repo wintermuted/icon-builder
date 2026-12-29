@@ -35,24 +35,32 @@ jobs:
       contents: read
       pull-requests: write
     environment: cloudflare
+    # A pull request's previews and its cleanup run one at a time, in order, and none cancels
+    # another. A cleanup then always runs after any preview that started before it, and a preview
+    # that starts after it finds the pull request closed and publishes nothing.
     concurrency:
       group: cloudflare-preview-${{ github.event.workflow_run.pull_requests[0].number }}
-      cancel-in-progress: true
+      cancel-in-progress: false
+      queue: max
     env:
       PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
       HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
-      - name: Check this run built the pull request's head
+      - name: Check the pull request is open and this run built its head
         id: current
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          head="$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)"
-          if [ "$head" = "$HEAD_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          else
+          pr="$(gh pr view "$PR_NUMBER" --json state,headRefOid --jq '"\(.state) \(.headRefOid)"')"
+          state="${pr% *}"
+          head="${pr#* }"
+          if [ "$state" != "OPEN" ]; then
+            echo "::notice::Not publishing: the pull request is $state."
+          elif [ "$head" != "$HEAD_SHA" ]; then
             echo "::notice::Not publishing: the pull request is now at $head."
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Check out wrangler.jsonc and the lockfile from the default branch

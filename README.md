@@ -490,7 +490,9 @@ Each pull request gets a Cloudflare preview of the site its CI run assembled, at
 `preview/` and Storybook at `storybook/`. When CI finishes,
 `cloudflare-preview.yml` publishes the run's `site` artifact with Wrangler and
 comments with the link, and `cloudflare-preview-cleanup.yml` deletes the preview
-when the pull request closes. Both run from `main`'s copy, with `main`'s
+when the pull request closes. They run one at a time, in order, and a preview
+checks that its pull request is still open, so none outlives a closed pull
+request. Both run from `main`'s copy, with `main`'s
 `wrangler.jsonc` and lockfile, never the pull request's code, because they hold
 the Cloudflare token. Pull requests opened before the move keep their Pages
 preview under `/icon-builder/previews/pr-<number>/` until they close: then

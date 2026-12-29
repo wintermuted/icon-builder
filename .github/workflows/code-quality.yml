@@ -456,7 +456,17 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [lint, format, typecheck, test, build, preview-tests, storybook, site, cloudflare, cloudflare-health]
+    needs:
+      - lint
+      - format
+      - typecheck
+      - test
+      - build
+      - preview-tests
+      - storybook
+      - site
+      - cloudflare
+      - cloudflare-health
     runs-on: ubuntu-latest
     steps:
       - name: Require every job to succeed or be skipped
