@@ -17,7 +17,7 @@ Agentic workflow app for building SVG logos and glyphs, authoring markdown-drive
 ## Browser Download Size
 
 The badge reports the latest deployed production app's **locally bundled** gzip
-download size estimate, updated automatically by the deploy job in the Code quality workflow. It sums
+download size estimate, updated automatically by the `cloudflare` deploy job in the Code quality workflow. It sums
 individually compressed HTML, JavaScript, CSS, and bundled assets from
 `dist/preview-app/`, including lazy-loaded chunks. It excludes source maps,
 build metadata, Storybook, and the separately loaded SVG catalog and spec data.
@@ -44,7 +44,7 @@ packages/image-generation/ TypeScript CLI around deterministic Pillow generators
 preview/             Static browser output and preview assets
 site/                Landing and 404 page templates; the build fills them in from the catalog
 site/public/         Files the build copies to the site root unchanged, such as _headers
-wrangler.jsonc       Cloudflare Workers config for the site's planned host
+wrangler.jsonc       Cloudflare Workers config for the site and PR previews
 scripts/node/        CLI compatibility entrypoints for package workflows/server
 scripts/python/      Python compatibility entrypoints for image generation
 outputs/png/         Generated PNG assets (git-ignored except .gitkeep)
@@ -390,11 +390,9 @@ Its Nx cache includes the external preview HTML, stylesheet, and favicon source.
 `preview-server:serve` builds that app output and the spec index before serving
 the production bundle. The compatibility `scripts/node/build-spec-index.mjs`
 entrypoint explicitly rebuilds the index using the compiled workflows package.
-Relative asset URLs support both the Pages root and nested PR previews.
-Pages copies that output alongside canonical SVGs, the manifest, and the spec index;
+Relative asset URLs let the same output work at a domain's root or under a path.
+CI's site copies that output alongside canonical SVGs, the manifest, and the spec index;
 the capture workflow serves it through the backend's `--built` mode.
-Pages artifacts are named per workflow run attempt, and deployment waits for API
-visibility so reruns cannot collide with an earlier attempt's artifact.
 Project color analysis retains valid SVG colors when another asset fails and
 reports the unavailable assets instead of hiding all results.
 
@@ -409,9 +407,9 @@ whole site root. Both pages carry the same title, description, Open Graph and
 Twitter card tags, and the same canonical URL, the site's address (see
 [Site address](#site-address)).
 CI's build job runs `scripts/node/site-metadata.test.mjs` against the assembled
-site, with `SITE_DIR` and the `SITE_URL` it was built for, so `main` deploys
-only a site that passes it, and the preview workflow runs it again before
-publishing a pull request's preview. Without `SITE_DIR`, it renders both pages
+site, with `SITE_DIR` and the `SITE_URL` it was built for, so `main` deploys,
+and a pull request publishes as its preview, only a site that passes it. Without
+`SITE_DIR`, it renders both pages
 from their templates and the catalog, for `SITE_URL` or an example address, and
 checks those.
 
@@ -436,11 +434,11 @@ and the tests, leaves those links out, and a `SITE_URL` that isn't an `http` or
 app build on `SITE_URL`. Any other absolute URL the site adds, such as
 `og:image` or a sitemap, should come from `SITE_URL` too.
 
-CI reads the address from the repository's Pages settings with
-`actions/configure-pages` and builds with its `base_url`, so a custom domain or a
-new address needs no code change. The deploy's health check uses the
-`page_url` that `actions/deploy-pages` returns, and the preview and cleanup
-workflows build each preview's URL from `base_url`.
+CI builds every site, pull requests included, for the production address:
+`code-quality.yml` sets `SITE_URL=https://icon-builder.jnyeholt.io/` once, for
+the whole workflow. A pull request's preview is then the build production would
+get, so its canonical links name production. The Pages cleanup workflow still
+finds the old Pages previews from `actions/configure-pages`' `base_url`.
 
 The app page loads Mermaid from `cdn.jsdelivr.net`, so a host that sends a
 Content-Security-Policy must allow scripts from it.
@@ -448,7 +446,18 @@ Content-Security-Policy must allow scripts from it.
 ### Cloudflare
 
 The site is moving to Cloudflare Workers at `icon-builder.jnyeholt.io` (#155),
-following corpo's hosting template and ADR 0007. Nothing deploys there yet.
+following corpo's hosting template and ADR 0007. Each push to `main` deploys it
+there, in the `cloudflare` job of `code-quality.yml`, once the `site` job has
+assembled the site and its badges. That job downloads the `site` artifact and
+runs only Wrangler, at the version the lockfile pins: no `npm ci`, no repository
+scripts and no pull request code, because it holds an account-wide Cloudflare
+token from the `cloudflare` environment, which only `main` can use. It skips
+itself when its commit is no longer `main`'s head or its run has a later
+attempt, so an older run never replaces a newer deploy; to deploy again, re-run
+the latest run on `main`. The `cloudflare-health` job then checks that the site,
+the app, Storybook and the badge load. The old address keeps its last Pages
+deploy until it becomes a notice.
+
 `wrangler.jsonc` serves `_site`, the whole site as CI's build and site jobs
 assemble it, and answers a missing page with the nearest `404.html` and a 404
 status. `site/public/_headers` sets the security headers, and lets
@@ -469,21 +478,25 @@ without a CDN. Sidebar stories use separate storage keys to avoid changing
 the app's persisted sidebar preferences.
 
 Storybook is published at `https://wintermuted.github.io/icon-builder/storybook/`
-alongside the app at `/icon-builder/preview/`. PR deployments include both at
-`/icon-builder/previews/pr-<number>/preview/` and
-`/icon-builder/previews/pr-<number>/storybook/`; preview comments link to both.
-CI's build job stages `dist/storybook/` into the same site as the app, and the
-deploy health-checks both surfaces. CI's storybook job renders the catalog at a
-domain's root and under a nested PR path, including all 73 stories, 32 generated Docs
+alongside the app at `/icon-builder/preview/`. CI's build job stages
+`dist/storybook/` into the same site as the app, and the `cloudflare-health` job
+checks both after each deploy. CI's storybook job renders the catalog at a
+domain's root and under a nested path, including all 73 stories, 32 generated Docs
 pages, and interactive checks for the extracted controls and layout primitives,
-and `main` deploys only once it passes; the preview workflow checks a pull
-request's staged copy again before publishing it.
-Closing a PR removes its entire preview directory, including Storybook, and deploys
-Pages again, so the preview returns 404 within minutes
-(`.github/workflows/cleanup-preview-pages.yml`). The cleanup and each preview deploy
-also remove the preview of any other PR that isn't open, with
-`scripts/node/prune-previews.mjs`, so a preview whose cleanup was missed or
-cancelled doesn't stay published; both check that the removed previews return 404.
+and `main` deploys only once it passes.
+
+Each pull request gets a Cloudflare preview of the site its CI run assembled, at
+`https://pr-<number>-icon-builder.wintermuted.workers.dev/`, with the app at
+`preview/` and Storybook at `storybook/`. When CI finishes,
+`cloudflare-preview.yml` publishes the run's `site` artifact with Wrangler and
+comments with the link, and `cloudflare-preview-cleanup.yml` deletes the preview
+when the pull request closes. Both run from `main`'s copy, with `main`'s
+`wrangler.jsonc` and lockfile, never the pull request's code, because they hold
+the Cloudflare token. Pull requests opened before the move keep their Pages
+preview under `/icon-builder/previews/pr-<number>/` until they close: then
+`.github/workflows/cleanup-preview-pages.yml` removes it, with the preview of any
+other pull request that isn't open (`scripts/node/prune-previews.mjs`), deploys
+Pages again and checks that the removed previews return 404.
 
 Vite uses relative asset URLs and an isolated Storybook configuration, so the
 same static catalog works at a domain's root and under any path. Add stories under
@@ -529,12 +542,12 @@ aliases TypeScript 7 and provides `tsc` for typechecking, while `typescript`
 aliases `@typescript/typescript6` and supplies the compiler API required by
 `@nx/js:tsc` builds. Its fallback CLI is `tsc6`.
 
-CI's browser jobs (`preview-tests` and `storybook` in `code-quality.yml`, and
-`deploy` in `deploy-preview-pages.yml`) run in the `mcr.microsoft.com/playwright`
+CI's browser jobs (`preview-tests` and `storybook` in `code-quality.yml`) run in
+the `mcr.microsoft.com/playwright`
 image whose tag matches the lockfile's `@playwright/test` version. The image
 already has Chromium and its system libraries, so CI doesn't install them through
 apt, which can stall for many minutes. When you update Playwright, change the
-tag in both workflows in the same pull request: each job checks the image
+tag in `code-quality.yml` in the same pull request: each job checks the image
 against the lockfile before anything else and fails, naming the tag to use,
 until they match, and `npm run test:workflows` checks the tags too. Each of those
 jobs sets `timeout-minutes`, so a stalled step can't hold a run for GitHub's

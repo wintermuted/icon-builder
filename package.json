@@ -85,6 +85,6 @@
   "allowScripts": {
     "esbuild": true,
     "nx": true,
-    "workerd": true
+    "workerd": false
   }
 }

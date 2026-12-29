@@ -15,7 +15,6 @@ const workflows = Object.fromEntries(
 const browserJobs = [
   ["code-quality.yml", "preview-tests"],
   ["code-quality.yml", "storybook"],
-  ["deploy-preview-pages.yml", "deploy"],
 ];
 
 function job(file, name) {

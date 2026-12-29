@@ -3,6 +3,8 @@
 // https://github.com/wintermuted/corpo/blob/main/hosting/README.md
 // Copy it to the repository root, replace <repo> with the repository's name, and set the
 // two values marked "Set per app". Wrangler 4.135.0 or later reads this file.
+// Don't add "main" or "build". The deploy and preview jobs hold an account-wide Cloudflare
+// token, so they run only Wrangler on the site CI built, never code from the repository.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // The Worker's name. Workers Builds' project name must match it.
@@ -28,7 +30,7 @@
   "routes": [{ "pattern": "icon-builder.jnyeholt.io", "custom_domain": true }],
   "workers_dev": false,
   // Pull request previews are served only on workers.dev, at
-  // <branch>-icon-builder.wintermuted.workers.dev. Never add a jnyeholt.io preview domain.
+  // pr-<number>-icon-builder.wintermuted.workers.dev. Never add a jnyeholt.io preview domain.
   "preview_urls": true,
   // Worker Previews need this block. A static app has no variables or bindings, so it's empty.
   "previews": {},

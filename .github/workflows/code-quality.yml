@@ -14,6 +14,11 @@ on:
 permissions:
   contents: read
 
+# Every build is for the production address, pull requests included, so a pull request's preview is
+# the build production would get (corpo ADR 0007).
+env:
+  SITE_URL: https://icon-builder.jnyeholt.io/
+
 # Pull requests cancel their own superseded runs, and a push run never cancels a pull request's run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -110,13 +115,9 @@ jobs:
       - name: Test the WCAG checks badge
         run: npm run test:a11y-badge
 
-  # Builds the Pages site, which the `site` job completes with the WCAG checks badge.
+  # Builds the site, which the `site` job completes with the WCAG checks badge.
   build:
     runs-on: ubuntu-latest
-    # pages: read lets configure-pages read the site's address from the Pages settings.
-    permissions:
-      contents: read
-      pages: read
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -133,16 +134,8 @@ jobs:
       - name: Verify compiler toolchain
         run: npm run test:toolchain
 
-      # Reads the site's address from the repository's Pages settings, so the build follows a
-      # custom domain or a new address without a code change.
-      - name: Read the site's address
-        id: pages
-        uses: actions/configure-pages@v5
-
       - name: Build every project
         run: npm run build
-        env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
 
       - name: Build spec index
         run: npm run build:specs
@@ -164,7 +157,6 @@ jobs:
         run: node --test scripts/node/site-metadata.test.mjs
         env:
           SITE_DIR: _site
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
 
       - name: Generate browser bundle size badge
         run: node scripts/node/browser-bundle-size.mjs dist/preview-app _site/badges/browser-size.json
@@ -341,7 +333,8 @@ jobs:
           fi
           cat _site/badges/accessibility.json
 
-      # The deploy adds the pull request previews to it, so it's a plain artifact, not a Pages one.
+      # The cloudflare job deploys it from main, and cloudflare-preview.yml publishes a pull
+      # request's as its preview.
       - name: Keep the site for the deploy
         uses: actions/upload-artifact@v4
         with:
@@ -350,25 +343,28 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  # Publishes the site from pushes to main only, at the Pages root, keeping the pull request
-  # previews under previews/. Deploys, previews and their cleanup share the `pages` group and queue
-  # in order. Each deploy skips itself when its commit is no longer main's head or its run has a
-  # later attempt. To deploy again, re-run the latest run on main.
-  deploy:
+  # Deploys the site this run assembled to https://icon-builder.jnyeholt.io/ (corpo ADR 0007), from
+  # pushes to main only. Only main can read the `cloudflare` environment, and this job runs only
+  # Wrangler: no npm ci, no repository scripts and no pull request code. Deploys queue in order, and
+  # each skips itself when its commit is no longer main's head or its run has a later attempt, so an
+  # older run never replaces a newer deploy. To deploy again, re-run the latest run on main.
+  cloudflare:
     needs: site
     if: ${{ !cancelled() && needs.site.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    # Longer than deploy-pages' own 10-minute wait for the deployment.
-    timeout-minutes: 20
+    timeout-minutes: 10
     permissions:
       actions: read
-      contents: write
-      pages: write
-      id-token: write
+      contents: read
+    environment:
+      name: cloudflare
+      url: https://icon-builder.jnyeholt.io/
     concurrency:
-      group: pages
+      group: cloudflare
       cancel-in-progress: false
       queue: max
+    outputs:
+      deployed: ${{ steps.current.outputs.current }}
     steps:
       - name: Check this is main's head and the run's latest attempt
         id: current
@@ -391,94 +387,51 @@ jobs:
             echo "current=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Checkout source
+      - name: Check out wrangler.jsonc and the lockfile
         if: steps.current.outputs.current == 'true'
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            wrangler.jsonc
+            package-lock.json
+            .nvmrc
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Set up Node.js
+        if: steps.current.outputs.current == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
 
       - name: Download the site
         if: steps.current.outputs.current == 'true'
         uses: actions/download-artifact@v4
         with:
           name: site
-          path: _site
+          path: _site # assets.directory in wrangler.jsonc.
 
-      - name: Configure git identity
+      - name: Deploy with the Wrangler version the lockfile pins
         if: steps.current.outputs.current == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Replace the gh-pages root, keeping the previews
-        if: steps.current.outputs.current == 'true'
-        run: |
-          if git ls-remote --exit-code --heads origin gh-pages > /dev/null 2>&1; then
-            git fetch origin gh-pages
-            git worktree add --detach gh-pages-out FETCH_HEAD
-          else
-            git worktree add --orphan -b gh-pages gh-pages-out
-          fi
-
-          find gh-pages-out -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'previews' -exec rm -rf {} +
-          cp -R _site/. gh-pages-out/
-
-          cd gh-pages-out
-          git add -A
-          if ! git diff --staged --quiet; then
-            git commit -m "Deploy (push): ${{ github.sha }}"
-            git push --force origin HEAD:refs/heads/gh-pages
-          fi
-
-      - name: Configure Pages
-        if: steps.current.outputs.current == 'true'
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        if: steps.current.outputs.current == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          name: github-pages-${{ github.run_attempt }}
-          path: gh-pages-out
-
-      - name: Wait for Pages artifact visibility
-        if: steps.current.outputs.current == 'true'
-        uses: actions/github-script@v7
         env:
-          PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
-        with:
-          script: |
-            const name = process.env.PAGES_ARTIFACT_NAME;
-            for (let attempt = 1; attempt <= 12; attempt++) {
-              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                run_id: context.runId,
-              });
-              const matches = artifacts.filter((artifact) => artifact.name === name && !artifact.expired);
-              if (matches.length === 1) {
-                core.info(`Pages artifact ${name} is visible.`);
-                return;
-              }
-              if (matches.length > 1) {
-                throw new Error(`Expected one Pages artifact ${name}, found ${matches.length}.`);
-              }
-              core.info(`Pages artifact ${name} is not visible yet (attempt ${attempt}/12).`);
-              if (attempt < 12) await new Promise((resolve) => setTimeout(resolve, 5000));
-            }
-            throw new Error(`Pages artifact ${name} did not become visible after 12 attempts.`);
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          version="$(node -p "require('./package-lock.json').packages['node_modules/wrangler'].version")"
+          npx --yes "wrangler@$version" deploy
 
-      - name: Deploy to GitHub Pages
-        if: steps.current.outputs.current == 'true'
-        id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          artifact_name: github-pages-${{ github.run_attempt }}
-
+  # Checks that the address serves the site's main pages after a deploy. It's a separate job so the
+  # cloudflare job runs only Wrangler; this one has no token and only reads the public site.
+  cloudflare-health:
+    needs: cloudflare
+    if: ${{ !cancelled() && needs.cloudflare.result == 'success' && needs.cloudflare.outputs.deployed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
       - name: Health check
-        if: steps.current.outputs.current == 'true'
-        env:
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          base="${PAGE_URL%/}"
+          base="https://icon-builder.jnyeholt.io"
           for path in "" preview/ storybook/ storybook/iframe.html storybook/index.json badges/accessibility.json; do
             url="$base/$path"
             echo "Health check URL: $url"
@@ -503,7 +456,7 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [lint, format, typecheck, test, build, preview-tests, storybook, site, deploy]
+    needs: [lint, format, typecheck, test, build, preview-tests, storybook, site, cloudflare, cloudflare-health]
     runs-on: ubuntu-latest
     steps:
       - name: Require every job to succeed or be skipped
