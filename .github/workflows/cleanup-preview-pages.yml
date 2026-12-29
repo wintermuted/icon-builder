@@ -7,6 +7,8 @@ name: Cleanup PR Preview
 # Pull requests now get Cloudflare previews (cloudflare-preview.yml), and nothing else writes
 # gh-pages. This workflow stays until the old address becomes a notice (step 4 of corpo's hosting
 # runbook), so the Pages previews of pull requests opened before the move still go when they close.
+# publish-moved-notice.yml removes every preview from gh-pages with the rest of the old site, so
+# after it this workflow finds nothing to remove and doesn't deploy.
 
 on:
   pull_request:

@@ -3,12 +3,13 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadConfigFromFile } from "vite";
-import { buildLandingPages, buildNotFoundPages } from "../src/landing-page.ts";
+import { buildLandingPages, buildMovedPages, buildNotFoundPages } from "../src/landing-page.ts";
 import { siteUrl, withSiteUrl } from "../src/site-url.ts";
 
 const source = (path) => readFile(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 const template = await source("../../../site/index.html");
 const notFoundTemplate = await source("../../../site/404.html");
+const movedTemplate = await source("../../../site/moved.html");
 const appPage = await source("../../../preview/index.html");
 const htmlTag = (html) => html.match(/<html\b[^>]*>/)[0];
 const SITE_URL = "https://example.com/icons/";
@@ -205,4 +206,56 @@ test("a SITE_URL that isn't an http or https address without a query stops the b
     () => withSiteUrl('<meta\n  content="{{siteUrl}}"\n/>\n', undefined),
     /must be in a tag on a line of its own/,
   );
+});
+
+test("the notice pages replace each old page with a link to the same page at the new address", () => {
+  const movedTo = "https://icons.example/";
+  const pages = buildMovedPages({
+    template: movedTemplate,
+    pseudo: false,
+    siteUrl: "https://example.com/icons/",
+    movedTo,
+  });
+  const targets = {
+    "index.html": movedTo,
+    "preview/index.html": `${movedTo}preview/`,
+    "storybook/index.html": `${movedTo}storybook/`,
+    "storybook/iframe.html": `${movedTo}storybook/iframe.html`,
+    // The host shows this page for every other address, so without its script it links home.
+    "404.html": movedTo,
+  };
+  assert.deepEqual(
+    pages.map(({ language, path }) => [language, path]),
+    Object.keys(targets).map((path) => ["en", path]),
+  );
+  for (const { path, html } of pages) {
+    assert.equal(htmlTag(html), '<html lang="en" dir="ltr">', path);
+    assert.match(html, /<h1>This site has moved<\/h1>/, path);
+    assert.ok(
+      html.includes('It&#39;s now at <bdi translate="no">icons.example</bdi>.'),
+      `${path} names the new host, isolated`,
+    );
+    assert.ok(html.includes(`href="${targets[path]}"`), `${path} links to ${targets[path]}`);
+    assert.ok(html.includes('data-root="/icons/"'), path);
+    assert.equal(
+      html.includes(`<link rel="canonical" href="${targets[path]}" />`),
+      path !== "404.html",
+      `${path} names its new address as canonical, unless it's the 404 page`,
+    );
+    // The reader follows the link; the page never leaves on its own.
+    assert.doesNotMatch(
+      html,
+      /http-equiv|refresh|setTimeout|setInterval|location\.(assign|replace|href\s*=)/i,
+    );
+    assert.doesNotMatch(html, /\{\{|github\.io/, path);
+  }
+  assert.ok(pages[0].html.includes('src="/icons/assets/svg/wm-assets-workflows/'));
+
+  const pseudo = buildMovedPages({ template: movedTemplate, pseudo: true, movedTo });
+  assert.deepEqual(
+    pseudo.filter(({ language }) => language !== "en").map(({ path }) => path),
+    ["en-XA/index.html", "en-Arab/index.html"],
+  );
+  assert.ok(pseudo.at(-1).html.includes(`href="${movedTo}en-Arab/"`));
+  assert.equal(htmlTag(pseudo.at(-1).html), '<html lang="en-Arab" dir="rtl">');
 });
