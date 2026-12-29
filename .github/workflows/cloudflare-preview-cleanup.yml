@@ -24,9 +24,11 @@ jobs:
     permissions:
       contents: read
     environment: cloudflare
+    # Runs in order with the pull request's previews; see cloudflare-preview.yml.
     concurrency:
       group: cloudflare-preview-${{ github.event.pull_request.number }}
       cancel-in-progress: false
+      queue: max
     steps:
       - uses: actions/checkout@v4
         with:
