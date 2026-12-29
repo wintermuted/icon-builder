@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Page not found | Icon Builder</title>
-    <meta name="robots" content="noindex" />
+    <title>This site has moved | Icon Builder</title>
     <meta name="color-scheme" content="light dark" />
     <link
       rel="icon"
@@ -95,12 +94,35 @@
     <main>
       <img src="/icon-builder/assets/svg/wm-assets-workflows/wm-assets-workflows-icon.svg" alt="" />
       <p class="product" translate="no">Icon Builder</p>
-      <h1>Page not found</h1>
-      <p class="lede">There&#39;s no page at this address. The link may be wrong, or the page may have moved.</p>
+      <h1>This site has moved</h1>
+      <p class="lede">It&#39;s now at <bdi translate="no">icon-builder.jnyeholt.io</bdi>. This address no longer gets updates.</p>
       <div class="actions">
-        <a class="primary" href="/icon-builder/">Go to the home page</a>
-        <a href="/icon-builder/preview/">Open Icon Builder</a>
+        <a
+          id="moved-link"
+          class="primary"
+          href="https://icon-builder.jnyeholt.io/"
+          data-site="https://icon-builder.jnyeholt.io/"
+          data-root="/icon-builder/"
+          >Open this page at the new address</a
+        >
       </div>
     </main>
+    <script>
+      // Points the link at the page this address shows on the new site, with its query and
+      // fragment, such as an asset in the app or a story in Storybook. It only changes the link,
+      // which the reader chooses to follow.
+      (() => {
+        const link = document.getElementById("moved-link");
+        const site = new URL(link.dataset.site);
+        const root = link.dataset.root;
+        if (!location.pathname.startsWith(root)) return;
+        const path = location.pathname
+          .slice(root.length)
+          .replace(/^\/+/, "")
+          .replace(/(^|\/)index\.html$/, "$1");
+        const target = new URL(path + location.search + location.hash, site);
+        if (target.origin === site.origin) link.href = target.href;
+      })();
+    </script>
   </body>
 </html>
