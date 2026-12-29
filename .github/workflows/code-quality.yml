@@ -115,12 +115,18 @@ jobs:
       - name: Test the WCAG checks badge
         run: npm run test:a11y-badge
 
+      - name: Test robots.txt and the sitemap
+        run: npm run test:search
+
   # Builds the site, which the `site` job completes with the WCAG checks badge.
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          # The sitemap's lastmod dates come from Git, and need the full history.
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -151,6 +157,10 @@ jobs:
           cp -R assets/svg/. _site/assets/svg/
           mkdir -p _site/storybook
           cp -R dist/storybook/. _site/storybook/
+
+      # Lists the indexable pages, and why each other page is left out.
+      - name: Write robots.txt and the sitemap
+        run: node scripts/node/search-files.mjs _site
 
       - name: Verify site landing page and metadata
         run: node --test scripts/node/site-metadata.test.mjs

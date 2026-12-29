@@ -432,7 +432,8 @@ URL `https://example.com/icons/`. A build without `SITE_URL`, as in development
 and the tests, leaves those links out, and a `SITE_URL` that isn't an `http` or
 `https` address without a query or fragment stops the build. Nx keys the cached
 app build on `SITE_URL`. Any other absolute URL the site adds, such as
-`og:image` or a sitemap, should come from `SITE_URL` too.
+`og:image`, should come from `SITE_URL` too, as `robots.txt` and the sitemap's
+do (see [Search engines](#search-engines)).
 
 CI builds every site, pull requests included, for the production address:
 `code-quality.yml` sets `SITE_URL=https://icon-builder.jnyeholt.io/` once, for
@@ -461,10 +462,43 @@ link here (see [The old address](#the-old-address)).
 `wrangler.jsonc` serves `_site`, the whole site as CI's build and site jobs
 assemble it, and answers a missing page with the nearest `404.html` and a 404
 status. `site/public/_headers` sets the security headers, and lets
-wintermuted-ui's Storybook frame `/storybook/` and read its story index. Its
+wintermuted-ui's Storybook frame `/storybook/` and read its story index. It also
+keeps every `workers.dev` address, such as a pull request's preview, and
+`/storybook/` out of search results (see [Search engines](#search-engines)). Its
 Content-Security-Policy doesn't restrict scripts, so Mermaid still loads. To try
 it, assemble `_site` as CI does and run `npx wrangler dev`, which needs no
 Cloudflare account.
+
+### Search engines
+
+The site follows corpo's search standard, `search/STANDARD.md` in
+wintermuted/corpo. CI's build job writes two files into the assembled site with
+`scripts/node/search-files.mjs`, once Storybook is in it:
+
+- `robots.txt` lets every crawler read every page, for search results and AI
+  answers (`Content-Signal: search=yes, ai-input=yes`), as corpo's ADR 0010
+  decides. It says nothing about AI training, blocks no crawler, and names the
+  sitemap at `SITE_URL`. It has no `Disallow` line: noindex, not `robots.txt`,
+  keeps a page out of search results.
+- `sitemap.xml` lists each page search engines may index, at its canonical URL,
+  with its `hreflang` alternates. The script reads every HTML page in the site
+  and leaves out a page with `<meta name="robots" content="noindex">`, a page
+  that a `_headers` rule sends `X-Robots-Tag: noindex`, and a page whose
+  canonical URL is another page. Any other page must name itself as its
+  canonical URL, or the build stops. The job's log lists each page, or why it's
+  left out.
+
+Today the sitemap lists the landing page, once for each language the site ships.
+It leaves out `404.html`, which has noindex, the app at `preview/`, whose
+canonical URL is the landing page, and Storybook, which `_headers` marks
+noindex. Each page's `lastmod` is the date of the newest commit to the files it's
+built from, `PAGE_SOURCES` in the script. That needs the whole Git history, so
+the build job checks it out with `fetch-depth: 0`; in a shallow clone, the
+sitemap leaves `lastmod` out rather than give every page the build's date.
+
+Cloudflare serves `robots.txt` as `text/plain` and `sitemap.xml` as
+`application/xml`. `npm run test:search` tests the script, and the site metadata
+test checks the files in the assembled site.
 
 ### The old address
 
