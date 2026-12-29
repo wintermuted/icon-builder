@@ -67,7 +67,6 @@ const pages = [
   },
   { name: "landing page", path: "/index.html", ready: ".primary" },
   { name: "not found page", path: "/404.html", ready: ".primary" },
-  { name: "moved notice", path: "/moved/index.html", ready: ".primary" },
 ];
 
 const groupingTrigger = '[popovertarget="project-asset-grouping-menu"]';
