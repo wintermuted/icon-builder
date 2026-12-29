@@ -3,6 +3,10 @@ name: Cleanup PR Preview
 # isn't open, then deploys gh-pages to Pages and checks the preview is gone. Pages serves the
 # artifact the last deploy uploaded, not the branch, so without the deploy the preview stays live
 # until the next one.
+#
+# Pull requests now get Cloudflare previews (cloudflare-preview.yml), and nothing else writes
+# gh-pages. This workflow stays until the old address becomes a notice (step 4 of corpo's hosting
+# runbook), so the Pages previews of pull requests opened before the move still go when they close.
 
 on:
   pull_request:
@@ -18,8 +22,7 @@ permissions:
   pages: write
   id-token: write
 
-# Queues behind the deploys and previews that write gh-pages, in order, so a preview that's still
-# deploying when its pull request closes is removed after it.
+# Runs one at a time, in order, so two cleanups never push to gh-pages at once.
 concurrency:
   group: pages
   cancel-in-progress: false
