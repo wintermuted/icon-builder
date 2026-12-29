@@ -1,6 +1,7 @@
 # 0004: Host the app on Cloudflare Workers, following corpo's ADR 0007
 
 - Status: Accepted
+- Status note: Since December 29, 2026, the old address has shown the notice pages, which [run 52576849102](https://github.com/wintermuted/icon-builder/actions/runs/52576849102) of [`publish-moved-notice.yml`](https://github.com/wintermuted/icon-builder/blob/49889bea7f4f15f2923f3fe2bf63afa19a767f00/.github/workflows/publish-moved-notice.yml) published once, with no Pages preview left. That workflow, the Pages preview cleanup and the code only they used are deleted, so nothing publishes to Pages. [#159](https://github.com/wintermuted/icon-builder/pull/159) has the notice's source ([README](../../README.md#the-old-address)).
 - Date: 2026-12-28
 - Supersedes: [0003](0003-host-the-app-on-github-pages-with-pr-previews.md)
 - Superseded by: None

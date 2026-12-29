@@ -109,7 +109,7 @@ jobs:
       - name: Test the agent eval graders
         run: npm run test:evals
 
-      - name: Check the browser jobs' Playwright image and time limits, and the preview pruning
+      - name: Check the browser jobs' Playwright image and time limits
         run: npm run test:workflows
 
       - name: Test the WCAG checks badge
@@ -151,7 +151,6 @@ jobs:
           cp -R assets/svg/. _site/assets/svg/
           mkdir -p _site/storybook
           cp -R dist/storybook/. _site/storybook/
-          touch _site/.nojekyll
 
       - name: Verify site landing page and metadata
         run: node --test scripts/node/site-metadata.test.mjs
@@ -166,7 +165,6 @@ jobs:
         with:
           name: site-build
           path: _site
-          include-hidden-files: true
           retention-days: 7
 
       - name: Set up Python
@@ -340,7 +338,6 @@ jobs:
         with:
           name: site
           path: _site
-          include-hidden-files: true
           retention-days: 7
 
   # Deploys the site this run assembled to https://icon-builder.jnyeholt.io/ (corpo ADR 0007), from
@@ -421,7 +418,9 @@ jobs:
           npx --yes "wrangler@$version" deploy
 
   # Checks that the address serves the site's main pages after a deploy. It's a separate job so the
-  # cloudflare job runs only Wrangler; this one has no token and only reads the public site.
+  # cloudflare job runs only Wrangler; this one has no token and only reads the public site. curl
+  # ends with `|| true` because steps run with `bash -e`: without it, a connection error, such as
+  # one before a custom domain's certificate is ready, ends the job at once instead of trying again.
   cloudflare-health:
     needs: cloudflare
     if: ${{ !cancelled() && needs.cloudflare.result == 'success' && needs.cloudflare.outputs.deployed == 'true' }}
@@ -436,7 +435,7 @@ jobs:
             url="$base/$path"
             echo "Health check URL: $url"
             for i in 1 2 3 4 5; do
-              status=$(curl -s -o /dev/null -w "%{http_code}" -L "$url")
+              status="$(curl -s -o /dev/null -w "%{http_code}" -L "$url" || true)"
               echo "Attempt $i: HTTP $status"
               if [ "$status" = "200" ]; then
                 echo "Health check passed."

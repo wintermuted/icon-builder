@@ -3,7 +3,7 @@ import { addPseudoLocales } from "./i18n/pseudo-locale.ts";
 import { resources, sourceLanguage } from "./i18n/resources.ts";
 import { withoutLinesUsing } from "./site-url.ts";
 
-/** A page that {@link buildLandingPages}, {@link buildNotFoundPages} or {@link buildMovedPages} generates. */
+/** A page that {@link buildLandingPages} or {@link buildNotFoundPages} generates. */
 export interface LandingPage {
   /** The page's language, such as `en` or `en-XA`. */
   language: string;
@@ -18,7 +18,7 @@ export interface LandingPage {
 
 /** Options for {@link buildLandingPages} and {@link buildNotFoundPages}. */
 export interface LandingPageOptions {
-  /** The page template, the contents of `site/index.html`, `site/404.html` or `site/moved.html`. */
+  /** The page template, the contents of `site/index.html` or `site/404.html`. */
   template: string;
   /** Whether to add the `en-XA` and `en-Arab` pseudo-locales. Production builds leave them out. */
   pseudo: boolean;
@@ -113,8 +113,7 @@ function translator(i18n: Catalog, language: string): Translate {
 
 /**
  * Returns a page template filled in for one language: each `{{name}}` with its value, which must
- * already be HTML, and each `{{t:key}}` with the catalog's text, which interpolates
- * `messageValues` as plain text.
+ * already be HTML, and each `{{t:key}}` with the catalog's text.
  * @throws `Error` if the template uses a value or catalog key that doesn't exist.
  */
 function fillTemplate(
@@ -122,7 +121,6 @@ function fillTemplate(
   values: Record<string, string>,
   i18n: Catalog,
   language: string,
-  messageValues: Record<string, string> = {},
 ): string {
   const t = translator(i18n, language);
   // Values go in first, so catalog text that happens to contain `{{` is never read as a placeholder.
@@ -133,8 +131,7 @@ function fillTemplate(
       return values[name];
     })
     .replace(MESSAGE, (_, key: string, elements: string) => {
-      const message =
-        i18n.exists(key, { lng: language }) && t(key, { ...messageValues, returnObjects: true });
+      const message = i18n.exists(key, { lng: language }) && t(key, { returnObjects: true });
       if (typeof message !== "string")
         throw new Error(`The template uses ${key}, which isn't a message in the catalog.`);
       return renderMessage(key, message, elements ? elements.slice(1).split("|") : []);
@@ -249,68 +246,5 @@ export function buildNotFoundPages({
       path: source ? "404.html" : `${language}/404.html`,
       html: fillTemplate(template, values, i18n, language),
     };
-  });
-}
-
-/** Options for {@link buildMovedPages}. */
-export interface MovedPageOptions extends LandingPageOptions {
-  /**
-   * The site's new address, such as `https://icon-builder.jnyeholt.io/`. Each notice links to the
-   * same page there.
-   */
-  movedTo: string;
-}
-
-// The old site's pages, in the source language, that each get a notice: the landing page, the app,
-// Storybook and its preview frame, and the 404 page that the host shows for every other address.
-const MOVED_PAGES = [
-  "index.html",
-  "preview/index.html",
-  "storybook/index.html",
-  "storybook/iframe.html",
-  "404.html",
-];
-
-/**
- * Returns the notice pages that replace the old site once it has moved: one for each of its pages
- * in the source language, and the landing page in every other language the app ships, plus `en-XA`
- * and `en-Arab` when `pseudo` is set. Each says the site has moved and links to the same page at
- * `movedTo`, with its query and fragment, which a script copies from the address it's shown at,
- * so the 404 page links to the missing page's own path there. Without the script, the 404 page
- * links to the new home page. The link is the reader's choice: nothing redirects. Every page but
- * the 404 page names its new address as its canonical URL. The images and the script's paths
- * start at the path of `siteUrl`, the old address, or `/` without it.
- * @throws `Error` if the template uses a placeholder or catalog key that doesn't exist.
- */
-export function buildMovedPages({
-  template,
-  pseudo,
-  siteUrl,
-  movedTo,
-}: MovedPageOptions): LandingPage[] {
-  checkPlaceholders(template);
-  const { languages, i18n } = loadCatalog(pseudo);
-  const root = siteUrl === undefined ? "/" : new URL(siteUrl).pathname;
-  const site = new URL(movedTo);
-  return languages.flatMap((language) => {
-    const source = language === sourceLanguage;
-    const t = translator(i18n, language);
-    const title = t("app.pageTitle", { page: t("landing.moved.title"), app: t("app.productName") });
-    const paths = source ? MOVED_PAGES : [`${language}/index.html`];
-    return paths.map((path) => {
-      const notFound = path === "404.html";
-      const target = new URL(notFound ? "" : path.replace(/(^|\/)index\.html$/, "$1"), site).href;
-      const values: Record<string, string> = {
-        lang: escapeHtml(language),
-        dir: i18n.dir(language),
-        title: escapeHtml(String(title)),
-        root: escapeHtml(root),
-        site: escapeHtml(site.href),
-        target: escapeHtml(target),
-      };
-      const page = notFound ? withoutLinesUsing(template, 'rel="canonical"') : template;
-      const html = fillTemplate(page, values, i18n, language, { host: site.host });
-      return { language, path, html };
-    });
   });
 }

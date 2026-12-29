@@ -437,8 +437,7 @@ app build on `SITE_URL`. Any other absolute URL the site adds, such as
 CI builds every site, pull requests included, for the production address:
 `code-quality.yml` sets `SITE_URL=https://icon-builder.jnyeholt.io/` once, for
 the whole workflow. A pull request's preview is then the build production would
-get, so its canonical links name production. The Pages cleanup workflow still
-finds the old Pages previews from `actions/configure-pages`' `base_url`.
+get, so its canonical links name production.
 
 The app page loads Mermaid from `cdn.jsdelivr.net`, so a host that sends a
 Content-Security-Policy must allow scripts from it.
@@ -456,8 +455,8 @@ token from the `cloudflare` environment, which only `main` can use. It skips
 itself when its commit is no longer `main`'s head or its run has a later
 attempt, so an older run never replaces a newer deploy; to deploy again, re-run
 the latest run on `main`. The `cloudflare-health` job then checks that the site,
-the app, Storybook and the badge load. The old address keeps its last Pages
-deploy until it becomes a notice (see [The old address](#the-old-address)).
+the app, Storybook and the badge load. The old address shows notice pages that
+link here (see [The old address](#the-old-address)).
 
 `wrangler.jsonc` serves `_site`, the whole site as CI's build and site jobs
 assemble it, and answers a missing page with the nearest `404.html` and a 404
@@ -469,30 +468,26 @@ Cloudflare account.
 
 ### The old address
 
-`https://wintermuted.github.io/icon-builder/` keeps its last Pages deploy until
-the notice that replaces it is published, following step 4 of corpo's hosting
-runbook. Each of the old site's pages, the landing page, `preview/`, `storybook/`
-and `storybook/iframe.html`, then says the site has moved and links to the same
-page at `https://icon-builder.jnyeholt.io/`, and any other address shows the
-notice with a 404 status. A short script carries the path, query and fragment
-over to the link, so `preview/#asset/wm-spark` links to the same asset; without
-JavaScript, each page links to its own page and the 404 page to the home page.
-Nothing redirects: there's no meta refresh, script navigation or timer, so the
-reader chooses to follow the link. The notice's template is `site/moved.html`
-and its text is the catalog's `landing.moved`, so it's translated like the other
-pages.
+`https://wintermuted.github.io/icon-builder/` shows notice pages, following step 4
+of corpo's hosting runbook. Each of the old site's pages, the landing page,
+`preview/`, `storybook/` and `storybook/iframe.html`, says the site has moved
+and links to the same page at `https://icon-builder.jnyeholt.io/`, and any other
+address shows the notice with a 404 status. A short script carries the path,
+query and fragment over to the link, so `preview/#asset/wm-spark` links to the
+same asset; without JavaScript, each page links to its own page and the 404 page
+to the home page. Nothing redirects: there's no meta refresh, script navigation
+or timer, so the reader chooses to follow the link.
 
-`SITE_URL=<old address> MOVED_TO=<new address> node scripts/node/build-moved-site.mjs <folder>`
-writes the notice pages, and the two images they show, into an emptied folder.
-`.github/workflows/publish-moved-notice.yml` publishes them. Run it by hand from
-`main`, once: `gh workflow run publish-moved-notice.yml --repo wintermuted/icon-builder --ref main`.
-It builds the pages for the address in the repository's Pages settings, replaces
-everything on `gh-pages` with them, the previews included, deploys Pages and
-checks that the old pages show the notice. Its publish job only copies the built
-pages, with no install or repository script, because it can write `gh-pages`.
-`packages/preview-app/test/moved-notice.test.mjs` checks each page's link, that
-nothing navigates, and the notice in both pseudo-locales with axe, and
-`accessibility.test.mjs` checks it in both themes.
+The notice was published once, on December 29, 2026, by
+[run 52576849102](https://github.com/wintermuted/icon-builder/actions/runs/52576849102) of
+[`publish-moved-notice.yml`](https://github.com/wintermuted/icon-builder/blob/49889bea7f4f15f2923f3fe2bf63afa19a767f00/.github/workflows/publish-moved-notice.yml).
+It replaced everything on `gh-pages`, the pull request previews included, and
+deployed that to Pages, which keeps serving it.
+Nothing publishes to Pages any more: that workflow, the Pages preview cleanup and
+the code only they used are deleted.
+[#159](https://github.com/wintermuted/icon-builder/pull/159) has the notice's
+template, its catalog text, the script that built it and the workflow, if it ever
+needs publishing again.
 
 ### Storybook publishing
 
@@ -522,11 +517,7 @@ when the pull request closes. They run one at a time, in order, and a preview
 checks that its pull request is still open, so none outlives a closed pull
 request. Both run from `main`'s copy, with `main`'s
 `wrangler.jsonc` and lockfile, never the pull request's code, because they hold
-the Cloudflare token. Pull requests opened before the move keep their Pages
-preview under `/icon-builder/previews/pr-<number>/` until they close: then
-`.github/workflows/cleanup-preview-pages.yml` removes it, with the preview of any
-other pull request that isn't open (`scripts/node/prune-previews.mjs`), deploys
-Pages again and checks that the removed previews return 404.
+the Cloudflare token.
 
 Vite uses relative asset URLs and an isolated Storybook configuration, so the
 same static catalog works at a domain's root and under any path. Add stories under
@@ -706,9 +697,6 @@ language means adding a catalog. No other language ships yet.
 | A name, code or number that `en-Arab` draws in a different order from how it reads isolated, such as `#C084FC` drawn as `C084FC#`, in the page's text, a `title` or `placeholder`, the document title, or what a text field or select shows                         | `packages/preview-app/test/pseudo-locale.test.mjs`, through `findReorderedValues` in `test/pseudo-locale-page.ts` and `findReorderedFieldValues` in `test/values-that-move.mjs`, in `npm run test:i18n` |
 | A field that edits a name, code or number and draws what's typed out of order in `en-Arab`, such as `-30` drawn as `30-`, or a name or code field that doesn't follow the page while empty, or a delete confirmation that doesn't isolate the name                  | `packages/preview-app/test/user-data-direction.test.mjs`, in `npm run test:i18n`                                                                                                                        |
 | A story with unlocalized text, a number or date formatted for `en-US`, a wrong `lang` or `dir`, sideways scrolling, a container that scrolls sideways or cuts its content off, a value drawn out of order in `en-Arab`, or an axe violation in `en-XA` or `en-Arab` | `packages/storybook/test/pseudo-locale.test.mjs`, in `npm run test:storybook-i18n`                                                                                                                      |
-
-`packages/preview-app/test/moved-notice.test.mjs` checks the notice that replaces the old address's pages the same way
-(see [The old address](#the-old-address)).
 
 The page check opens every page in both pseudo-locales: the landing and 404 pages, the home and About
 tabs, a project page, the asset editor and a steering source page. It checks them again with the

@@ -1,7 +1,6 @@
 /**
  * The English text for the site's landing page and 404 page, which the build generates from
- * `site/index.html` and `site/404.html`, and for the notice that replaces the old address's pages,
- * which `scripts/node/build-moved-site.mjs` generates from `site/moved.html`.
+ * `site/index.html` and `site/404.html`.
  */
 export default {
   description:
@@ -36,10 +35,5 @@ export default {
     title: "Page not found",
     body: "There's no page at this address. The link may be wrong, or the page may have moved.",
     home: "Go to the home page",
-  },
-  moved: {
-    title: "This site has moved",
-    body: "It's now at <0>{{host}}</0>. This address no longer gets updates.",
-    link: "Open this page at the new address",
   },
 };
