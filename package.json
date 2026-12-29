@@ -10,6 +10,7 @@
     "packages/*"
   ],
   "description": "Agentic Icon Builder for SVG-first logo and glyph workflows, previews, and exports.",
+  "homepage": "https://icon-builder.jnyeholt.io/",
   "scripts": {
     "nx": "nx",
     "graph": "nx graph",

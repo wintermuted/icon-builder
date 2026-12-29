@@ -1,6 +1,6 @@
 # Accessibility statement for Icon Builder
 
-[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Ficon-builder%2Fbadges%2Faccessibility.json)](https://github.com/wintermuted/icon-builder/actions/workflows/code-quality.yml?query=branch%3Amain)
+[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Ficon-builder.jnyeholt.io%2Fbadges%2Faccessibility.json)](https://github.com/wintermuted/icon-builder/actions/workflows/code-quality.yml?query=branch%3Amain)
 [![Manual accessibility check: not yet](https://img.shields.io/badge/manual_check-not_yet-6e7781)](#manual-checks)
 
 Icon Builder should be usable by everyone, including people who use a keyboard, a screen reader, zoom or reduced motion. This statement says what we check, what we know doesn't work yet and how to tell us about a barrier.
@@ -17,7 +17,7 @@ Icon Builder hasn't been evaluated against every WCAG 2.2 Level A and AA success
 
 ## Automated checks
 
-These checks run on every pull request and every push to `main`, and any violation fails the run. The checks badge at the top shows whether the page scans passed on `main`, for the build the site at `https://wintermuted.github.io/icon-builder/` shows, and [the latest results](https://github.com/wintermuted/icon-builder/actions/workflows/code-quality.yml?query=branch%3Amain) list each check.
+These checks run on every pull request and every push to `main`, and any violation fails the run. The checks badge at the top shows whether the page scans passed on `main`, for the build the site at `https://icon-builder.jnyeholt.io/` shows, and [the latest results](https://github.com/wintermuted/icon-builder/actions/workflows/code-quality.yml?query=branch%3Amain) list each check.
 
 | Check       | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,7 +1,7 @@
 # Icon Builder
 
-[![Locally bundled browser size (gzip)](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Ficon-builder%2Fbadges%2Fbrowser-size.json)](#browser-download-size)
-[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Ficon-builder%2Fbadges%2Faccessibility.json)](docs/accessibility.md)
+[![Locally bundled browser size (gzip)](https://img.shields.io/endpoint?url=https%3A%2F%2Ficon-builder.jnyeholt.io%2Fbadges%2Fbrowser-size.json)](#browser-download-size)
+[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Ficon-builder.jnyeholt.io%2Fbadges%2Faccessibility.json)](docs/accessibility.md)
 [![Manual accessibility check: not yet](https://img.shields.io/badge/manual_check-not_yet-6e7781)](docs/accessibility.md#manual-checks)
 
 Agentic workflow app for building SVG logos and glyphs, authoring markdown-driven Mermaid diagrams, generating deterministic PNGs, and capturing browser screenshots.
@@ -396,10 +396,10 @@ the capture workflow serves it through the backend's `--built` mode.
 Project color analysis retains valid SVG colors when another asset fails and
 reports the unavailable assets instead of hiding all results.
 
-### Pages landing page
+### Landing page
 
-`https://wintermuted.github.io/icon-builder/` serves a static landing page that
-links into the app at `/icon-builder/preview/`. The app stays at that path because
+`https://icon-builder.jnyeholt.io/` serves a static landing page that links into
+the app at `/preview/`. The app stays at that path because
 its asset and data URLs resolve one level below the site root. The app's build
 writes the landing page from the template `site/index.html` and the catalog (see
 [Internationalization](#internationalization)), so `dist/preview-app/` holds the
@@ -445,8 +445,9 @@ Content-Security-Policy must allow scripts from it.
 
 ### Cloudflare
 
-The site is moving to Cloudflare Workers at `icon-builder.jnyeholt.io` (#155),
-following corpo's hosting template and ADR 0007. Each push to `main` deploys it
+The site is hosted on Cloudflare Workers at `https://icon-builder.jnyeholt.io/`
+([ADR 0004](docs/adr/0004-host-the-app-on-cloudflare-workers.md)), following
+corpo's hosting template and ADR 0007. Each push to `main` deploys it
 there, in the `cloudflare` job of `code-quality.yml`, once the `site` job has
 assembled the site and its badges. That job downloads the `site` artifact and
 runs only Wrangler, at the version the lockfile pins: no `npm ci`, no repository
@@ -504,8 +505,8 @@ not its entrypoint or backend. Mermaid is bundled so diagram examples work
 without a CDN. Sidebar stories use separate storage keys to avoid changing
 the app's persisted sidebar preferences.
 
-Storybook is published at `https://wintermuted.github.io/icon-builder/storybook/`
-alongside the app at `/icon-builder/preview/`. CI's build job stages
+Storybook is published at `https://icon-builder.jnyeholt.io/storybook/`
+alongside the app at `/preview/`. CI's build job stages
 `dist/storybook/` into the same site as the app, and the `cloudflare-health` job
 checks both after each deploy. CI's storybook job renders the catalog at a
 domain's root and under a nested path, including all 73 stories, 32 generated Docs
