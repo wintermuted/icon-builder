@@ -1,10 +1,10 @@
 # 0003: Host the app on GitHub Pages with per-PR previews
 
-- Status: Accepted
+- Status: Superseded
 - Status note: Since [#78](https://github.com/wintermuted/icon-builder/issues/78), production deploys from the `deploy` job in [`code-quality.yml`](../../.github/workflows/code-quality.yml) on every push to `main`, after the page scans, with the [WCAG checks badge](../accessibility.md#automated-checks) at `badges/accessibility.json`, and `deploy-preview-pages.yml` publishes only pull request previews. Every deploy and the cleanup queue in order in the `pages` concurrency group. Since [#56](https://github.com/wintermuted/icon-builder/issues/56), the cleanup deploys Pages after removing a closed pull request's preview, so it stops being served within minutes, and the cleanup and each preview deploy remove the preview of any other pull request that isn't open. Since [#154](https://github.com/wintermuted/icon-builder/issues/154), the build takes the site's address from one setting, `SITE_URL`, which CI reads from the repository's Pages settings with `actions/configure-pages`, so the pages name no host and the build works at a domain's root or under any path ([README](../../README.md#site-address)). The workflows take the deployed URLs from `configure-pages`' `base_url` and `deploy-pages`' `page_url` instead of building `https://<owner>.github.io/<repo>/`. Since [#155](https://github.com/wintermuted/icon-builder/issues/155)'s deploy pull request, following corpo's [ADR 0007](https://github.com/wintermuted/corpo/blob/main/docs/adr/0007-host-each-app-on-cloudflare-workers.md), production deploys to Cloudflare Workers at `https://icon-builder.jnyeholt.io/` from the `cloudflare` job in `code-quality.yml`, every CI build sets `SITE_URL` to that address, and pull requests get Cloudflare previews from `cloudflare-preview.yml`. Pages no longer deploys, so `https://wintermuted.github.io/icon-builder/` keeps its last deploy, and `deploy-preview-pages.yml` is gone. `cleanup-preview-pages.yml` stays until the old address becomes a notice, to remove the Pages previews of pull requests opened before the move. `publish-moved-notice.yml`, run by hand once, replaces the old address, and everything on `gh-pages`, with notice pages that link to the same page at the new address ([README](../../README.md#the-old-address)). A later pull request for #155 supersedes this ADR.
-- Date: 2026-12-21
+- Date: 2026-12-28
 - Supersedes: None
-- Superseded by: None
+- Superseded by: [0004](0004-host-the-app-on-cloudflare-workers.md)
 
 ## Context
 
