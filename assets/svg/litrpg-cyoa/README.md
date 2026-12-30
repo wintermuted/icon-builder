@@ -13,8 +13,10 @@ Icons for the LitRPG choose-your-own-adventure app, mixing books, branching choi
 - `litrpg-cyoa-dialogue-choice.svg` — Dialogue Choice: A parchment dialogue box offering two choices with a selection arrow.
 - `litrpg-cyoa-mono-book.svg` — Mono Book: A single-color plum outline of an open book with a forking path, on parchment.
 
-`litrpg-cyoa-book-branch.svg` is the initial primary icon and is assigned to the favicon, app
-icon, and logo mark slots. The others are alternatives.
+## Adopted icon: Book Branch
+
+`litrpg-cyoa-book-branch.svg` is the adopted LitRPG CYOA logo. It is the primary
+icon and is assigned to the favicon, app icon, and logo mark slots. The others are alternatives.
 
 Palette: Plum #2B1D3A, parchment #EFE3C8, gold #E0B04A, crimson #C2453D, emerald #3FA37A and sky #6FA8DC.
 
