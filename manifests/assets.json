@@ -1007,7 +1007,8 @@
       "agentSteer": {
         "notes": [
           "Mix the JN monogram with web, domain and terminal motifs.",
-          "Use the ink, cream, indigo, sky and orange palette."
+          "Use the ink, cream, indigo, sky and orange palette.",
+          "Wintermuted-aligned treatments reuse the brand's isometric cube, hexagon, muted RGB faces and teal spark."
         ],
         "sources": []
       }
@@ -1050,7 +1051,8 @@
       "agentSteer": {
         "notes": [
           "Use boxes, labels, shelves and checklists.",
-          "Keep the forest green and kraft cardboard palette."
+          "Keep the forest green and kraft cardboard palette.",
+          "The app currently focuses on kitchen inventory and cooking: pantry, fridge, spices, recipes and groceries."
         ],
         "sources": []
       }
@@ -12423,6 +12425,982 @@
       "groups": [
         "Inventory",
         "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-kitchen-pantry-jar",
+      "label": "Inventory Kitchen Pantry Jar",
+      "source": "assets/svg/inventory/inventory-kitchen-pantry-jar.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Kitchen"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-kitchen-stock-pot",
+      "label": "Inventory Kitchen Stock Pot",
+      "source": "assets/svg/inventory/inventory-kitchen-stock-pot.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Kitchen"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-kitchen-fridge",
+      "label": "Inventory Kitchen Fridge",
+      "source": "assets/svg/inventory/inventory-kitchen-fridge.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Kitchen"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-kitchen-spice-rack",
+      "label": "Inventory Kitchen Spice Rack",
+      "source": "assets/svg/inventory/inventory-kitchen-spice-rack.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Kitchen"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-kitchen-recipe-card",
+      "label": "Inventory Kitchen Recipe Card",
+      "source": "assets/svg/inventory/inventory-kitchen-recipe-card.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Kitchen"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-kitchen-grocery-bag",
+      "label": "Inventory Kitchen Grocery Bag",
+      "source": "assets/svg/inventory/inventory-kitchen-grocery-bag.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Kitchen"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-kitchen-chef-hat",
+      "label": "Inventory Kitchen Chef Hat",
+      "source": "assets/svg/inventory/inventory-kitchen-chef-hat.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Kitchen"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-kitchen-mono-pot",
+      "label": "Inventory Kitchen Mono Pot",
+      "source": "assets/svg/inventory/inventory-kitchen-mono-pot.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Kitchen"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-wm-cube-jn",
+      "label": "jnyeholt.io Wintermuted Cube JN",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-wm-cube-jn.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Logomark",
+      "groups": [
+        "jnyeholt.io",
+        "Wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-wm-cube-jn-grayscale",
+      "label": "jnyeholt.io Wintermuted Cube JN Grayscale",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-wm-cube-jn-grayscale.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Logomark",
+      "groups": [
+        "jnyeholt.io",
+        "Wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-wm-cube-prompt",
+      "label": "jnyeholt.io Wintermuted Cube Prompt",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-wm-cube-prompt.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Logomark",
+      "groups": [
+        "jnyeholt.io",
+        "Wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-wm-hex-monogram",
+      "label": "jnyeholt.io Wintermuted Hex Monogram",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-wm-hex-monogram.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Logomark",
+      "groups": [
+        "jnyeholt.io",
+        "Wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-wm-cube-spark",
+      "label": "jnyeholt.io Wintermuted Cube Spark",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-wm-cube-spark.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Logomark",
+      "groups": [
+        "jnyeholt.io",
+        "Wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-wm-browser-cube",
+      "label": "jnyeholt.io Wintermuted Browser Cube",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-wm-browser-cube.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Logomark",
+      "groups": [
+        "jnyeholt.io",
+        "Wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-wm-exploded-cube",
+      "label": "jnyeholt.io Wintermuted Exploded Cube",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-wm-exploded-cube.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Logomark",
+      "groups": [
+        "jnyeholt.io",
+        "Wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-wm-outline-jn",
+      "label": "jnyeholt.io Wintermuted Outline JN",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-wm-outline-jn.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Logomark",
+      "groups": [
+        "jnyeholt.io",
+        "Wintermuted"
       ],
       "variants": [
         {

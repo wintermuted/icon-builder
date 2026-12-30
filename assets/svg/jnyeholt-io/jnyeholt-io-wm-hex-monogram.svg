@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">jnyeholt.io - Wintermuted Hex Monogram</title>
+  <desc id="description">A JN monogram in muted green and blue inside the Wintermuted hexagon outline.</desc>
+  <rect width="128" height="128" rx="28" fill="#101828"/>
+  <path d="M64 18L108 43V85L64 110L20 85V43L64 18Z" fill="#18243A" stroke="#B86F6F" stroke-width="4" stroke-linejoin="round"/>
+  <g stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M58 42V74a11 11 0 0 1-22 0" stroke="#6F9B7A"/>
+    <path d="M70 86V42L92 86V42" stroke="#6F86B3"/>
+  </g>
+</svg>

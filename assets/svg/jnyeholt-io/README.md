@@ -21,6 +21,21 @@ Palette: Ink #0F172A, cream #F8F5EE, indigo #6366F1, sky #38BDF8, orange #FB923C
 All icons have light/dark output variants registered at 16, 32, 64, 128, 192,
 and 512 px.
 
+## Wintermuted treatments
+
+These treatments tie the site to the Wintermuted brand: its isometric cube and
+hexagon, the muted RGB faces (#6F9B7A, #6F86B3, #B86F6F) on #101828, the grayscale
+and white-outline variants, and the teal spark (#5EEAD4). They are grouped as Wintermuted.
+
+- `jnyeholt-io-wm-cube-jn.svg` — Wintermuted Cube JN: The Wintermuted muted RGB cube mark with J and N drawn on its two side faces.
+- `jnyeholt-io-wm-cube-jn-grayscale.svg` — Wintermuted Cube JN Grayscale: The grayscale Wintermuted cube mark on black with dark J and N on its side faces.
+- `jnyeholt-io-wm-cube-prompt.svg` — Wintermuted Cube Prompt: The muted RGB cube mark with a terminal prompt printed on its right face.
+- `jnyeholt-io-wm-hex-monogram.svg` — Wintermuted Hex Monogram: A JN monogram in muted green and blue inside the Wintermuted hexagon outline.
+- `jnyeholt-io-wm-cube-spark.svg` — Wintermuted Cube Spark: The white outline Wintermuted cube with the teal Wintermuted spark on its top face.
+- `jnyeholt-io-wm-browser-cube.svg` — Wintermuted Browser Cube: A browser window with muted RGB window dots framing the Wintermuted cube mark.
+- `jnyeholt-io-wm-exploded-cube.svg` — Wintermuted Exploded Cube: The muted RGB cube mark with its faces pulled apart around a teal core.
+- `jnyeholt-io-wm-outline-jn.svg` — Wintermuted Outline JN: The white outline Wintermuted cube with J and N stroked on its side faces.
+
 ## Authoring
 
 Use the `/create-svg-asset` Copilot Chat prompt with:

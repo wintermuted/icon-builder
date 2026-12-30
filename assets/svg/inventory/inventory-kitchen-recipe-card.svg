@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Inventory - Recipe Card</title>
+  <desc id="description">A recipe card listing ingredients as colored dots beside text lines.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#14352B"/>
+  <rect x="20" y="24" width="88" height="80" rx="8" fill="#E8EDF0"/>
+  <path d="M20 32a8 8 0 0 1 8-8h72a8 8 0 0 1 8 8v12H20Z" fill="#D9A066"/>
+  <rect x="30" y="31" width="40" height="6" rx="3" fill="#14352B"/>
+  <circle cx="34" cy="60" r="5" fill="#F28C38"/><rect x="46" y="57" width="48" height="6" rx="3" fill="#14352B"/>
+  <circle cx="34" cy="76" r="5" fill="#7FD1AE"/><rect x="46" y="73" width="38" height="6" rx="3" fill="#14352B"/>
+  <circle cx="34" cy="92" r="5" fill="#E2574C"/><rect x="46" y="89" width="44" height="6" rx="3" fill="#9AB0A6"/>
+</svg>
