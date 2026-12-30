@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Inventory - Mono Box</title>
+  <desc id="description">A single-color forest-green outline of a taped box on a light tile.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#E8EDF0"/>
+  <g fill="none" stroke="#14352B" stroke-width="5" stroke-linejoin="round">
+    <path d="M64 26L102 44V86L64 104L26 86V44Z"/>
+    <path d="M26 44L64 62L102 44M64 62V104M45 35L83 53"/>
+  </g>
+</svg>

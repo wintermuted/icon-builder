@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">Icon Builder - Cube Sparkle</title>
+  <desc id="description">The Wintermuted muted RGB cube with a white sparkle on its top face.</desc>
+  <rect width="128" height="128" rx="28" fill="#101828"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" stroke="#24324A" stroke-width="2"/>
+  <path d="M64 24L98 44L64 64L30 44Z" fill="#6F86B3"/>
+  <path d="M30 44L64 64V104L30 84Z" fill="#6F9B7A"/>
+  <path d="M98 44L64 64V104L98 84Z" fill="#B86F6F"/>
+  <g transform="translate(49 29) scale(1.25)" stroke="#F8FAFC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">jnyeholt.io - Mono Monogram</title>
+  <desc id="description">A single-color ink JN monogram on a cream tile.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#F8F5EE"/>
+  <g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 30V76a15 15 0 0 1-30 0" stroke="#0F172A"/>
+    <path d="M72 98V30L100 98V30" stroke="#0F172A"/>
+  </g>
+</svg>

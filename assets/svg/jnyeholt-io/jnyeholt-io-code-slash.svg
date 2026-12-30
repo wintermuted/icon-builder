@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">jnyeholt.io - Code Slash</title>
+  <desc id="description">Code brackets in indigo and sky around an orange slash.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#0F172A"/>
+  <g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 40L20 64l22 24" stroke="#6366F1"/>
+    <path d="M86 40l22 24-22 24" stroke="#38BDF8"/>
+    <path d="M72 32L56 96" stroke="#FB923C"/>
+  </g>
+</svg>

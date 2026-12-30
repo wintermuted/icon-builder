@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">jnyeholt.io - Prompt</title>
+  <desc id="description">A cream terminal prompt chevron with an orange cursor.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#0F172A"/>
+  <path d="M32 40l26 24-26 24" fill="none" stroke="#F8F5EE" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="64" y="82" width="34" height="11" rx="5.5" fill="#FB923C"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">JSON Resume Wintermuted - Badge</title>
+  <desc id="description">A circular profile badge with a green person framed by red JSON braces.</desc>
+  <rect width="128" height="128" rx="28" fill="#101828"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" stroke="#24324A" stroke-width="2"/>
+  <circle cx="64" cy="64" r="44" fill="#18243A" stroke="#6F86B3" stroke-width="4"/>
+  <circle cx="64" cy="54" r="11" fill="#6F9B7A"/>
+  <path d="M46 86a18 18 0 0 1 36 0z" fill="#6F9B7A"/>
+  <g stroke="#B86F6F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 42q-6 0-6 7v6q0 5-5 7q5 2 5 7v6q0 7 6 7"/>
+    <path d="M88 42q6 0 6 7v6q0 5 5 7q-5 2-5 7v6q0 7-6 7"/>
+  </g>
+</svg>

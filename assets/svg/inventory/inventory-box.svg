@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Inventory - Box</title>
+  <desc id="description">A taped kraft cardboard box in isometric view on a forest-green tile.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#14352B"/>
+  <polygon points="64,26 102,44 64,62 26,44" fill="#E8B67A"/>
+  <polygon points="26,44 64,62 64,104 26,86" fill="#D9A066"/>
+  <polygon points="102,44 64,62 64,104 102,86" fill="#B9844E"/>
+  <polygon points="41,37 49,33 87,51 79,55" fill="#F2D16B"/>
+</svg>

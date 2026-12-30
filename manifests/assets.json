@@ -100,7 +100,7 @@
       }
     },
     {
-      "name": "wm-assets-workflows",
+      "name": "Icon Builder",
       "primaryAssetId": "wm-assets-workflows-icon-grayscale",
       "iconSlots": {
         "favicon": {
@@ -133,7 +133,7 @@
         "notes": [],
         "sources": []
       },
-      "slug": "wm-assets-workflows"
+      "slug": "icon-builder"
     },
     {
       "name": "Solar Punk",
@@ -965,6 +965,92 @@
         "notes": [
           "Blend book and branching-choice motifs with RPG game elements.",
           "Use the plum, parchment, gold and crimson palette."
+        ],
+        "sources": []
+      }
+    },
+    {
+      "name": "jnyeholt.io",
+      "slug": "jnyeholt-io",
+      "primaryAssetId": "jnyeholt-io-monogram",
+      "samplePrompts": [
+        "/create-svg-asset\n\nProject: jnyeholt.io\nDirectory: assets/svg/jnyeholt-io/"
+      ],
+      "documentation": "assets/svg/jnyeholt-io/README.md",
+      "iconSlots": {
+        "favicon": {
+          "title": "Favicon",
+          "assetId": "jnyeholt-io-monogram",
+          "note": ""
+        },
+        "appIcon": {
+          "title": "Web App Icon",
+          "assetId": "jnyeholt-io-monogram",
+          "note": ""
+        },
+        "logoMark": {
+          "title": "Logo Mark",
+          "assetId": "jnyeholt-io-monogram",
+          "note": ""
+        },
+        "wordmark": {
+          "title": "Wordmark",
+          "assetId": "",
+          "note": ""
+        },
+        "socialPreview": {
+          "title": "Social Preview",
+          "assetId": "",
+          "note": ""
+        }
+      },
+      "agentSteer": {
+        "notes": [
+          "Mix the JN monogram with web, domain and terminal motifs.",
+          "Use the ink, cream, indigo, sky and orange palette."
+        ],
+        "sources": []
+      }
+    },
+    {
+      "name": "Inventory",
+      "slug": "inventory",
+      "primaryAssetId": "inventory-box",
+      "samplePrompts": [
+        "/create-svg-asset\n\nProject: Inventory\nDirectory: assets/svg/inventory/"
+      ],
+      "documentation": "assets/svg/inventory/README.md",
+      "iconSlots": {
+        "favicon": {
+          "title": "Favicon",
+          "assetId": "inventory-box",
+          "note": ""
+        },
+        "appIcon": {
+          "title": "Web App Icon",
+          "assetId": "inventory-box",
+          "note": ""
+        },
+        "logoMark": {
+          "title": "Logo Mark",
+          "assetId": "inventory-box",
+          "note": ""
+        },
+        "wordmark": {
+          "title": "Wordmark",
+          "assetId": "",
+          "note": ""
+        },
+        "socialPreview": {
+          "title": "Social Preview",
+          "assetId": "",
+          "note": ""
+        }
+      },
+      "agentSteer": {
+        "notes": [
+          "Use boxes, labels, shelves and checklists.",
+          "Keep the forest green and kraft cardboard palette."
         ],
         "sources": []
       }
@@ -2332,11 +2418,11 @@
     {
       "id": "wm-assets-workflows-icon",
       "label": "Agentic Icon Builder Mark",
-      "source": "assets/svg/wm-assets-workflows/wm-assets-workflows-icon.svg",
-      "project": "wm-assets-workflows",
+      "source": "assets/svg/icon-builder/wm-assets-workflows-icon.svg",
+      "project": "Icon Builder",
       "logoType": "Glyph",
       "groups": [
-        "wm-assets-workflows"
+        "Icon Builder"
       ],
       "variants": [
         {
@@ -2556,11 +2642,11 @@
     {
       "id": "wm-assets-workflows-icon-grayscale",
       "label": "Agentic Icon Builder Mark Grayscale",
-      "source": "assets/svg/wm-assets-workflows/wm-assets-workflows-icon-grayscale.svg",
-      "project": "wm-assets-workflows",
+      "source": "assets/svg/icon-builder/wm-assets-workflows-icon-grayscale.svg",
+      "project": "Icon Builder",
       "logoType": "Glyph",
       "groups": [
-        "wm-assets-workflows"
+        "Icon Builder"
       ],
       "variants": [
         {
@@ -2584,11 +2670,11 @@
     {
       "id": "wm-assets-workflows-icon-mono",
       "label": "Agentic Icon Builder Mark Mono",
-      "source": "assets/svg/wm-assets-workflows/wm-assets-workflows-icon-mono.svg",
-      "project": "wm-assets-workflows",
+      "source": "assets/svg/icon-builder/wm-assets-workflows-icon-mono.svg",
+      "project": "Icon Builder",
       "logoType": "Glyph",
       "groups": [
-        "wm-assets-workflows"
+        "Icon Builder"
       ],
       "variants": [
         {
@@ -2612,11 +2698,11 @@
     {
       "id": "wm-assets-workflows-icon-mono-inverted",
       "label": "Agentic Icon Builder Mark Mono Inverted",
-      "source": "assets/svg/wm-assets-workflows/wm-assets-workflows-icon-mono-inverted.svg",
-      "project": "wm-assets-workflows",
+      "source": "assets/svg/icon-builder/wm-assets-workflows-icon-mono-inverted.svg",
+      "project": "Icon Builder",
       "logoType": "Glyph",
       "groups": [
-        "wm-assets-workflows"
+        "Icon Builder"
       ],
       "variants": [
         {
@@ -11024,6 +11110,1318 @@
       "logoType": "Glyph",
       "groups": [
         "LitRPG CYOA",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-wintermuted-icon-key-value",
+      "label": "JSON Resume Wintermuted Mark Key Value",
+      "source": "assets/svg/json-resume-wintermuted/json-resume-wintermuted-icon-key-value.svg",
+      "project": "json-resume-wintermuted",
+      "logoType": "Logomark",
+      "groups": [
+        "json-resume-wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-wintermuted-icon-tree",
+      "label": "JSON Resume Wintermuted Mark Tree",
+      "source": "assets/svg/json-resume-wintermuted/json-resume-wintermuted-icon-tree.svg",
+      "project": "json-resume-wintermuted",
+      "logoType": "Logomark",
+      "groups": [
+        "json-resume-wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-wintermuted-icon-cube",
+      "label": "JSON Resume Wintermuted Mark Cube",
+      "source": "assets/svg/json-resume-wintermuted/json-resume-wintermuted-icon-cube.svg",
+      "project": "json-resume-wintermuted",
+      "logoType": "Logomark",
+      "groups": [
+        "json-resume-wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-wintermuted-icon-terminal",
+      "label": "JSON Resume Wintermuted Mark Terminal",
+      "source": "assets/svg/json-resume-wintermuted/json-resume-wintermuted-icon-terminal.svg",
+      "project": "json-resume-wintermuted",
+      "logoType": "Logomark",
+      "groups": [
+        "json-resume-wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-wintermuted-icon-badge",
+      "label": "JSON Resume Wintermuted Mark Badge",
+      "source": "assets/svg/json-resume-wintermuted/json-resume-wintermuted-icon-badge.svg",
+      "project": "json-resume-wintermuted",
+      "logoType": "Logomark",
+      "groups": [
+        "json-resume-wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-wintermuted-icon-grayscale-sections",
+      "label": "JSON Resume Wintermuted Mark Grayscale Sections",
+      "source": "assets/svg/json-resume-wintermuted/json-resume-wintermuted-icon-grayscale-sections.svg",
+      "project": "json-resume-wintermuted",
+      "logoType": "Logomark",
+      "groups": [
+        "json-resume-wintermuted"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "wm-assets-workflows-icon-pen-nib",
+      "label": "Agentic Icon Builder Mark Pen Nib",
+      "source": "assets/svg/icon-builder/wm-assets-workflows-icon-pen-nib.svg",
+      "project": "Icon Builder",
+      "logoType": "Logomark",
+      "groups": [
+        "Icon Builder"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "wm-assets-workflows-icon-vector-path",
+      "label": "Agentic Icon Builder Mark Vector Path",
+      "source": "assets/svg/icon-builder/wm-assets-workflows-icon-vector-path.svg",
+      "project": "Icon Builder",
+      "logoType": "Logomark",
+      "groups": [
+        "Icon Builder"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "wm-assets-workflows-icon-layers",
+      "label": "Agentic Icon Builder Mark Layers",
+      "source": "assets/svg/icon-builder/wm-assets-workflows-icon-layers.svg",
+      "project": "Icon Builder",
+      "logoType": "Logomark",
+      "groups": [
+        "Icon Builder"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "wm-assets-workflows-icon-cube-sparkle",
+      "label": "Agentic Icon Builder Mark Cube Sparkle",
+      "source": "assets/svg/icon-builder/wm-assets-workflows-icon-cube-sparkle.svg",
+      "project": "Icon Builder",
+      "logoType": "Logomark",
+      "groups": [
+        "Icon Builder"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "wm-assets-workflows-icon-export-sizes",
+      "label": "Agentic Icon Builder Mark Export Sizes",
+      "source": "assets/svg/icon-builder/wm-assets-workflows-icon-export-sizes.svg",
+      "project": "Icon Builder",
+      "logoType": "Logomark",
+      "groups": [
+        "Icon Builder"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "wm-assets-workflows-icon-pixel-sparkle",
+      "label": "Agentic Icon Builder Mark Pixel Sparkle",
+      "source": "assets/svg/icon-builder/wm-assets-workflows-icon-pixel-sparkle.svg",
+      "project": "Icon Builder",
+      "logoType": "Logomark",
+      "groups": [
+        "Icon Builder"
+      ],
+      "variants": [
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-monogram",
+      "label": "jnyeholt.io Monogram",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-monogram.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Glyph",
+      "groups": [
+        "jnyeholt.io",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-prompt",
+      "label": "jnyeholt.io Prompt",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-prompt.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Glyph",
+      "groups": [
+        "jnyeholt.io",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-dot-io",
+      "label": "jnyeholt.io Dot IO",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-dot-io.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Glyph",
+      "groups": [
+        "jnyeholt.io",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-globe",
+      "label": "jnyeholt.io Globe",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-globe.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Glyph",
+      "groups": [
+        "jnyeholt.io",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-code-slash",
+      "label": "jnyeholt.io Code Slash",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-code-slash.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Glyph",
+      "groups": [
+        "jnyeholt.io",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-j-orbit",
+      "label": "jnyeholt.io J Orbit",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-j-orbit.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Glyph",
+      "groups": [
+        "jnyeholt.io",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-homepage",
+      "label": "jnyeholt.io Homepage",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-homepage.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Glyph",
+      "groups": [
+        "jnyeholt.io",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "jnyeholt-io-mono-monogram",
+      "label": "jnyeholt.io Mono Monogram",
+      "source": "assets/svg/jnyeholt-io/jnyeholt-io-mono-monogram.svg",
+      "project": "jnyeholt.io",
+      "logoType": "Glyph",
+      "groups": [
+        "jnyeholt.io",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-box",
+      "label": "Inventory Box",
+      "source": "assets/svg/inventory/inventory-box.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-barcode",
+      "label": "Inventory Barcode",
+      "source": "assets/svg/inventory/inventory-barcode.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-shelves",
+      "label": "Inventory Shelves",
+      "source": "assets/svg/inventory/inventory-shelves.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-checklist",
+      "label": "Inventory Checklist",
+      "source": "assets/svg/inventory/inventory-checklist.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-tag",
+      "label": "Inventory Tag",
+      "source": "assets/svg/inventory/inventory-tag.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-stack",
+      "label": "Inventory Stack",
+      "source": "assets/svg/inventory/inventory-stack.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-box-check",
+      "label": "Inventory Box Check",
+      "source": "assets/svg/inventory/inventory-box-check.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "inventory-mono-box",
+      "label": "Inventory Mono Box",
+      "source": "assets/svg/inventory/inventory-mono-box.svg",
+      "project": "Inventory",
+      "logoType": "Glyph",
+      "groups": [
+        "Inventory",
         "Concepts"
       ],
       "variants": [

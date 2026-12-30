@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">Icon Builder - Vector Path</title>
+  <desc id="description">A white bezier curve with square anchors and round control handles.</desc>
+  <rect width="128" height="128" rx="28" fill="#101828"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" stroke="#24324A" stroke-width="2"/>
+  <path d="M28 92L42 40M100 36L86 88" stroke="#3D5273" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28 92C42 40 86 88 100 36" stroke="#F8FAFC" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="42" cy="40" r="6" fill="#6F9B7A"/>
+  <circle cx="86" cy="88" r="6" fill="#6F9B7A"/>
+  <rect x="21" y="85" width="14" height="14" rx="3.5" fill="#6F86B3"/>
+  <rect x="93" y="29" width="14" height="14" rx="3.5" fill="#B86F6F"/>
+</svg>

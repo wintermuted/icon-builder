@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Inventory - Tag</title>
+  <desc id="description">A kraft inventory tag with a string loop and barcode lines.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#14352B"/>
+  <path d="M24 64L50 30H100a6 6 0 0 1 6 6V92a6 6 0 0 1-6 6H50Z" fill="#D9A066"/>
+  <circle cx="48" cy="64" r="7" fill="#14352B"/>
+  <path d="M48 64C36 50 22 48 16 56" fill="none" stroke="#E8EDF0" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#14352B"><rect x="64" y="48" width="4" height="32"/><rect x="72" y="48" width="2" height="32"/><rect x="78" y="48" width="6" height="32"/><rect x="88" y="48" width="2" height="32"/><rect x="94" y="48" width="4" height="32"/></g>
+</svg>

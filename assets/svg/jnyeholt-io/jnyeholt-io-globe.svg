@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">jnyeholt.io - Globe</title>
+  <desc id="description">A cream wireframe globe with an orange node on its orbit.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#0F172A"/>
+  <g fill="none" stroke="#F8F5EE" stroke-width="5">
+    <circle cx="64" cy="64" r="36"/>
+    <ellipse cx="64" cy="64" rx="15" ry="36"/>
+    <path d="M28 64H100"/>
+  </g>
+  <ellipse cx="64" cy="64" rx="50" ry="16" fill="none" stroke="#6366F1" stroke-width="4" transform="rotate(-25 64 64)"/>
+  <circle cx="107" cy="44" r="7" fill="#FB923C"/>
+</svg>
