@@ -13,8 +13,10 @@ Icons for the Pixel Art Builder app, a grid-based pixel drawing tool.
 - `pixel-art-builder-pixel-hammer.svg` — Pixel Hammer: A pixel-art builder's hammer with colorful sparks.
 - `pixel-art-builder-mono-block.svg` — Mono Block: A single-color pixel square with one detached pixel, on a light tile.
 
-`pixel-art-builder-pixel-heart.svg` is the initial primary icon and is assigned to the favicon, app
-icon, and logo mark slots. The others are alternatives.
+## Adopted icon: Pixel Heart
+
+`pixel-art-builder-pixel-heart.svg` is the adopted Pixel Art Builder logo. It is the primary
+icon and is assigned to the favicon, app icon, and logo mark slots. The others are alternatives.
 
 Palette: Dark #1B1B2F with pink #FF5D8F, yellow #FFD23F, cyan #3EC1D3, green #7AE582 and purple #9B5DE5 pixels.
 
