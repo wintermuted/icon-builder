@@ -1016,7 +1016,7 @@
     {
       "name": "Inventory",
       "slug": "inventory",
-      "primaryAssetId": "inventory-box",
+      "primaryAssetId": "inventory-kitchen-fridge",
       "samplePrompts": [
         "/create-svg-asset\n\nProject: Inventory\nDirectory: assets/svg/inventory/"
       ],
@@ -1024,17 +1024,17 @@
       "iconSlots": {
         "favicon": {
           "title": "Favicon",
-          "assetId": "inventory-box",
+          "assetId": "inventory-kitchen-fridge",
           "note": ""
         },
         "appIcon": {
           "title": "Web App Icon",
-          "assetId": "inventory-box",
+          "assetId": "inventory-kitchen-fridge",
           "note": ""
         },
         "logoMark": {
           "title": "Logo Mark",
-          "assetId": "inventory-box",
+          "assetId": "inventory-kitchen-fridge",
           "note": ""
         },
         "wordmark": {
