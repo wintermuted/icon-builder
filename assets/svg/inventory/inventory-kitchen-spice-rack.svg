@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Inventory - Spice Rack</title>
+  <desc id="description">Three spice jars in red, yellow and green on a kraft shelf.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#14352B"/>
+  <rect x="24" y="52" width="24" height="44" rx="4" fill="#E2574C"/>
+  <rect x="26" y="44" width="20" height="10" rx="3" fill="#B9844E"/>
+  <rect x="52" y="40" width="24" height="56" rx="4" fill="#F2D16B"/>
+  <rect x="54" y="32" width="20" height="10" rx="3" fill="#B9844E"/>
+  <rect x="80" y="60" width="24" height="36" rx="4" fill="#7FD1AE"/>
+  <rect x="82" y="52" width="20" height="10" rx="3" fill="#B9844E"/>
+  <g fill="#E8EDF0"><rect x="28" y="68" width="16" height="10" rx="2"/><rect x="56" y="64" width="16" height="10" rx="2"/><rect x="84" y="72" width="16" height="10" rx="2"/></g>
+  <rect x="16" y="96" width="96" height="8" rx="3" fill="#D9A066"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">jnyeholt.io - Wintermuted Cube JN Grayscale</title>
+  <desc id="description">The grayscale Wintermuted cube mark on black with dark J and N on its side faces.</desc>
+  <rect width="128" height="128" rx="28" fill="#000000"/>
+  <path d="M64 18L108 43V85L64 110L20 85V43L64 18Z" fill="#1F1F1F"/>
+  <path d="M64 27L96 45L64 63L32 45L64 27Z" fill="#FFFFFF"/>
+  <path d="M32 45L64 63V101L32 83V45Z" fill="#B3B3B3"/>
+  <path d="M96 45L64 63V101L96 83V45Z" fill="#6F6F6F"/>
+  <g stroke="#1F1F1F" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path transform="matrix(0.32 0.18 0 0.38 32 45)" d="M62 20V58a18 18 0 0 1-36 0"/>
+    <path transform="matrix(0.32 -0.18 0 0.38 64 63)" d="M30 82V20L70 82V20"/>
+  </g>
+</svg>

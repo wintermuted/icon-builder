@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Inventory - Chef Hat</title>
+  <desc id="description">A white chef's hat with a mint check badge, marking a meal ready to cook.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#14352B"/>
+  <circle cx="44" cy="52" r="16" fill="#E8EDF0"/>
+  <circle cx="64" cy="40" r="19" fill="#E8EDF0"/>
+  <circle cx="84" cy="52" r="16" fill="#E8EDF0"/>
+  <rect x="42" y="52" width="44" height="40" rx="4" fill="#E8EDF0"/>
+  <path d="M42 80H86" stroke="#C5D0D6" stroke-width="4"/>
+  <circle cx="94" cy="94" r="18" fill="#7FD1AE" stroke="#14352B" stroke-width="5"/>
+  <path d="M85 94l6 6 11-12" fill="none" stroke="#14352B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

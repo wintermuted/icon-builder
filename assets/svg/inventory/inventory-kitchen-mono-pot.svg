@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Inventory - Mono Pot</title>
+  <desc id="description">A single-color forest-green outline of a steaming pot on a light tile.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#E8EDF0"/>
+  <g fill="none" stroke="#14352B" stroke-width="5" stroke-linecap="round">
+    <path d="M46 34q-5-5 0-10t0-10"/>
+    <path d="M82 34q-5-5 0-10t0-10"/>
+  </g>
+  <g fill="none" stroke="#14352B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 58a36 14 0 0 1 72 0Z"/>
+    <path d="M28 64h72v24a16 16 0 0 1-16 16H44a16 16 0 0 1-16-16Z"/>
+    <path d="M16 70h12M100 70h12"/>
+  </g>
+  <circle cx="64" cy="42" r="5" fill="#14352B"/>
+</svg>

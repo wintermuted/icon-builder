@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">jnyeholt.io - Wintermuted Cube Prompt</title>
+  <desc id="description">The muted RGB cube mark with a terminal prompt printed on its right face.</desc>
+  <rect width="128" height="128" rx="28" fill="#101828"/>
+  <path d="M64 18L108 43V85L64 110L20 85V43L64 18Z" fill="#18243A"/>
+  <path d="M64 27L96 45L64 63L32 45L64 27Z" fill="#6F9B7A"/>
+  <path d="M32 45L64 63V101L32 83V45Z" fill="#6F86B3"/>
+  <path d="M96 45L64 63V101L96 83V45Z" fill="#B86F6F"/>
+  <g transform="matrix(0.32 -0.18 0 0.38 64 63)" stroke="#101828" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 26l22 22-22 22"/>
+    <path d="M52 76H82"/>
+  </g>
+</svg>

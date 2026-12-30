@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Inventory - Grocery Bag</title>
+  <desc id="description">A kraft grocery bag holding leafy greens, a carrot and a baguette.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#14352B"/>
+  <rect x="66" y="16" width="12" height="46" rx="6" fill="#E8B67A" transform="rotate(14 72 40)"/>
+  <path d="M86 52L98 22L92 54Z" fill="#F28C38"/>
+  <path d="M98 22l-4-8M98 22l6-6" stroke="#7FD1AE" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="44" cy="46" r="11" fill="#7FD1AE"/>
+  <circle cx="58" cy="40" r="11" fill="#5DB892"/>
+  <path d="M28 54h72l-6 54H34Z" fill="#D9A066"/>
+  <rect x="26" y="50" width="76" height="9" rx="2" fill="#B9844E"/>
+</svg>
