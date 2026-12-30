@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Pixel Art Builder - Pixel Cursor</title>
+  <desc id="description">A pixelated cyan mouse cursor with a yellow sparkle.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#1B1B2F"/>
+  <g shape-rendering="crispEdges">
+    <rect x="26" y="22" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="26" y="29" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="33" y="29" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="26" y="36" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="33" y="36" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="40" y="36" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="82" y="36" width="7" height="7" fill="#FFD23F"/>
+    <rect x="26" y="43" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="33" y="43" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="40" y="43" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="47" y="43" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="75" y="43" width="7" height="7" fill="#FFD23F"/>
+    <rect x="82" y="43" width="7" height="7" fill="#FFD23F"/>
+    <rect x="89" y="43" width="7" height="7" fill="#FFD23F"/>
+    <rect x="26" y="50" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="33" y="50" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="40" y="50" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="47" y="50" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="54" y="50" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="82" y="50" width="7" height="7" fill="#FFD23F"/>
+    <rect x="26" y="57" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="33" y="57" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="40" y="57" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="47" y="57" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="54" y="57" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="61" y="57" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="26" y="64" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="33" y="64" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="40" y="64" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="47" y="64" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="54" y="64" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="61" y="64" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="68" y="64" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="26" y="71" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="33" y="71" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="40" y="71" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="47" y="71" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="54" y="71" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="61" y="71" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="68" y="71" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="75" y="71" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="26" y="78" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="33" y="78" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="40" y="78" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="47" y="78" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="54" y="78" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="26" y="85" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="33" y="85" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="47" y="85" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="54" y="85" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="61" y="85" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="26" y="92" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="54" y="92" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="61" y="92" width="7" height="7" fill="#3EC1D3"/>
+    <rect x="68" y="92" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="61" y="99" width="7" height="7" fill="#F7F7F7"/>
+    <rect x="68" y="99" width="7" height="7" fill="#F7F7F7"/>
+  </g>
+</svg>

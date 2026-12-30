@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">LitRPG CYOA - Level Up</title>
+  <desc id="description">A crimson shield with gold trim and stacked up chevrons for leveling up.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#2B1D3A"/>
+  <path d="M64 18L100 30V62C100 86 84 102 64 110C44 102 28 86 28 62V30Z" fill="#C2453D" stroke="#E0B04A" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M46 66L64 48L82 66" fill="none" stroke="#EFE3C8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 86L64 68L82 86" fill="none" stroke="#E0B04A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

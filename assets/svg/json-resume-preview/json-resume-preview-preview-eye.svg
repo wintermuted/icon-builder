@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">JSON Resume Preview - Preview Eye</title>
+  <desc id="description">A paper eye whose teal iris holds JSON braces, suggesting a live resume preview.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#1E2A44"/>
+  <path d="M16 64Q64 20 112 64Q64 108 16 64Z" fill="#F4F1EA"/>
+  <circle cx="64" cy="64" r="21" fill="#2FB5A3"/>
+  <g fill="none" stroke="#1E2A44" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 53q-5 0-5 5v2q0 4-4 4q4 0 4 4v2q0 5 5 5"/>
+    <path d="M68 53q5 0 5 5v2q0 4 4 4q-4 0-4 4v2q0 5-5 5"/>
+  </g>
+</svg>

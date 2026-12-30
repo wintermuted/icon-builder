@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">LitRPG CYOA - Sword and Quill</title>
+  <desc id="description">A crossed sword and feather quill, joining adventure and writing.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#2B1D3A"/>
+  <path d="M102 24C72 28 48 54 42 86C66 80 92 58 102 24Z" fill="#EFE3C8"/>
+  <line x1="102" y1="24" x2="30" y2="100" stroke="#B9A47A" stroke-width="3" stroke-linecap="round"/>
+  <line x1="34" y1="32" x2="86" y2="88" stroke="#D7DCE4" stroke-width="8" stroke-linecap="round"/>
+  <line x1="76" y1="94" x2="94" y2="76" stroke="#E0B04A" stroke-width="6" stroke-linecap="round"/>
+  <line x1="88" y1="90" x2="98" y2="100" stroke="#C2453D" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="101" cy="103" r="5" fill="#E0B04A"/>
+</svg>

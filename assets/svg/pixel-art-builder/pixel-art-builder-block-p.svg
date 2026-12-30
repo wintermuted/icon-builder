@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Pixel Art Builder - Block P</title>
+  <desc id="description">A letter P built from multicolored pixel blocks.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#1B1B2F"/>
+  <g shape-rendering="crispEdges">
+    <rect x="34" y="22" width="12" height="12" fill="#FF5D8F"/>
+    <rect x="46" y="22" width="12" height="12" fill="#FF5D8F"/>
+    <rect x="58" y="22" width="12" height="12" fill="#FF5D8F"/>
+    <rect x="70" y="22" width="12" height="12" fill="#FFD23F"/>
+    <rect x="34" y="34" width="12" height="12" fill="#FFD23F"/>
+    <rect x="82" y="34" width="12" height="12" fill="#3EC1D3"/>
+    <rect x="34" y="46" width="12" height="12" fill="#3EC1D3"/>
+    <rect x="82" y="46" width="12" height="12" fill="#7AE582"/>
+    <rect x="34" y="58" width="12" height="12" fill="#7AE582"/>
+    <rect x="46" y="58" width="12" height="12" fill="#9B5DE5"/>
+    <rect x="58" y="58" width="12" height="12" fill="#9B5DE5"/>
+    <rect x="70" y="58" width="12" height="12" fill="#9B5DE5"/>
+    <rect x="34" y="70" width="12" height="12" fill="#9B5DE5"/>
+    <rect x="34" y="82" width="12" height="12" fill="#FF5D8F"/>
+    <rect x="34" y="94" width="12" height="12" fill="#FFD23F"/>
+  </g>
+</svg>

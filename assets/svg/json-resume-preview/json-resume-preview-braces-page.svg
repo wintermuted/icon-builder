@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">JSON Resume Preview - Braces Page</title>
+  <desc id="description">A paper resume page with teal JSON braces on a navy tile.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#1E2A44"/>
+  <path d="M40 22h40l14 14v64a6 6 0 0 1-6 6H40a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6Z" fill="#F4F1EA"/>
+  <path d="M80 22v14h14" fill="#D9D3C5"/>
+  <g fill="none" stroke="#2FB5A3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M58 44q-8 0-8 8v6q0 6-6 6q6 0 6 6v6q0 8 8 8"/>
+    <path d="M70 44q8 0 8 8v6q0 6 6 6q-6 0-6 6v6q0 8-8 8"/>
+  </g>
+</svg>

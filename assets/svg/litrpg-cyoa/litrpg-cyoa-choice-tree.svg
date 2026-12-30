@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">LitRPG CYOA - Choice Tree</title>
+  <desc id="description">A branching story graph whose root splits into three colored endings.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#2B1D3A"/>
+  <path d="M64 100L40 70M64 100L88 70M40 70L28 36M40 70L54 36M88 70V36" fill="none" stroke="#EFE3C8" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="64" cy="100" r="9" fill="#E0B04A"/>
+  <circle cx="40" cy="70" r="7" fill="#EFE3C8"/>
+  <circle cx="88" cy="70" r="7" fill="#EFE3C8"/>
+  <circle cx="28" cy="34" r="8" fill="#3FA37A"/>
+  <circle cx="54" cy="34" r="8" fill="#C2453D"/>
+  <circle cx="88" cy="34" r="8" fill="#6FA8DC"/>
+</svg>

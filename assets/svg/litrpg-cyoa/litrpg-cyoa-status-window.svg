@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">LitRPG CYOA - Status Window</title>
+  <desc id="description">A game status window with health, mana and experience bars.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#2B1D3A"/>
+  <rect x="18" y="24" width="92" height="80" rx="6" fill="#3B2A50" stroke="#6FA8DC" stroke-width="3"/>
+  <rect x="18" y="24" width="92" height="16" rx="6" fill="#6FA8DC"/>
+  <rect x="28" y="30" width="30" height="4" rx="2" fill="#2B1D3A"/>
+  <rect x="28" y="52" width="8" height="8" fill="#C2453D"/>
+  <rect x="42" y="52" width="58" height="8" rx="4" fill="#24182F"/>
+  <rect x="42" y="52" width="46" height="8" rx="4" fill="#C2453D"/>
+  <rect x="28" y="68" width="8" height="8" fill="#6FA8DC"/>
+  <rect x="42" y="68" width="58" height="8" rx="4" fill="#24182F"/>
+  <rect x="42" y="68" width="32" height="8" rx="4" fill="#6FA8DC"/>
+  <rect x="28" y="84" width="8" height="8" fill="#E0B04A"/>
+  <rect x="42" y="84" width="58" height="8" rx="4" fill="#24182F"/>
+  <rect x="42" y="84" width="20" height="8" rx="4" fill="#E0B04A"/>
+</svg>

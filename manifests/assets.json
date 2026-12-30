@@ -839,6 +839,135 @@
           "blog-am-branch-w": []
         }
       }
+    },
+    {
+      "name": "JSON Resume Preview",
+      "slug": "json-resume-preview",
+      "primaryAssetId": "json-resume-preview-braces-page",
+      "samplePrompts": [
+        "/create-svg-asset\n\nProject: JSON Resume Preview\nDirectory: assets/svg/json-resume-preview/"
+      ],
+      "documentation": "assets/svg/json-resume-preview/README.md",
+      "iconSlots": {
+        "favicon": {
+          "title": "Favicon",
+          "assetId": "json-resume-preview-braces-page",
+          "note": ""
+        },
+        "appIcon": {
+          "title": "Web App Icon",
+          "assetId": "json-resume-preview-braces-page",
+          "note": ""
+        },
+        "logoMark": {
+          "title": "Logo Mark",
+          "assetId": "json-resume-preview-braces-page",
+          "note": ""
+        },
+        "wordmark": {
+          "title": "Wordmark",
+          "assetId": "",
+          "note": ""
+        },
+        "socialPreview": {
+          "title": "Social Preview",
+          "assetId": "",
+          "note": ""
+        }
+      },
+      "agentSteer": {
+        "notes": [
+          "Combine JSON braces with resume and preview motifs.",
+          "Use the navy, paper, teal, amber and coral palette."
+        ],
+        "sources": []
+      }
+    },
+    {
+      "name": "Pixel Art Builder",
+      "slug": "pixel-art-builder",
+      "primaryAssetId": "pixel-art-builder-pixel-heart",
+      "samplePrompts": [
+        "/create-svg-asset\n\nProject: Pixel Art Builder\nDirectory: assets/svg/pixel-art-builder/"
+      ],
+      "documentation": "assets/svg/pixel-art-builder/README.md",
+      "iconSlots": {
+        "favicon": {
+          "title": "Favicon",
+          "assetId": "pixel-art-builder-pixel-heart",
+          "note": ""
+        },
+        "appIcon": {
+          "title": "Web App Icon",
+          "assetId": "pixel-art-builder-pixel-heart",
+          "note": ""
+        },
+        "logoMark": {
+          "title": "Logo Mark",
+          "assetId": "pixel-art-builder-pixel-heart",
+          "note": ""
+        },
+        "wordmark": {
+          "title": "Wordmark",
+          "assetId": "",
+          "note": ""
+        },
+        "socialPreview": {
+          "title": "Social Preview",
+          "assetId": "",
+          "note": ""
+        }
+      },
+      "agentSteer": {
+        "notes": [
+          "Build marks from crisp square pixels on a dark tile.",
+          "Keep pixel cells aligned to whole-number coordinates."
+        ],
+        "sources": []
+      }
+    },
+    {
+      "name": "LitRPG CYOA",
+      "slug": "litrpg-cyoa",
+      "primaryAssetId": "litrpg-cyoa-book-branch",
+      "samplePrompts": [
+        "/create-svg-asset\n\nProject: LitRPG CYOA\nDirectory: assets/svg/litrpg-cyoa/"
+      ],
+      "documentation": "assets/svg/litrpg-cyoa/README.md",
+      "iconSlots": {
+        "favicon": {
+          "title": "Favicon",
+          "assetId": "litrpg-cyoa-book-branch",
+          "note": ""
+        },
+        "appIcon": {
+          "title": "Web App Icon",
+          "assetId": "litrpg-cyoa-book-branch",
+          "note": ""
+        },
+        "logoMark": {
+          "title": "Logo Mark",
+          "assetId": "litrpg-cyoa-book-branch",
+          "note": ""
+        },
+        "wordmark": {
+          "title": "Wordmark",
+          "assetId": "",
+          "note": ""
+        },
+        "socialPreview": {
+          "title": "Social Preview",
+          "assetId": "",
+          "note": ""
+        }
+      },
+      "agentSteer": {
+        "notes": [
+          "Blend book and branching-choice motifs with RPG game elements.",
+          "Use the plum, parchment, gold and crimson palette."
+        ],
+        "sources": []
+      }
     }
   ],
   "assets": [
@@ -9472,6 +9601,1470 @@
         },
         {
           "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-preview-braces-page",
+      "label": "JSON Resume Preview Braces Page",
+      "source": "assets/svg/json-resume-preview/json-resume-preview-braces-page.svg",
+      "project": "JSON Resume Preview",
+      "logoType": "Glyph",
+      "groups": [
+        "JSON Resume Preview",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-preview-resume-card",
+      "label": "JSON Resume Preview Resume Card",
+      "source": "assets/svg/json-resume-preview/json-resume-preview-resume-card.svg",
+      "project": "JSON Resume Preview",
+      "logoType": "Glyph",
+      "groups": [
+        "JSON Resume Preview",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-preview-preview-eye",
+      "label": "JSON Resume Preview Preview Eye",
+      "source": "assets/svg/json-resume-preview/json-resume-preview-preview-eye.svg",
+      "project": "JSON Resume Preview",
+      "logoType": "Glyph",
+      "groups": [
+        "JSON Resume Preview",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-preview-split-pane",
+      "label": "JSON Resume Preview Split Pane",
+      "source": "assets/svg/json-resume-preview/json-resume-preview-split-pane.svg",
+      "project": "JSON Resume Preview",
+      "logoType": "Glyph",
+      "groups": [
+        "JSON Resume Preview",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-preview-theme-stack",
+      "label": "JSON Resume Preview Theme Stack",
+      "source": "assets/svg/json-resume-preview/json-resume-preview-theme-stack.svg",
+      "project": "JSON Resume Preview",
+      "logoType": "Glyph",
+      "groups": [
+        "JSON Resume Preview",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-preview-brace-person",
+      "label": "JSON Resume Preview Brace Person",
+      "source": "assets/svg/json-resume-preview/json-resume-preview-brace-person.svg",
+      "project": "JSON Resume Preview",
+      "logoType": "Glyph",
+      "groups": [
+        "JSON Resume Preview",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-preview-magnifier",
+      "label": "JSON Resume Preview Magnifier",
+      "source": "assets/svg/json-resume-preview/json-resume-preview-magnifier.svg",
+      "project": "JSON Resume Preview",
+      "logoType": "Glyph",
+      "groups": [
+        "JSON Resume Preview",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "json-resume-preview-mono-outline",
+      "label": "JSON Resume Preview Mono Outline",
+      "source": "assets/svg/json-resume-preview/json-resume-preview-mono-outline.svg",
+      "project": "JSON Resume Preview",
+      "logoType": "Glyph",
+      "groups": [
+        "JSON Resume Preview",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "pixel-art-builder-pixel-heart",
+      "label": "Pixel Art Builder Pixel Heart",
+      "source": "assets/svg/pixel-art-builder/pixel-art-builder-pixel-heart.svg",
+      "project": "Pixel Art Builder",
+      "logoType": "Glyph",
+      "groups": [
+        "Pixel Art Builder",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "pixel-art-builder-pixel-pencil",
+      "label": "Pixel Art Builder Pixel Pencil",
+      "source": "assets/svg/pixel-art-builder/pixel-art-builder-pixel-pencil.svg",
+      "project": "Pixel Art Builder",
+      "logoType": "Glyph",
+      "groups": [
+        "Pixel Art Builder",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "pixel-art-builder-grid-canvas",
+      "label": "Pixel Art Builder Grid Canvas",
+      "source": "assets/svg/pixel-art-builder/pixel-art-builder-grid-canvas.svg",
+      "project": "Pixel Art Builder",
+      "logoType": "Glyph",
+      "groups": [
+        "Pixel Art Builder",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "pixel-art-builder-palette",
+      "label": "Pixel Art Builder Palette",
+      "source": "assets/svg/pixel-art-builder/pixel-art-builder-palette.svg",
+      "project": "Pixel Art Builder",
+      "logoType": "Glyph",
+      "groups": [
+        "Pixel Art Builder",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "pixel-art-builder-pixel-cursor",
+      "label": "Pixel Art Builder Pixel Cursor",
+      "source": "assets/svg/pixel-art-builder/pixel-art-builder-pixel-cursor.svg",
+      "project": "Pixel Art Builder",
+      "logoType": "Glyph",
+      "groups": [
+        "Pixel Art Builder",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "pixel-art-builder-block-p",
+      "label": "Pixel Art Builder Block P",
+      "source": "assets/svg/pixel-art-builder/pixel-art-builder-block-p.svg",
+      "project": "Pixel Art Builder",
+      "logoType": "Glyph",
+      "groups": [
+        "Pixel Art Builder",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "pixel-art-builder-pixel-hammer",
+      "label": "Pixel Art Builder Pixel Hammer",
+      "source": "assets/svg/pixel-art-builder/pixel-art-builder-pixel-hammer.svg",
+      "project": "Pixel Art Builder",
+      "logoType": "Glyph",
+      "groups": [
+        "Pixel Art Builder",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "pixel-art-builder-mono-block",
+      "label": "Pixel Art Builder Mono Block",
+      "source": "assets/svg/pixel-art-builder/pixel-art-builder-mono-block.svg",
+      "project": "Pixel Art Builder",
+      "logoType": "Glyph",
+      "groups": [
+        "Pixel Art Builder",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "litrpg-cyoa-book-branch",
+      "label": "LitRPG CYOA Book Branch",
+      "source": "assets/svg/litrpg-cyoa/litrpg-cyoa-book-branch.svg",
+      "project": "LitRPG CYOA",
+      "logoType": "Glyph",
+      "groups": [
+        "LitRPG CYOA",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "litrpg-cyoa-d20",
+      "label": "LitRPG CYOA D20",
+      "source": "assets/svg/litrpg-cyoa/litrpg-cyoa-d20.svg",
+      "project": "LitRPG CYOA",
+      "logoType": "Glyph",
+      "groups": [
+        "LitRPG CYOA",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "litrpg-cyoa-status-window",
+      "label": "LitRPG CYOA Status Window",
+      "source": "assets/svg/litrpg-cyoa/litrpg-cyoa-status-window.svg",
+      "project": "LitRPG CYOA",
+      "logoType": "Glyph",
+      "groups": [
+        "LitRPG CYOA",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "litrpg-cyoa-sword-quill",
+      "label": "LitRPG CYOA Sword and Quill",
+      "source": "assets/svg/litrpg-cyoa/litrpg-cyoa-sword-quill.svg",
+      "project": "LitRPG CYOA",
+      "logoType": "Glyph",
+      "groups": [
+        "LitRPG CYOA",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "litrpg-cyoa-choice-tree",
+      "label": "LitRPG CYOA Choice Tree",
+      "source": "assets/svg/litrpg-cyoa/litrpg-cyoa-choice-tree.svg",
+      "project": "LitRPG CYOA",
+      "logoType": "Glyph",
+      "groups": [
+        "LitRPG CYOA",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "litrpg-cyoa-level-up",
+      "label": "LitRPG CYOA Level Up",
+      "source": "assets/svg/litrpg-cyoa/litrpg-cyoa-level-up.svg",
+      "project": "LitRPG CYOA",
+      "logoType": "Glyph",
+      "groups": [
+        "LitRPG CYOA",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "litrpg-cyoa-dialogue-choice",
+      "label": "LitRPG CYOA Dialogue Choice",
+      "source": "assets/svg/litrpg-cyoa/litrpg-cyoa-dialogue-choice.svg",
+      "project": "LitRPG CYOA",
+      "logoType": "Glyph",
+      "groups": [
+        "LitRPG CYOA",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
+          "theme": "dark"
+        },
+        {
+          "size": 512,
+          "theme": "light"
+        },
+        {
+          "size": 512,
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "litrpg-cyoa-mono-book",
+      "label": "LitRPG CYOA Mono Book",
+      "source": "assets/svg/litrpg-cyoa/litrpg-cyoa-mono-book.svg",
+      "project": "LitRPG CYOA",
+      "logoType": "Glyph",
+      "groups": [
+        "LitRPG CYOA",
+        "Concepts"
+      ],
+      "variants": [
+        {
+          "size": 16,
+          "theme": "light"
+        },
+        {
+          "size": 16,
+          "theme": "dark"
+        },
+        {
+          "size": 32,
+          "theme": "light"
+        },
+        {
+          "size": 32,
+          "theme": "dark"
+        },
+        {
+          "size": 64,
+          "theme": "light"
+        },
+        {
+          "size": 64,
+          "theme": "dark"
+        },
+        {
+          "size": 128,
+          "theme": "light"
+        },
+        {
+          "size": 128,
+          "theme": "dark"
+        },
+        {
+          "size": 192,
+          "theme": "light"
+        },
+        {
+          "size": 192,
           "theme": "dark"
         },
         {

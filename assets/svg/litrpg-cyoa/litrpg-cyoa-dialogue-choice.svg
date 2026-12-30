@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">LitRPG CYOA - Dialogue Choice</title>
+  <desc id="description">A parchment dialogue box offering two choices with a selection arrow.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#2B1D3A"/>
+  <path d="M28 22h72a8 8 0 0 1 8 8v48a8 8 0 0 1-8 8H54L34 104V86h-6a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8Z" fill="#EFE3C8"/>
+  <path d="M30 38l8 6-8 6Z" fill="#C2453D"/>
+  <rect x="46" y="40" width="10" height="8" transform="rotate(45 51 44)" fill="#E0B04A"/>
+  <rect x="62" y="41" width="36" height="6" rx="3" fill="#2B1D3A"/>
+  <rect x="46" y="62" width="10" height="8" transform="rotate(45 51 66)" fill="#3FA37A"/>
+  <rect x="62" y="63" width="28" height="6" rx="3" fill="#8A7A9A"/>
+</svg>

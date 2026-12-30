@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Pixel Art Builder - Grid Canvas</title>
+  <desc id="description">A drawing grid with a staircase of colored pixels being filled in.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#1B1B2F"/>
+  <line x1="22" y1="22" x2="22" y2="106" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="22" y1="22" x2="106" y2="22" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="36" y1="22" x2="36" y2="106" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="22" y1="36" x2="106" y2="36" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="50" y1="22" x2="50" y2="106" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="22" y1="50" x2="106" y2="50" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="64" y1="22" x2="64" y2="106" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="22" y1="64" x2="106" y2="64" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="78" y1="22" x2="78" y2="106" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="22" y1="78" x2="106" y2="78" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="92" y1="22" x2="92" y2="106" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="22" y1="92" x2="106" y2="92" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="106" y1="22" x2="106" y2="106" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="22" y1="106" x2="106" y2="106" stroke="#F7F7F7" stroke-opacity="0.25" stroke-width="1"/>
+  <g shape-rendering="crispEdges">
+    <rect x="92" y="22" width="14" height="14" fill="#FF5D8F"/>
+    <rect x="78" y="36" width="14" height="14" fill="#FFD23F"/>
+    <rect x="92" y="36" width="14" height="14" fill="#FF5D8F"/>
+    <rect x="64" y="50" width="14" height="14" fill="#7AE582"/>
+    <rect x="78" y="50" width="14" height="14" fill="#FFD23F"/>
+    <rect x="50" y="64" width="14" height="14" fill="#3EC1D3"/>
+    <rect x="64" y="64" width="14" height="14" fill="#7AE582"/>
+    <rect x="36" y="78" width="14" height="14" fill="#9B5DE5"/>
+    <rect x="50" y="78" width="14" height="14" fill="#3EC1D3"/>
+    <rect x="22" y="92" width="14" height="14" fill="#9B5DE5"/>
+    <rect x="36" y="92" width="14" height="14" fill="#9B5DE5"/>
+  </g>
+</svg>
