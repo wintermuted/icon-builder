@@ -98,9 +98,7 @@ test("other builds add a 404 page in each pseudo-locale's folder, linking in tha
   assert.equal(htmlTag(arab), '<html lang="en-Arab" dir="rtl">');
   assert.match(arab, /<a class="primary" href="\/icons\/en-Arab\/">/);
   assert.match(arab, /<a href="\/icons\/preview\/\?lng=en-Arab">/);
-  assert.ok(
-    arab.includes('src="/icons/assets/svg/icon-builder/wm-assets-workflows-icon.svg"'),
-  );
+  assert.ok(arab.includes('src="/icons/assets/svg/icon-builder/wm-assets-workflows-icon.svg"'));
   assert.doesNotMatch(arab, /\{\{|Page not found|Open Icon Builder/);
 });
 
