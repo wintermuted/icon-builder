@@ -843,7 +843,7 @@
     {
       "name": "JSON Resume Preview",
       "slug": "json-resume-preview",
-      "primaryAssetId": "json-resume-preview-braces-page",
+      "primaryAssetId": "json-resume-preview-theme-stack",
       "samplePrompts": [
         "/create-svg-asset\n\nProject: JSON Resume Preview\nDirectory: assets/svg/json-resume-preview/"
       ],
@@ -851,17 +851,17 @@
       "iconSlots": {
         "favicon": {
           "title": "Favicon",
-          "assetId": "json-resume-preview-braces-page",
+          "assetId": "json-resume-preview-theme-stack",
           "note": ""
         },
         "appIcon": {
           "title": "Web App Icon",
-          "assetId": "json-resume-preview-braces-page",
+          "assetId": "json-resume-preview-theme-stack",
           "note": ""
         },
         "logoMark": {
           "title": "Logo Mark",
-          "assetId": "json-resume-preview-braces-page",
+          "assetId": "json-resume-preview-theme-stack",
           "note": ""
         },
         "wordmark": {

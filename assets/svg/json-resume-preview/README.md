@@ -13,8 +13,10 @@ Icons for the JSON Resume preview app, which renders a resume.json file as a the
 - `json-resume-preview-magnifier.svg` — Magnifier: A resume page under an amber magnifying glass that reveals JSON braces.
 - `json-resume-preview-mono-outline.svg` — Mono Outline: A single-color navy outline of a resume page with JSON braces on a paper tile.
 
-`json-resume-preview-braces-page.svg` is the initial primary icon and is assigned to the favicon, app
-icon, and logo mark slots. The others are alternatives.
+## Adopted icon: Theme Stack
+
+`json-resume-preview-theme-stack.svg` is the adopted JSON Resume Preview logo. It is the primary
+icon and is assigned to the favicon, app icon, and logo mark slots. The others are alternatives.
 
 Palette: Navy #1E2A44, paper #F4F1EA, teal #2FB5A3, amber #F2B544 and coral #E86F5B.
 
