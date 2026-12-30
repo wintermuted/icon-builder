@@ -13,8 +13,11 @@ Icons for the Inventory app, which tracks stored items.
 - `inventory-box-check.svg` — Box Check: A kraft box with a mint check badge confirming stock.
 - `inventory-mono-box.svg` — Mono Box: A single-color forest-green outline of a taped box on a light tile.
 
-`inventory-box.svg` is the initial primary icon and is assigned to the favicon, app
-icon, and logo mark slots. The others are alternatives.
+## Adopted icon: Kitchen Fridge
+
+`inventory-kitchen-fridge.svg` is the adopted Inventory logo, reflecting the app's kitchen
+focus. It is the primary icon and is assigned to the favicon, app icon, and logo mark slots.
+The others are alternatives.
 
 Palette: Forest #14352B, kraft #D9A066, tape #F2D16B, mint #7FD1AE, slate #E8EDF0 and red #E2574C.
 
