@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">LitRPG CYOA - Mono Book</title>
+  <desc id="description">A single-color plum outline of an open book with a forking path, on parchment.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#EFE3C8"/>
+  <g fill="none" stroke="#2B1D3A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M64 100Q44 90 18 94V50Q44 46 64 56Q84 46 110 50V94Q84 90 64 100Z"/>
+    <path d="M64 56V100"/>
+  </g>
+  <path d="M64 56V42M64 42L46 24M64 42L82 24" fill="none" stroke="#2B1D3A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="44" cy="22" r="6" fill="#2B1D3A"/>
+  <circle cx="84" cy="22" r="6" fill="#2B1D3A"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">JSON Resume Preview - Split Pane</title>
+  <desc id="description">An editor window with JSON code lines on the left and a rendered resume on the right.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#1E2A44"/>
+  <rect x="16" y="26" width="96" height="76" rx="8" fill="#F4F1EA"/>
+  <path d="M24 26h40v76H24a8 8 0 0 1-8-8V34a8 8 0 0 1 8-8Z" fill="#2A3A5C"/>
+  <rect x="22" y="38" width="10" height="4" rx="2" fill="#F2B544"/>
+  <rect x="28" y="48" width="22" height="4" rx="2" fill="#2FB5A3"/>
+  <rect x="28" y="58" width="28" height="4" rx="2" fill="#2FB5A3"/>
+  <rect x="28" y="68" width="18" height="4" rx="2" fill="#E86F5B"/>
+  <rect x="22" y="78" width="10" height="4" rx="2" fill="#F2B544"/>
+  <circle cx="80" cy="44" r="7" fill="#2FB5A3"/>
+  <rect x="92" y="40" width="12" height="4" rx="2" fill="#1E2A44"/>
+  <rect x="72" y="60" width="32" height="4" rx="2" fill="#9AA3B5"/>
+  <rect x="72" y="70" width="26" height="4" rx="2" fill="#9AA3B5"/>
+  <rect x="72" y="80" width="30" height="4" rx="2" fill="#9AA3B5"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">LitRPG CYOA - D20</title>
+  <desc id="description">A crimson twenty-sided die drawn as a hexagon with parchment facet lines.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#2B1D3A"/>
+  <path d="M64 20L102 42V86L64 108L26 86V42Z" fill="#C2453D"/>
+  <g fill="none" stroke="#EFE3C8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M64 20L102 42V86L64 108L26 86V42Z"/>
+    <path d="M64 36L90 80H38Z"/>
+    <path d="M64 36V20M64 36L26 42M64 36L102 42M90 80L102 42M90 80L102 86M90 80L64 108M38 80L26 42M38 80L26 86M38 80L64 108"/>
+  </g>
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Pixel Art Builder - Pixel Heart</title>
+  <desc id="description">A chunky pink pixel heart with a white highlight on a dark tile.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#1B1B2F"/>
+  <g shape-rendering="crispEdges">
+    <rect x="29" y="24" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="39" y="24" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="79" y="24" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="89" y="24" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="19" y="34" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="29" y="34" width="10" height="10" fill="#F7F7F7"/>
+    <rect x="39" y="34" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="49" y="34" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="69" y="34" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="79" y="34" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="89" y="34" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="99" y="34" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="19" y="44" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="29" y="44" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="39" y="44" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="49" y="44" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="59" y="44" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="69" y="44" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="79" y="44" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="89" y="44" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="99" y="44" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="19" y="54" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="29" y="54" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="39" y="54" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="49" y="54" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="59" y="54" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="69" y="54" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="79" y="54" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="89" y="54" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="99" y="54" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="29" y="64" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="39" y="64" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="49" y="64" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="59" y="64" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="69" y="64" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="79" y="64" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="89" y="64" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="39" y="74" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="49" y="74" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="59" y="74" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="69" y="74" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="79" y="74" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="49" y="84" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="59" y="84" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="69" y="84" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="59" y="94" width="10" height="10" fill="#FF5D8F"/>
+  </g>
+</svg>

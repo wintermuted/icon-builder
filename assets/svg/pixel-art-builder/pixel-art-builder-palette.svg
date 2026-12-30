@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Pixel Art Builder - Palette</title>
+  <desc id="description">A white painter's palette holding five square pixel paint swatches.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#1B1B2F"/>
+  <path d="M64 28c26 0 46 15 46 36 0 14-10 18-18 16-7-2-12 2-10 9 3 9-4 15-18 15-26 0-46-17-46-40s20-36 46-36Zm22 38a7 7 0 1 0 0.01 0Z" fill="#F7F7F7" fill-rule="evenodd"/>
+  <g shape-rendering="crispEdges">
+    <rect x="38" y="40" width="10" height="10" fill="#FF5D8F"/>
+    <rect x="58" y="40" width="10" height="10" fill="#FFD23F"/>
+    <rect x="38" y="60" width="10" height="10" fill="#3EC1D3"/>
+    <rect x="58" y="60" width="10" height="10" fill="#7AE582"/>
+    <rect x="38" y="80" width="10" height="10" fill="#9B5DE5"/>
+  </g>
+</svg>
