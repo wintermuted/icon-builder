@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">JSON Resume Wintermuted - Tree</title>
+  <desc id="description">A JSON object tree: a green profile root with branches to blue, red and white fields.</desc>
+  <rect width="128" height="128" rx="28" fill="#101828"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" stroke="#24324A" stroke-width="2"/>
+  <path d="M40 38V90M40 50H54M40 70H54M40 90H54" stroke="#3D5273" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="40" cy="30" r="10" fill="#6F9B7A"/>
+  <rect x="56" y="44" width="42" height="12" rx="6" fill="#6F86B3"/>
+  <rect x="56" y="64" width="34" height="12" rx="6" fill="#B86F6F"/>
+  <rect x="56" y="84" width="40" height="12" rx="6" fill="#F8FAFC"/>
+</svg>

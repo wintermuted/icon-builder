@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">Icon Builder - Layers</title>
+  <desc id="description">Three stacked isometric layers in the muted RGB colors, representing SVG layers.</desc>
+  <rect width="128" height="128" rx="28" fill="#101828"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" stroke="#24324A" stroke-width="2"/>
+  <path d="M64 66L100 84L64 102L28 84Z" fill="#B86F6F" stroke="#101828" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 46L100 64L64 82L28 64Z" fill="#6F9B7A" stroke="#101828" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 26L100 44L64 62L28 44Z" fill="#6F86B3" stroke="#101828" stroke-width="4" stroke-linejoin="round"/>
+</svg>

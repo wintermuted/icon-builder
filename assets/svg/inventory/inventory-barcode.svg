@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">Inventory - Barcode</title>
+  <desc id="description">A white inventory label with a barcode and a mint status strip.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#14352B"/>
+  <rect x="22" y="32" width="84" height="64" rx="8" fill="#E8EDF0"/>
+  <rect x="32" y="46" width="4" height="34" fill="#14352B"/><rect x="39" y="46" width="2" height="34" fill="#14352B"/><rect x="44" y="46" width="6" height="34" fill="#14352B"/><rect x="53" y="46" width="2" height="34" fill="#14352B"/><rect x="58" y="46" width="4" height="34" fill="#14352B"/><rect x="65" y="46" width="2" height="34" fill="#14352B"/><rect x="70" y="46" width="6" height="34" fill="#14352B"/><rect x="79" y="46" width="2" height="34" fill="#14352B"/><rect x="84" y="46" width="4" height="34" fill="#14352B"/><rect x="91" y="46" width="2" height="34" fill="#14352B"/>
+  <rect x="32" y="84" width="40" height="5" rx="2.5" fill="#7FD1AE"/>
+</svg>

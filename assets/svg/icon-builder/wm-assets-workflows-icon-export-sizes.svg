@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">Icon Builder - Export Sizes</title>
+  <desc id="description">Nested squares of decreasing size anchored in one corner, representing multi-size PNG exports.</desc>
+  <rect width="128" height="128" rx="28" fill="#101828"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" stroke="#24324A" stroke-width="2"/>
+  <rect x="26" y="26" width="76" height="76" rx="10" stroke="#6F86B3" stroke-width="4"/>
+  <rect x="26" y="50" width="52" height="52" rx="8" stroke="#6F9B7A" stroke-width="4"/>
+  <rect x="26" y="70" width="32" height="32" rx="6" stroke="#B86F6F" stroke-width="4"/>
+  <rect x="26" y="86" width="16" height="16" rx="4" fill="#F8FAFC"/>
+</svg>

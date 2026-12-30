@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">jnyeholt.io - Homepage</title>
+  <desc id="description">A browser window showing a personal homepage with an avatar and text lines.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#0F172A"/>
+  <rect x="16" y="24" width="96" height="80" rx="10" fill="#F8F5EE"/>
+  <path d="M26 24h76a10 10 0 0 1 10 10v6H16v-6a10 10 0 0 1 10-10Z" fill="#6366F1"/>
+  <circle cx="27" cy="32" r="3" fill="#F8F5EE"/><circle cx="37" cy="32" r="3" fill="#F8F5EE"/><circle cx="47" cy="32" r="3" fill="#F8F5EE"/>
+  <circle cx="40" cy="66" r="12" fill="#FB923C"/>
+  <rect x="60" y="56" width="40" height="7" rx="3.5" fill="#0F172A"/>
+  <rect x="60" y="70" width="30" height="5" rx="2.5" fill="#94A3B8"/>
+  <rect x="28" y="88" width="72" height="5" rx="2.5" fill="#94A3B8"/>
+</svg>

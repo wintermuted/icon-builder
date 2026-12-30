@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">jnyeholt.io - J Orbit</title>
+  <desc id="description">A cream J circled by a lime orbit with an orange satellite.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#0F172A"/>
+  <ellipse cx="64" cy="64" rx="48" ry="20" fill="none" stroke="#A3E635" stroke-width="4" transform="rotate(-30 64 64)"/>
+  <path d="M72 28V76a16 16 0 0 1-32 0" fill="none" stroke="#F8F5EE" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="26" cy="86" r="7" fill="#FB923C"/>
+</svg>
