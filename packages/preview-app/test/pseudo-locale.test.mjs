@@ -43,6 +43,16 @@ const states = [
     },
   },
   {
+    name: "app switcher popup",
+    route: "home",
+    async open(page) {
+      // The built-in list, so the check doesn't depend on the live directory.
+      await page.route("https://jnyeholt.io/apps.json", (route) => route.abort());
+      await page.locator('.app-footer wm-app-switcher [part="button"]').click();
+      await page.getByRole("link", { name: "Icon Builder", exact: true }).waitFor();
+    },
+  },
+  {
     name: "new project error",
     route: "home",
     async open(page) {

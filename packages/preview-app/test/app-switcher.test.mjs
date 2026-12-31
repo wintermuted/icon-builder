@@ -102,20 +102,3 @@ test("the app switcher retains its built-in list when the directory is offline",
   await link.waitFor();
   assert.equal(await link.getAttribute("href"), "https://icon-builder.jnyeholt.io/");
 });
-
-test("the app switcher popup is translated and fits in both pseudo-locales", async () => {
-  await page.route("https://jnyeholt.io/apps.json", (route) => route.abort());
-  for (const language of ["en-XA", "en-Arab"]) {
-    await page.goto(`${server.url}/preview/index.html?lng=${language}#logos`);
-    const switcher = page.locator(".app-footer wm-app-switcher");
-    const trigger = switcher.locator('[part="button"]');
-    await trigger.click();
-    await assertPopup(switcher.getByRole("navigation"), trigger, language);
-    assert.notEqual(await trigger.getAttribute("aria-label"), "Apps", language);
-    assert.equal(
-      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-      true,
-    );
-    assert.equal(await trigger.isVisible(), true);
-  }
-});
