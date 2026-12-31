@@ -10,6 +10,7 @@ import { NewProject } from "./new-project.js";
 import { isCopilotCanvas } from "../copilot-canvas.js";
 import { useTranslation } from "react-i18next";
 import { showRouteTitle } from "../page-title.js";
+import { AppSwitcher } from "./app-switcher.js";
 
 /** The GitHub repository the footer links to, as `owner/name`. */
 const repoSlug = "wintermuted/icon-builder";
@@ -182,6 +183,7 @@ export function PreviewApp() {
                 {t("app.accessibility")}
               </a>
               <div className="docs-topbar-actions app-footer-actions">
+                <AppSwitcher />
                 <button
                   id="theme-toggle"
                   type="button"
