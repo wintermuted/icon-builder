@@ -83,8 +83,7 @@ html {
   margin-inline-start: 0;
 }
 
-.app-footer-actions wm-app-switcher::part(button) {
-  padding: 0.33rem 0.65rem;
+.app-footer wm-app-switcher::part(button) {
   border-color: var(--wm-color-border);
   border-radius: 999px;
   background: transparent;
@@ -93,7 +92,7 @@ html {
   font-weight: 500;
 }
 
-.app-footer-actions wm-app-switcher::part(button):hover {
+.app-footer wm-app-switcher::part(button):hover {
   border-color: var(--wm-color-accent-border);
   background: var(--wm-color-surface-strong);
   color: var(--wm-color-text);
