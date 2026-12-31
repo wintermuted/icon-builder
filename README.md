@@ -538,7 +538,7 @@ Storybook is published at `https://icon-builder.jnyeholt.io/storybook/`
 alongside the app at `/preview/`. CI's build job stages
 `dist/storybook/` into the same site as the app, and the `cloudflare-health` job
 checks both after each deploy. CI's storybook job renders the catalog at a
-domain's root and under a nested path, including all 73 stories, 32 generated Docs
+domain's root and under a nested path, including all 74 stories, 33 generated Docs
 pages, and interactive checks for the extracted controls and layout primitives,
 and `main` deploys only once it passes.
 

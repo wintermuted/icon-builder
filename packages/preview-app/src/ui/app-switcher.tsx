@@ -1,5 +1,4 @@
 import { defineAppSwitcher } from "@wintermuted/ui-app-switcher";
-import type { DetailedHTMLProps, HTMLAttributes } from "react";
 import { useTranslation } from "react-i18next";
 
 declare module "react" {
