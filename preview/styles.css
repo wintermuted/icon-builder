@@ -62,6 +62,10 @@ html {
 /* On phones the repository link shows only its GitHub icon, so the footer stays one row and covers
    less of the screen. The hidden name, like ui-theme's .wm-sr-only, is still the link's name. */
 @media (max-width: 30rem) {
+  .app-footer-inner {
+    gap: 0.25rem;
+  }
+
   .app-footer-github > span {
     position: absolute;
     width: 1px;
@@ -77,6 +81,22 @@ html {
 .app-footer-actions {
   width: auto;
   margin-inline-start: 0;
+}
+
+.app-footer-actions wm-app-switcher::part(button) {
+  padding: 0.33rem 0.65rem;
+  border-color: var(--wm-color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wm-color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.app-footer-actions wm-app-switcher::part(button):hover {
+  border-color: var(--wm-color-accent-border);
+  background: var(--wm-color-surface-strong);
+  color: var(--wm-color-text);
 }
 
 .preview-shell:has(#asset-detail:not(.is-hidden)) {

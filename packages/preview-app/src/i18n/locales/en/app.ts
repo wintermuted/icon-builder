@@ -20,6 +20,7 @@ export default {
   viewSource: "View source on GitHub",
   // The footer link to the accessibility statement, an English page on GitHub.
   accessibility: "Accessibility",
+  apps: "Apps",
   theme: {
     switchToDark: "Switch to dark theme",
     switchToLight: "Switch to light theme",

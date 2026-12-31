@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { after, before, beforeEach, afterEach, test } from "node:test";
 import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
 
 let server;
@@ -94,6 +95,7 @@ test("the footer links to the English accessibility statement and stays one row 
   const controls = [
     footer.getByRole("link", { name: "wintermuted/icon-builder", exact: true }),
     statement,
+    footer.getByRole("button", { name: "Apps", exact: true }),
     footer.getByRole("button", { name: "Switch to dark theme" }),
   ];
   const middles = await Promise.all(
@@ -103,6 +105,69 @@ test("the footer links to the English accessibility statement and stays one row 
     }),
   );
   assert.ok(Math.max(...middles) - Math.min(...middles) <= 4, `One row: ${middles}`);
+});
+
+test("the app switcher loads the live directory and works with the keyboard in both themes", async () => {
+  const apps = [
+    { id: "example", name: "Example App", url: "https://example.jnyeholt.io/" },
+    { id: "another", name: "Another App", url: "https://another.jnyeholt.io/" },
+  ];
+  let requests = 0;
+  await page.route("https://jnyeholt.io/apps.json", (route) => {
+    requests++;
+    return route.fulfill({ json: apps, headers: { "Access-Control-Allow-Origin": "*" } });
+  });
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(`${server.url}/preview/index.html#logos`);
+  const trigger = page.getByRole("button", { name: "Apps", exact: true });
+  assert.equal(requests, 0);
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const link = page.getByRole("link", { name: "Example App", exact: true });
+  await link.waitFor();
+  assert.equal(await link.getAttribute("href"), apps[0].url);
+  assert.equal(requests, 1);
+  assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+  await page.keyboard.press("Tab");
+  assert.equal(await link.evaluate((element) => element.matches(":focus")), true);
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
+    await page.waitForTimeout(500);
+    const box = await page.getByRole("navigation", { name: "Apps" }).boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 320 && box.y >= 0);
+    const results = await new AxeBuilder({ page })
+      .include(".app-footer")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    assert.deepEqual(results.violations, [], `${theme} theme accessibility`);
+  }
+  await page.keyboard.press("Escape");
+  assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+  assert.equal(await trigger.evaluate((element) => element.matches(":focus")), true);
+});
+
+test("the app switcher retains its built-in list when the directory is offline", async () => {
+  await page.route("https://jnyeholt.io/apps.json", (route) => route.abort());
+  await page.goto(`${server.url}/preview/index.html#logos`);
+  await page.getByRole("button", { name: "Apps", exact: true }).click();
+  const link = page.getByRole("link", { name: "Icon Builder", exact: true });
+  await link.waitFor();
+  assert.equal(await link.getAttribute("href"), "https://icon-builder.jnyeholt.io/");
+});
+
+test("the app switcher fits the footer and viewport in both pseudo-locales", async () => {
+  await page.route("https://jnyeholt.io/apps.json", (route) => route.abort());
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const language of ["en-XA", "en-Arab"]) {
+    await page.goto(`${server.url}/preview/index.html?lng=${language}#logos`);
+    const footer = page.locator(".app-footer");
+    const switcher = footer.locator("wm-app-switcher");
+    await switcher.getByRole("button").click();
+    const box = await switcher.getByRole("navigation").boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 320 && box.y >= 0, language);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.equal(await switcher.getByRole("button").isVisible(), true);
+  }
 });
 
 /** Returns the focused control, whether a sticky bar covers its center, and how much the bars cover. */
