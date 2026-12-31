@@ -3,6 +3,7 @@ import { AppSwitcher } from "../../preview-app/src/ui/app-switcher";
 
 const meta = {
   title: "Shared/Layout/AppSwitcher",
+  id: "shared-appswitcher",
   component: AppSwitcher,
 } satisfies Meta<typeof AppSwitcher>;
 
