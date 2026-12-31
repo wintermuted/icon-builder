@@ -20,6 +20,6 @@ The footer renders the `wm-app-switcher` custom element from `@wintermuted/ui-ap
 
 ## Consequences
 
-- icon-builder depends on the package being published to npm ([wintermuted/wintermuted-ui#153](https://github.com/wintermuted/wintermuted-ui/issues/153)).
+- icon-builder installs the package from the public npm registry.
 - The browser makes a request to jnyeholt.io, so a Content Security Policy must allow `connect-src https://jnyeholt.io`, `img-src data:` and inline styles.
 - Changes to the switcher's look and behavior arrive through package upgrades.

@@ -160,6 +160,7 @@ export function PreviewApp() {
         !isCopilotCanvas && (
           <footer className="app-footer">
             <div className="app-footer-inner">
+              <AppSwitcher />
               <a
                 className="docs-topbar-github app-footer-github"
                 href={`https://github.com/${repoSlug}`}
@@ -183,7 +184,6 @@ export function PreviewApp() {
                 {t("app.accessibility")}
               </a>
               <div className="docs-topbar-actions app-footer-actions">
-                <AppSwitcher />
                 <button
                   id="theme-toggle"
                   type="button"
