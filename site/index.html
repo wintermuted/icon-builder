@@ -43,6 +43,18 @@
         --accent: #f8fafc;
         --accent-text: #101828;
       }
+      /* Until the script sets a theme, or without one, follow the system. */
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) {
+          --bg: #0b1220;
+          --surface: #101828;
+          --border: #24324a;
+          --text: #f8fafc;
+          --muted: #98a2b3;
+          --accent: #f8fafc;
+          --accent-text: #101828;
+        }
+      }
       body {
         display: flex;
         flex-direction: column;
@@ -164,6 +176,7 @@
         font-size: 0.95rem;
       }
       .landing-meta {
+        margin-block-start: 2.5rem;
         color: var(--muted);
         font-size: 0.85rem;
       }

@@ -15,6 +15,8 @@ if (!header || !footer || !page.dataset.pageLanguage || !page.dataset.base)
 
 await i18n.changeLanguage(page.dataset.pageLanguage);
 applyThemeFromQuery();
+if (!page.dataset.theme)
+  page.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
 /** Provides the landing page's shared footer with the saved theme. */
 function Footer() {

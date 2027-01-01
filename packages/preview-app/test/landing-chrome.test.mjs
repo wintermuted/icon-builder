@@ -3,6 +3,27 @@ import { test } from "node:test";
 import { chromium } from "playwright";
 import { startPreviewTestServer } from "./preview-test-server.mjs";
 
+test("the landing page follows the system theme until one is chosen", async () => {
+  const server = await startPreviewTestServer({ bundle: true, bundleDir: "dist/preview-app-e2e" });
+  let browser;
+  try {
+    browser = await chromium.launch();
+    const page = await browser.newPage({ colorScheme: "dark" });
+    await page.route("https://jnyeholt.io/apps.json", (route) => route.abort());
+    await page.goto(`${server.url}/`);
+    const toggle = page.locator("#theme-toggle");
+    await toggle.waitFor();
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+    await toggle.click();
+    await page.reload();
+    await toggle.waitFor();
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+  } finally {
+    await browser?.close();
+    await server.close();
+  }
+});
+
 test("the built landing page uses the editor header and interactive footer", async () => {
   const server = await startPreviewTestServer({ bundle: true, bundleDir: "dist/preview-app-e2e" });
   let browser;

@@ -5,7 +5,7 @@
 
 Icon Builder should be usable by everyone, including people who use a keyboard, a screen reader, zoom or reduced motion. This statement says what we check, what we know doesn't work yet and how to tell us about a barrier.
 
-Last updated: December 30, 2026.
+Last updated: January 1, 2027.
 
 ## Target
 
@@ -36,6 +36,8 @@ Automated checks find only some barriers. They don't check:
 
 The shared footer app switcher also has a focused keyboard and axe check with its list open in
 both themes at 320 CSS pixels.
+
+The landing page's scans include the header and footer it shares with the app.
 
 ## Manual checks
 

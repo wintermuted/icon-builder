@@ -65,7 +65,8 @@ const pages = [
     ready: "#project-asset-grid article",
     open: (page) => openGroupingMenu(page),
   },
-  { name: "landing page", path: "/index.html", ready: ".primary" },
+  // Waits for the footer, which the page's script adds along with the header.
+  { name: "landing page", path: "/index.html", ready: ".app-footer #theme-toggle" },
   { name: "not found page", path: "/404.html", ready: ".primary" },
 ];
 
@@ -247,7 +248,7 @@ async function openPage(page, { path, ready, open }, query) {
   await page.route("https://cdn.jsdelivr.net/**", (route) =>
     route.fulfill({ path: mermaid, contentType: "text/javascript" }),
   );
-  await routeSitePages(page, server.url);
+  await routeSitePages(page, server.url, { bundle: process.env.PREVIEW_TEST_BUNDLE === "1" });
   const [pathname, hash = ""] = path.split("#");
   await page.goto(`${server.url}${pathname}?${query}${hash ? `#${hash}` : ""}`, {
     waitUntil: "domcontentloaded",

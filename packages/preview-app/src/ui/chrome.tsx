@@ -91,8 +91,8 @@ export function AppFooter({ theme, toggleTheme }: { theme: string; toggleTheme: 
             className="docs-topbar-toggle"
             aria-label={
               theme === "dark"
-                ? `${t("app.theme.switchToLight")} ${t("app.theme.light")}`
-                : `${t("app.theme.switchToDark")} ${t("app.theme.dark")}`
+                ? t("app.theme.switchToLight", { theme: t("app.theme.light") })
+                : t("app.theme.switchToDark", { theme: t("app.theme.dark") })
             }
             onClick={toggleTheme}
           >

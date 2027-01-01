@@ -22,8 +22,9 @@ export default {
   accessibility: "Accessibility",
   apps: "Apps",
   theme: {
-    switchToDark: "Switch to dark theme",
-    switchToLight: "Switch to light theme",
+    // {{theme}} is the toggle's visible text, which its accessible name has to contain.
+    switchToDark: "Switch to {{theme}} theme",
+    switchToLight: "Switch to {{theme}} theme",
     dark: "Dark",
     light: "Light",
   },

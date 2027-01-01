@@ -71,7 +71,7 @@ test("the preview footer stays at the viewport bottom while the project scrolls"
   }
 
   await page.evaluate(() => window.scrollTo(0, 0));
-  const toggle = footer.getByRole("button", { name: /Switch to dark theme/ });
+  const toggle = footer.getByRole("button", { name: "Switch to dark theme" });
   const toggleBox = await toggle.boundingBox();
   assert.ok(toggleBox);
   await page.mouse.click(toggleBox.x + toggleBox.width / 2, toggleBox.y + toggleBox.height / 2);
@@ -95,7 +95,7 @@ test("the footer links to the English accessibility statement and stays one row 
     footer.getByRole("link", { name: "wintermuted/icon-builder", exact: true }),
     statement,
     footer.getByRole("button", { name: "Apps", exact: true }),
-    footer.getByRole("button", { name: /Switch to dark theme/ }),
+    footer.getByRole("button", { name: "Switch to dark theme" }),
   ];
   const middles = await Promise.all(
     controls.map(async (control) => {
