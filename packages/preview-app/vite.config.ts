@@ -31,7 +31,12 @@ export default defineConfig(({ mode }) => {
       outDir: resolve(root, "dist/preview-app"),
       emptyOutDir: true,
       assetsDir: "preview/assets",
-      rollupOptions: { input: resolve(root, "preview/index.html") },
+      rollupOptions: {
+        input: {
+          preview: resolve(root, "preview/index.html"),
+          "landing-chrome": resolve(root, "packages/preview-app/src/landing-chrome.tsx"),
+        },
+      },
     },
   };
 });

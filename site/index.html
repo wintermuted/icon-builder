@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{lang}}" dir="{{dir}}">
+<html lang="{{lang}}" dir="{{dir}}" data-page-language="{{lang}}" data-base="{{base}}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,20 +34,25 @@
         color: var(--text);
         background: var(--bg);
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0b1220;
-          --surface: #101828;
-          --border: #24324a;
-          --text: #f8fafc;
-          --muted: #98a2b3;
-          --accent: #f8fafc;
-          --accent-text: #101828;
-        }
+      :root[data-theme="dark"] {
+        --bg: #0b1220;
+        --surface: #101828;
+        --border: #24324a;
+        --text: #f8fafc;
+        --muted: #98a2b3;
+        --accent: #f8fafc;
+        --accent-text: #101828;
       }
       body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
         margin: 0;
         line-height: 1.55;
+      }
+      #landing-header,
+      #landing-footer {
+        display: contents;
       }
       .languages ul {
         display: flex;
@@ -72,8 +77,10 @@
       .languages span {
         font-weight: 600;
       }
-      main {
+      .landing-main {
         box-sizing: border-box;
+        flex: 1;
+        width: 100%;
         max-width: 56rem;
         margin: 0 auto;
         padding: clamp(2.5rem, 8vw, 5rem) 1.5rem 3rem;
@@ -87,7 +94,7 @@
         width: 4.5rem;
         height: 4.5rem;
       }
-      h1 {
+      .hero h1 {
         margin: 0;
         font-size: clamp(2.25rem, 6vw, 3.25rem);
         line-height: 1.1;
@@ -156,22 +163,19 @@
         color: var(--muted);
         font-size: 0.95rem;
       }
-      footer {
-        box-sizing: border-box;
-        max-width: 56rem;
-        margin: 0 auto;
-        padding: 0 1.5rem 2rem;
+      .landing-meta {
         color: var(--muted);
         font-size: 0.85rem;
       }
-      footer a {
+      .landing-meta a {
         color: inherit;
       }
     </style>
   </head>
   <body>
+    <div id="landing-header"></div>
     {{languages}}
-    <main>
+    <main class="landing-main">
       <section class="hero" aria-labelledby="page-title">
         <img src="{{base}}assets/svg/icon-builder/wm-assets-workflows-icon.svg" alt="" />
         <h1 id="page-title" translate="no">{{t:app.productName}}</h1>
@@ -200,12 +204,11 @@
           <p>{{t:landing.steps.review.body}}</p>
         </li>
       </ol>
-    </main>
-    <footer>
-      <p>
+      <p class="landing-meta">
         {{t:landing.footer.project|a href="https://github.com/wintermuted" translate="no"}} ·
         <a href="{{base}}storybook/">{{t:landing.footer.catalog}}</a>
       </p>
-    </footer>
+    </main>
+    <div id="landing-footer"></div>
   </body>
 </html>

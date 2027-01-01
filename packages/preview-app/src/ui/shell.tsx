@@ -1,22 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { getRouteFromHash, applyThemeFromQuery } from "../app-shell.js";
 import { Collection } from "./collection.js";
-import { AppFrame, Diagrams, Icon, Toast } from "@wm-asset-workflows/ui-components";
+import { AppFrame, Diagrams, Toast } from "@wm-asset-workflows/ui-components";
 import { appState } from "../app-state.js";
 import { AssetPage } from "./asset-page.js";
 import { ProjectPage } from "./project-page.js";
 import { SourcePage } from "./source-page.js";
 import { NewProject } from "./new-project.js";
 import { isCopilotCanvas } from "../copilot-canvas.js";
-import { useTranslation } from "react-i18next";
 import { showRouteTitle } from "../page-title.js";
-import { AppSwitcher } from "./app-switcher.js";
-
-/** The GitHub repository the footer links to, as `owner/name`. */
-const repoSlug = "wintermuted/icon-builder";
-
-/** The accessibility statement on GitHub, which the footer links to as "Accessibility". */
-const statementUrl = `https://github.com/${repoSlug}/blob/main/docs/accessibility.md`;
+import { AppFooter, AppHeader } from "./chrome.js";
 
 /** Shows toast messages dispatched as `preview-toast` window events. */
 function AppToast() {
@@ -43,7 +36,6 @@ function AppToast() {
  * Copilot canvas shows a footer with the theme toggle.
  */
 export function PreviewApp() {
-  const { t } = useTranslation();
   const [route, setRoute] = useState(getRouteFromHash);
   const [theme, setTheme] = useState(() => {
     applyThemeFromQuery();
@@ -112,43 +104,7 @@ export function PreviewApp() {
       bodyClassName="preview-shell"
       mainClassName="preview-content"
       header={
-        <header className="docs-topbar">
-          <div className="docs-topbar-inner">
-            <div className="docs-topbar-brand">
-              <h1 className="preview-brand-title">
-                {!isCopilotCanvas && (
-                  <img
-                    className="preview-brand-icon"
-                    src="../assets/svg/wintermuted-brand/wm-wintermuted-mark-cube-outline-white.svg"
-                    alt={t("app.brandMarkAlt")}
-                  />
-                )}
-                <span translate="no">{t("app.productName")}</span>
-              </h1>
-            </div>
-            <nav
-              className="docs-topbar-nav wm-app-nav-nowrap"
-              aria-label={t("app.primaryNavigation")}
-            >
-              {(
-                [
-                  ["logos", t("app.nav.home")],
-                  ["diagrams", t("app.nav.about")],
-                ] as const
-              ).map(([tab, label]) => (
-                <a
-                  key={tab}
-                  className={`docs-topbar-link-devdocs${route.tab === tab ? " is-active" : ""}`}
-                  href={`#${tab}`}
-                  data-preview-tab={tab}
-                  aria-current={route.tab === tab ? "page" : undefined}
-                >
-                  {label}
-                </a>
-              ))}
-            </nav>
-          </div>
-        </header>
+        <AppHeader assetBase="../" previewUrl="" activeTab={route.tab} canvas={isCopilotCanvas} />
       }
       overlays={
         <>
@@ -156,51 +112,7 @@ export function PreviewApp() {
           {newProject && <NewProject onClose={closeModal} />}
         </>
       }
-      footer={
-        !isCopilotCanvas && (
-          <footer className="app-footer">
-            <div className="app-footer-inner">
-              <AppSwitcher />
-              <a
-                className="docs-topbar-github app-footer-github"
-                href={`https://github.com/${repoSlug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={t("app.viewSource")}
-              >
-                <Icon name="Github" />
-                <span translate="no" dir="ltr">
-                  {repoSlug}
-                </span>
-              </a>
-              {/* The statement is an English document on GitHub, whatever the app's language. */}
-              <a
-                className="docs-topbar-github app-footer-link"
-                href={statementUrl}
-                hrefLang="en"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t("app.accessibility")}
-              </a>
-              <div className="docs-topbar-actions app-footer-actions">
-                <button
-                  id="theme-toggle"
-                  type="button"
-                  className="docs-topbar-toggle"
-                  aria-label={
-                    theme === "dark" ? t("app.theme.switchToLight") : t("app.theme.switchToDark")
-                  }
-                  onClick={toggleTheme}
-                >
-                  <Icon name={theme === "dark" ? "Sun" : "Moon"} />
-                  <span>{theme === "dark" ? t("app.theme.light") : t("app.theme.dark")}</span>
-                </button>
-              </div>
-            </div>
-          </footer>
-        )
-      }
+      footer={!isCopilotCanvas && <AppFooter theme={theme} toggleTheme={toggleTheme} />}
     >
       {route.page === "asset" ? (
         <AssetPage key={route.assetId} assetId={route.assetId} />

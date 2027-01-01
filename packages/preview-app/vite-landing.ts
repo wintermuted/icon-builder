@@ -24,7 +24,8 @@ export function landingPages(root: string, mode: string, siteUrl: string | undef
   return {
     name: "landing-pages",
     apply: "build",
-    async generateBundle() {
+    enforce: "post",
+    async generateBundle(_options, bundle) {
       this.addWatchFile(landing);
       this.addWatchFile(notFound);
       const pseudo = mode !== "production";
@@ -32,8 +33,36 @@ export function landingPages(root: string, mode: string, siteUrl: string | undef
         ...buildLandingPages({ template: await readFile(landing, "utf8"), pseudo, siteUrl }),
         ...buildNotFoundPages({ template: await readFile(notFound, "utf8"), pseudo, siteUrl }),
       ];
-      for (const page of pages)
-        this.emitFile({ type: "asset", fileName: page.path, source: page.html });
+      const chrome = Object.values(bundle).find(
+        (item) => item.type === "chunk" && item.name === "landing-chrome",
+      );
+      if (!chrome) throw new Error("The landing page shell was not included in the build.");
+      const cssFiles = new Set<string>();
+      const visited = new Set<string>();
+      const collectCss = (file: string) => {
+        if (visited.has(file)) return;
+        visited.add(file);
+        const chunk = bundle[file];
+        if (chunk?.type !== "chunk") return;
+        for (const css of chunk.viteMetadata?.importedCss ?? []) cssFiles.add(css);
+        for (const dependency of chunk.imports) collectCss(dependency);
+      };
+      collectCss(chrome.fileName);
+      for (const page of pages) {
+        let html = page.html;
+        if (page.path.endsWith("index.html")) {
+          const base = page.language === "en" ? "./" : "../";
+          const css = [...cssFiles]
+            .map((file) => `<link rel="stylesheet" href="${base}${file}" />`)
+            .join("\n    ");
+          html = html.replace("</head>", `${css}\n  </head>`);
+          html = html.replace(
+            "</body>",
+            `<script type="module" src="${base}${chrome.fileName}"></script>\n  </body>`,
+          );
+        }
+        this.emitFile({ type: "asset", fileName: page.path, source: html });
+      }
     },
   };
 }

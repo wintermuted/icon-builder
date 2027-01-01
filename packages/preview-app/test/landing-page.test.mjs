@@ -22,7 +22,7 @@ test("a production build makes only the source-language landing page", () => {
     [["en", "index.html"]],
   );
   const [{ html }] = pages;
-  assert.equal(htmlTag(html), '<html lang="en" dir="ltr">');
+  assert.equal(htmlTag(html), '<html lang="en" dir="ltr" data-page-language="en" data-base="./">');
   assert.match(html, /<a class="primary" href="\.\/preview\/">Open Icon Builder<\/a>/);
   // With only one language, there's nothing to switch to.
   assert.doesNotMatch(html, /\{\{|en-XA|en-Arab|<nav/);
@@ -49,7 +49,10 @@ test("other builds add a landing page in each pseudo-locale, linked from every p
   for (const { html } of pages) for (const link of alternates) assert.ok(html.includes(link), link);
 
   const arab = pages[2].html;
-  assert.equal(htmlTag(arab), '<html lang="en-Arab" dir="rtl">');
+  assert.equal(
+    htmlTag(arab),
+    '<html lang="en-Arab" dir="rtl" data-page-language="en-Arab" data-base="../">',
+  );
   assert.ok(arab.includes(`<link rel="canonical" href="${SITE_URL}en-Arab/" />`));
   assert.match(arab, /<a class="primary" href="\.\.\/preview\/\?lng=en-Arab">/);
   assert.match(arab, /<a href="\.\.\/storybook\/">/);
@@ -143,10 +146,22 @@ async function buildWith(setting) {
     const plugins = config.plugins.flat(Infinity);
     const plugin = (name) => plugins.find((candidate) => candidate?.name === name);
     const files = [];
-    await plugin("landing-pages").generateBundle.call({
-      addWatchFile() {},
-      emitFile: (file) => files.push(file),
-    });
+    await plugin("landing-pages").generateBundle.call(
+      {
+        addWatchFile() {},
+        emitFile: (file) => files.push(file),
+      },
+      {},
+      {
+        "preview/assets/landing.js": {
+          type: "chunk",
+          name: "landing-chrome",
+          fileName: "preview/assets/landing.js",
+          imports: [],
+          viteMetadata: { importedCss: new Set(["preview/assets/landing.css"]) },
+        },
+      },
+    );
     return {
       base: config.base,
       landing: files.map(({ fileName, source }) => [fileName, source]),
@@ -186,6 +201,8 @@ test("the build works at a domain's root or under a path, with links from SITE_U
     assert.ok(landing.includes(`<link rel="alternate" hreflang="en" href="${address}" />`));
     assert.ok(landing.includes(`<link rel="alternate" hreflang="x-default" href="${address}" />`));
     assert.match(landing, /<a class="primary" href="\.\/preview\/">/);
+    assert.ok(landing.includes('href="./preview/assets/landing.css"'));
+    assert.ok(landing.includes('src="./preview/assets/landing.js"'));
     const notFound = new Map(built.landing).get("404.html");
     assert.ok(notFound.includes(`<a href="${new URL(address).pathname}preview/">`), setting);
   }
